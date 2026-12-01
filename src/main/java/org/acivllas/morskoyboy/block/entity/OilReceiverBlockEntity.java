@@ -81,7 +81,7 @@ public class OilReceiverBlockEntity extends BlockEntity {
                         PlayerTeam playerTeam = player.getScoreboard().getPlayersTeam(player.getScoreboardName());
                         if (playerTeam != null && playerTeam.getName().toLowerCase().equals(entity.attachedTeam)) {
                             player.sendSystemMessage(Component.literal(
-                                    "§a[Переработка] Баррель нефти успешно переработан! Счет команды пополнен на §6$500§a."
+                                    "§a[Переработка] Баррель нефти успешно переработан! Счет команды пополнен на §6$1000§a."
                             ));
                         }
                     });
