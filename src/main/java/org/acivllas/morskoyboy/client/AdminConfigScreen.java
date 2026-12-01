@@ -253,8 +253,10 @@ public class AdminConfigScreen extends AbstractContainerScreen<AdminConfigMenu> 
             extra = serializeArmor();
             name = selectedTeam;
         } else if (section.equals("events")) {
+            String loot = serializeGrid(0);
+            if (loot.isBlank()) loot = "none";
             MorskoyBoy.CHANNEL.sendToServer(new ServerboundAdminConfigPacket("events", "", "", eruptionMinutes, "", "",
-                    serializeGrid(0), supplyMinutes, smokeSeconds, chestMinutes));
+                    loot, supplyMinutes, smokeSeconds, chestMinutes));
             return;
         }
         if (section.equals("market")) entries = selectedTeam;
