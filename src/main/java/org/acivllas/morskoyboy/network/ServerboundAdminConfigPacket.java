@@ -44,7 +44,8 @@ public class ServerboundAdminConfigPacket {
         context.get().enqueueWork(() -> {
             ServerPlayer player = context.get().getSender();
             if (player == null || !player.hasPermissions(2)
-                    || !(player.containerMenu instanceof org.acivllas.morskoyboy.menu.AdminConfigMenu)) return;
+                    || !(player.containerMenu instanceof org.acivllas.morskoyboy.menu.AdminConfigMenu menu)
+                    || !menu.stillValid(player)) return;
             try {
                 switch (p.section) {
                     case "market" -> saveMarket(p);
