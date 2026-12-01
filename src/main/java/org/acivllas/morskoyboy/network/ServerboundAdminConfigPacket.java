@@ -181,6 +181,11 @@ public class ServerboundAdminConfigPacket {
         ResourceLocation id = ResourceLocation.tryParse(p.id);
         if (id == null || ForgeRegistries.ITEMS.getValue(id) == null) throw new IllegalArgumentException("Предмет не найден");
         if (p.price < 0 || p.price > 1_000_000_000) throw new IllegalArgumentException("Некорректная цена");
+        if (p.id.equals("morskoyboy:oil_barrel")) {
+            WorldEventConfig.settings.oilBarrelPrice = p.price;
+            WorldEventConfig.saveFromGame();
+            return;
+        }
         ModConfigManager.OrePrice old = ModConfigManager.orePrices.stream().filter(v -> v.id.equals(p.id)).findFirst().orElse(null);
         if (old == null) ModConfigManager.orePrices.add(new ModConfigManager.OrePrice(p.id, p.price));
         else old.price = p.price;
