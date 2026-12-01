@@ -31,7 +31,7 @@ public class AdminConfigScreen extends AbstractContainerScreen<AdminConfigMenu> 
     public AdminConfigScreen(AdminConfigMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
         imageWidth = 430;
-        imageHeight = 282;
+        imageHeight = 340;
         inventoryLabelY = 250;
     }
 
@@ -49,33 +49,33 @@ public class AdminConfigScreen extends AbstractContainerScreen<AdminConfigMenu> 
         chestMinutes = AdminConfigClientData.chestMinutes;
         rebuildEntries();
         addRenderableWidget(Button.builder(Component.literal("− Цена"), b -> { price = Math.max(0, price - 100); rebuildEntries(); })
-                .bounds(leftPos + 224, topPos + 48, 88, 20).build());
+                .bounds(leftPos + 224, topPos + 154, 88, 20).build());
         addRenderableWidget(Button.builder(Component.literal("+ Цена"), b -> { price = Math.min(1_000_000_000, price + 100); rebuildEntries(); })
-                .bounds(leftPos + 316, topPos + 48, 88, 20).build());
+                .bounds(leftPos + 316, topPos + 154, 88, 20).build());
         addRenderableWidget(Button.builder(Component.literal("− КД"), b -> cooldown = Math.max(0, cooldown - 10))
-                .bounds(leftPos + 224, topPos + 72, 88, 20).build());
+                .bounds(leftPos + 224, topPos + 178, 88, 20).build());
         addRenderableWidget(Button.builder(Component.literal("+ КД"), b -> cooldown += 10)
-                .bounds(leftPos + 316, topPos + 72, 88, 20).build());
+                .bounds(leftPos + 316, topPos + 178, 88, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Сохранить"), b -> save())
-                .bounds(leftPos + 224, topPos + 98, 88, 22).build());
+                .bounds(leftPos + 224, topPos + 202, 88, 22).build());
         addRenderableWidget(Button.builder(Component.literal("Удалить"), b -> delete())
-                .bounds(leftPos + 316, topPos + 98, 88, 22).build());
+                .bounds(leftPos + 316, topPos + 202, 88, 22).build());
         addRenderableWidget(Button.builder(Component.literal("Добавить / применить"), b -> save())
-                .bounds(leftPos + 224, topPos + 126, 180, 22).build());
+                .bounds(leftPos + 224, topPos + 226, 180, 22).build());
         addRenderableWidget(Button.builder(Component.literal("‹"), b -> { page = Math.max(0, page - 1); rebuildEntries(); })
-                .bounds(leftPos + 8, topPos + 158, 34, 20).build());
+                .bounds(leftPos + 224, topPos + 144, 34, 20).build());
         addRenderableWidget(Button.builder(Component.literal("›"), b -> { page++; rebuildEntries(); })
-                .bounds(leftPos + 48, topPos + 158, 34, 20).build());
+                .bounds(leftPos + 264, topPos + 144, 34, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Новая запись"), b -> { selectedId = ""; clearGrid(); price = 100; })
-                .bounds(leftPos + 224, topPos + 178, 180, 20).build());
+                .bounds(leftPos + 224, topPos + 250, 180, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Команда: все"), b -> { selectedTeam = "all"; })
-                .bounds(leftPos + 224, topPos + 202, 58, 20).build());
+                .bounds(leftPos + 224, topPos + 274, 58, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Красная"), b -> { selectedTeam = "red"; })
-                .bounds(leftPos + 286, topPos + 202, 58, 20).build());
+                .bounds(leftPos + 286, topPos + 274, 58, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Синяя"), b -> { selectedTeam = "blue"; })
-                .bounds(leftPos + 348, topPos + 202, 58, 20).build());
+                .bounds(leftPos + 348, topPos + 274, 58, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Закрыть"), b -> onClose())
-                .bounds(leftPos + 314, topPos + 254, 90, 20).build());
+                .bounds(leftPos + 314, topPos + 312, 90, 20).build());
         rebuildEntries();
     }
 
@@ -112,7 +112,7 @@ public class AdminConfigScreen extends AbstractContainerScreen<AdminConfigMenu> 
         for (int i = page * 5; i < Math.min(values.size(), page * 5 + 5); i++) {
             final int index = i;
             Button button = Button.builder(Component.literal(values.get(i)), b -> selectEntry(index))
-                    .bounds(leftPos + 8, y + i * 22, 205, 20).build();
+                    .bounds(leftPos + 224, y + i * 22, 180, 20).build();
             entryButtons.add(button);
             addRenderableWidget(button);
         }
@@ -231,7 +231,7 @@ public class AdminConfigScreen extends AbstractContainerScreen<AdminConfigMenu> 
     @Override protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         graphics.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, 0xEE151A22);
         graphics.fill(leftPos + 4, topPos + 4, leftPos + imageWidth - 4, topPos + 29, 0xFF263746);
-        graphics.fill(leftPos + 218, topPos + 32, leftPos + 412, topPos + 153, 0xAA263746);
+        graphics.fill(leftPos + 218, topPos + 32, leftPos + 412, topPos + 300, 0xAA263746);
     }
 
     @Override protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
