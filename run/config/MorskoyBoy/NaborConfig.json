@@ -1,0 +1,28 @@
+[
+  {
+    "id": "battery",
+    "name": "Акумы (Заряженные)",
+    "price": 200,
+    "category": "misc",
+    "icon": "morskoyboy:textures/gui/preview_plane.png",
+    "cooldownSeconds": 100,
+    "items": [
+      {
+        "item": "superbwarfare:medium_battery_pack",
+        "count": 1,
+        "nbt": "{Energy:1000000L}"
+      },
+      {
+        "item": "superbwarfare:small_battery_pack",
+        "count": 1,
+        "nbt": "{Energy:100000L}"
+      },
+      {
+        "item": "superbwarfare:charging_station",
+        "count": 1,
+        "nbt": ""
+      }
+    ],
+    "team": "all"
+  }
+]

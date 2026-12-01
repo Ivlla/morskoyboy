@@ -1,0 +1,59 @@
+{
+  "alarm_sound": {
+    "subtitle": "subtitles.morskoyboy.alarm_sound",
+    "sounds": [
+      {
+        "name": "morskoyboy:alarm/alarm_sound",
+        "attenuation_distance": 512
+      }
+    ]
+  },
+  "radio_start": {
+    "subtitle": "subtitles.morskoyboy.radio_start",
+    "sounds": [
+      "morskoyboy:walkie_talkie/walkie_talkie_on"
+    ]
+  },
+  "radio_stop": {
+    "subtitle": "subtitles.morskoyboy.radio_stop",
+    "sounds": [
+      "morskoyboy:walkie_talkie/walkie_talkie_off"
+    ]
+  },
+  "terminal_boot": {
+    "subtitle": "subtitles.morskoyboy.terminal_boot",
+    "sounds": [
+      "morskoyboy:terminal/terminal_boot"
+    ]
+  },
+  "terminal_click": {
+    "subtitle": "subtitles.morskoyboy.terminal_click",
+    "sounds": [
+      "morskoyboy:terminal/terminal_click"
+    ]
+  },
+  "terminal_idle": {
+    "subtitle": "subtitles.morskoyboy.terminal_idle",
+    "sounds": [
+      "morskoyboy:terminal/terminal_idle"
+    ]
+  },
+  "casino_spin": {
+    "subtitle": "subtitles.morskoyboy.casino_spin",
+    "sounds": [
+      "morskoyboy:casino/casino_spin"
+    ]
+  },
+  "casino_win": {
+    "subtitle": "subtitles.morskoyboy.casino_win",
+    "sounds": [
+      "morskoyboy:casino/casino_win"
+    ]
+  },
+  "casino_lose": {
+    "subtitle": "subtitles.morskoyboy.casino_lose",
+    "sounds": [
+      "morskoyboy:casino/casino_lose"
+    ]
+  }
+}

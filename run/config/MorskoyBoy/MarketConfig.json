@@ -1,0 +1,182 @@
+[
+  {
+    "id": "su25",
+    "name": "Cу-25",
+    "price": 2000,
+    "category": "air",
+    "icon": "morskoyboy:textures/gui/preview_plane.png",
+    "blockId": "superbwarfare:container",
+    "nbt": "{EntityType:\"ashvehicle:su_25\"}",
+    "team": "red"
+  },
+  {
+    "id": "su34",
+    "name": "Cу-34",
+    "price": 4000,
+    "category": "air",
+    "icon": "morskoyboy:textures/gui/preview_plane.png",
+    "blockId": "superbwarfare:container",
+    "nbt": "{EntityType:\"ashvehicle:su_34\"}",
+    "team": "red"
+  },
+  {
+    "id": "mig29",
+    "name": "Mig-29",
+    "price": 4000,
+    "category": "air",
+    "icon": "morskoyboy:textures/gui/preview_plane.png",
+    "blockId": "superbwarfare:container",
+    "nbt": "{EntityType:\"ashvehicle:mig_29\"}",
+    "team": "red"
+  },
+  {
+    "id": "mi8",
+    "name": "Mi-8",
+    "price": 1000,
+    "category": "air",
+    "icon": "morskoyboy:textures/gui/preview_plane.png",
+    "blockId": "superbwarfare:container",
+    "nbt": "{EntityType:\"vvp:mi8\"}",
+    "team": "red"
+  },
+  {
+    "id": "mi8mtv3",
+    "name": "Mi-8 MTV3",
+    "price": 2000,
+    "category": "air",
+    "icon": "morskoyboy:textures/gui/preview_plane.png",
+    "blockId": "superbwarfare:container",
+    "nbt": "{EntityType:\"vvp:mi8_mtv3\"}",
+    "team": "red"
+  },
+  {
+    "id": "mi28",
+    "name": "Mi-28",
+    "price": 4000,
+    "category": "air",
+    "icon": "morskoyboy:textures/gui/preview_plane.png",
+    "blockId": "superbwarfare:container",
+    "nbt": "{EntityType:\"superbwarfare:mi_28\"}",
+    "team": "red"
+  },
+  {
+    "id": "rubberboat",
+    "name": "Резиновая лодка",
+    "price": 500,
+    "category": "ships",
+    "icon": "morskoyboy:textures/gui/preview_boat.png",
+    "blockId": "superbwarfare:container",
+    "nbt": "{EntityType:\"superbwarfare:rubber_boat\"}",
+    "team": "red"
+  },
+  {
+    "id": "hpj11",
+    "name": "H/PJ-11",
+    "price": 1500,
+    "category": "defense",
+    "icon": "morskoyboy:textures/gui/preview_turret.png",
+    "blockId": "superbwarfare:container",
+    "nbt": "{EntityType:\"superbwarfare:hpj_11\"}",
+    "team": "all"
+  },
+  {
+    "id": "lasertower",
+    "name": "Лазерная башня",
+    "price": 2500,
+    "category": "defense",
+    "icon": "morskoyboy:textures/gui/preview_turret.png",
+    "blockId": "superbwarfare:container",
+    "nbt": "{EntityType:\"superbwarfare:laser_tower\"}",
+    "team": "all"
+  },
+  {
+    "id": "waveforcetower",
+    "name": "Башня Wave force",
+    "price": 5000,
+    "category": "defense",
+    "icon": "morskoyboy:textures/gui/preview_turret.png",
+    "blockId": "superbwarfare:container",
+    "nbt": "{EntityType:\"superbwarfare:waveforce_tower\"}",
+    "team": "all"
+  },
+  {
+    "id": "blackhawk",
+    "name": "Blackhawk",
+    "price": 1000,
+    "category": "air",
+    "icon": "morskoyboy:textures/gui/preview_plane.png",
+    "blockId": "superbwarfare:container",
+    "nbt": "{EntityType:\"vvp:blackhawk\"}",
+    "team": "blue"
+  },
+  {
+    "id": "blackhawkweaponized",
+    "name": "Blackhawk (Боевой)",
+    "price": 2000,
+    "category": "air",
+    "icon": "morskoyboy:textures/gui/preview_plane.png",
+    "blockId": "superbwarfare:container",
+    "nbt": "{EntityType:\"vvp:blackhawk_weaponized\"}",
+    "team": "blue"
+  },
+  {
+    "id": "ah64",
+    "name": "AH-64 Apache",
+    "price": 4000,
+    "category": "air",
+    "icon": "morskoyboy:textures/gui/preview_plane.png",
+    "blockId": "superbwarfare:container",
+    "nbt": "{EntityType:\"ashvehicle:ah_64\"}",
+    "team": "blue"
+  },
+  {
+    "id": "a-10",
+    "name": "A-10 Thunderbolt",
+    "price": 4000,
+    "category": "air",
+    "icon": "morskoyboy:textures/gui/preview_plane.png",
+    "blockId": "superbwarfare:container",
+    "nbt": "{EntityType:\"superbwarfare:a_10a\"}",
+    "team": "blue"
+  },
+  {
+    "id": "f15",
+    "name": "F-15",
+    "price": 2000,
+    "category": "air",
+    "icon": "morskoyboy:textures/gui/preview_plane.png",
+    "blockId": "superbwarfare:container",
+    "nbt": "{EntityType:\"ashvehicle:f_15\"}",
+    "team": "blue"
+  },
+  {
+    "id": "eurofighter",
+    "name": "Eurofighter",
+    "price": 4000,
+    "category": "air",
+    "icon": "morskoyboy:textures/gui/preview_plane.png",
+    "blockId": "superbwarfare:container",
+    "nbt": "{EntityType:\"ashvehicle:eurofighter\"}",
+    "team": "blue"
+  },
+  {
+    "id": "largeantigroundmissile",
+    "name": "Тяж. ракета воздух-земля",
+    "price": 1500,
+    "category": "air",
+    "icon": "morskoyboy:textures/gui/preview_plane.png",
+    "blockId": "minecraft:chest",
+    "nbt": "{Items:[{Slot:0b,id:\"superbwarfare:large_anti_ground_missile\",Count:2b}]}",
+    "team": "all"
+  },
+  {
+    "id": "mediumaerialbomb",
+    "name": "Авиабомба",
+    "price": 4000,
+    "category": "air",
+    "icon": "morskoyboy:textures/gui/preview_plane.png",
+    "blockId": "minecraft:chest",
+    "nbt": "{Items:[{Slot:0b,id:\"superbwarfare:medium_aerial_bomb\",Count:1b}]}",
+    "team": "all"
+  }
+]

@@ -1,0 +1,16 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "morskoyboy:item/transceiver_glow"
+  },
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [ 0, -30, 0 ],
+      "translation": [ 5, 1, -4 ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [ 0, -30, 0 ],
+      "translation": [ 5, 1, -4 ]
+    }
+  }
+}

@@ -1,0 +1,34 @@
+[
+  {
+    "id": "minecraft:raw_iron",
+    "price": 150
+  },
+  {
+    "id": "minecraft:raw_gold",
+    "price": 300
+  },
+  {
+    "id": "minecraft:raw_copper",
+    "price": 80
+  },
+  {
+    "id": "minecraft:diamond",
+    "price": 1000
+  },
+  {
+    "id": "minecraft:emerald",
+    "price": 800
+  },
+  {
+    "id": "minecraft:iron_ingot",
+    "price": 100
+  },
+  {
+    "id": "minecraft:gold_ingot",
+    "price": 200
+  },
+  {
+    "id": "minecraft:copper_ingot",
+    "price": 50
+  }
+]

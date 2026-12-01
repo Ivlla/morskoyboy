@@ -1,0 +1,106 @@
+{
+  "roles": [
+    {
+      "role": "pilot",
+      "team": "all",
+      "armor": [
+        "selfexpression:swat_helmet",
+        "selfexpression:thiefs_armor_chestplate",
+        "selfexpression:thiefs_armor_leggings",
+        "selfexpression:swat_boots"
+      ],
+      "items": [
+        {
+          "item": "superbwarfare:parachute",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "role": "sailor",
+      "team": "all",
+      "armor": [
+        "selfexpression:engineer_helmet",
+        "selfexpression:engineer_chestplate",
+        "selfexpression:engineer_leggings",
+        "selfexpression:engineer_boots"
+      ],
+      "items": [
+        {
+          "item": "minecraft:stone_shovel",
+          "count": 1
+        },
+        {
+          "item": "minecraft:stone_pickaxe",
+          "count": 1
+        },
+        {
+          "item": "minecraft:stone_axe",
+          "count": 1
+        },
+        {
+          "item": "minecraft:fishing_rod",
+          "count": 1
+        },
+        {
+          "item": "superbwarfare:crowbar",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "role": "paratrooper",
+      "team": "red",
+      "armor": [
+        "vvp:rus_helmet",
+        "vvp:rus_armor",
+        "selfexpression:snow_soldier_leggings",
+        "selfexpression:shooter_boots"
+      ],
+      "items": [
+        {
+          "item": "superbwarfare:parachute",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "role": "paratrooper",
+      "team": "blue",
+      "armor": [
+        "vvp:ukr_v2_helmet",
+        "vvp:ukr_v2_chest",
+        "selfexpression:soldier_leggings",
+        "selfexpression:shooter_boots"
+      ],
+      "items": [
+        {
+          "item": "superbwarfare:parachute",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "captains": [
+    {
+      "team": "red",
+      "armor": [
+        "selfexpression:red_soldier_helmet",
+        "selfexpression:red_soldier_chestplate",
+        "selfexpression:red_soldier_leggings",
+        "selfexpression:red_soldier_boots"
+      ],
+      "items": []
+    },
+    {
+      "team": "blue",
+      "armor": [
+        "selfexpression:red_soldier_helmet",
+        "selfexpression:cyber_captain_chestplate",
+        "selfexpression:cyber_captain_leggings",
+        "selfexpression:cyber_captain_boots"
+      ],
+      "items": []
+    }
+  ]
+}
