@@ -25,7 +25,7 @@ public class AdminConfigScreen extends AbstractContainerScreen<AdminConfigMenu> 
     private int price = 100;
     private int cooldown = 60;
     private int eruptionMinutes = 30, supplyMinutes = 15, smokeSeconds = 90, chestMinutes = 10;
-    private final List<Button> entryButtons = new ArrayList<>();
+    private final List<Button> entryButtons = new ArrayList<>();\n    private int page = 0;
 
     public AdminConfigScreen(AdminConfigMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -57,6 +57,10 @@ public class AdminConfigScreen extends AbstractContainerScreen<AdminConfigMenu> 
                 .bounds(leftPos + 316, topPos + 98, 88, 22).build());
         addRenderableWidget(Button.builder(Component.literal("Добавить / применить"), b -> save())
                 .bounds(leftPos + 224, topPos + 126, 180, 22).build());
+        addRenderableWidget(Button.builder(Component.literal("‹"), b -> { page = Math.max(0, page - 1); rebuildEntries(); })
+                .bounds(leftPos + 8, topPos + 158, 34, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("›"), b -> { page++; rebuildEntries(); })
+                .bounds(leftPos + 48, topPos + 158, 34, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Новая запись"), b -> { selectedId = ""; clearGrid(); price = 100; })
                 .bounds(leftPos + 224, topPos + 178, 180, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Команда: все"), b -> { selectedTeam = "all"; })
@@ -225,7 +229,7 @@ public class AdminConfigScreen extends AbstractContainerScreen<AdminConfigMenu> 
 
     @Override protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         graphics.drawString(font, "ПУЛЬТ НАСТРОЙКИ — выбери запись слева", 8, -8, 0xFFFFFF, false);
-        graphics.drawString(font, "Предметы и экипировка: перетаскивай в ячейки", 8, 100, 0xD5E4F0, false);
+        graphics.drawString(font, "Предметы и экипировка: перетаскивай в ячейки", 8, 90, 0xD5E4F0, false);
         graphics.drawString(font, "Цена: $" + price + "   КД: " + cooldown + " сек.", 224, 145, 0xFFFFFF, false);
         graphics.drawString(font, "Команда: " + selectedTeam, 224, 158, 0xAFC3D5, false);
         graphics.drawString(font, "Слоты 1–4: броня роли; остальные: инвентарь", 8, 90, 0xAFC3D5, false);
