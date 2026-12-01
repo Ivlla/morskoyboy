@@ -98,6 +98,13 @@ public class AdminConfigScreen extends AbstractContainerScreen<AdminConfigMenu> 
         }
     }
 
+    private void deleteEntry() {
+        if (section.equals("events")) return;
+        String team = name == null ? "" : name.getValue();
+        MorskoyBoy.CHANNEL.sendToServer(new ServerboundAdminConfigPacket("delete_" + section, id.getValue(),
+                team, 0, "", "", "", 0, 0, 0));
+    }
+
     private int parse(String value, int fallback) { return value.isBlank() ? fallback : Integer.parseInt(value); }
 
     @Override protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
