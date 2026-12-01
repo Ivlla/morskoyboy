@@ -10,8 +10,6 @@ public class FlagsHudOverlay {
     public static boolean isGameStarted = false;
 
     public static final IGuiOverlay HUD = (gui, guiGraphics, partialTick, width, height) -> {
-        if (!isGameStarted) return;
-
         Minecraft mc = Minecraft.getInstance();
         if (mc.options.hideGui) return;
 
