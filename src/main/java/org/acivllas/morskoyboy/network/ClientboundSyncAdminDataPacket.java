@@ -46,6 +46,7 @@ public class ClientboundSyncAdminDataPacket {
     public ClientboundSyncAdminDataPacket(){this(java.util.List.of(),java.util.List.of(),java.util.List.of(),java.util.List.of(),java.util.List.of(),java.util.List.of(),30,15,90,10,1000,"");}
     public static void handle(ClientboundSyncAdminDataPacket p,Supplier<NetworkEvent.Context> ctx){
         ctx.get().enqueueWork(()->net.minecraftforge.fml.DistExecutor.unsafeRunWhenOn(net.minecraftforge.api.distmarker.Dist.CLIENT,()->()->{
+            AdminConfigClientData.revision++;
             AdminConfigClientData.oreIds.clear();AdminConfigClientData.oreIds.addAll(p.ids);
             AdminConfigClientData.orePrices.clear();AdminConfigClientData.orePrices.addAll(p.prices);
             AdminConfigClientData.roles.clear();AdminConfigClientData.roles.addAll(p.roles);

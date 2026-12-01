@@ -1,6 +1,5 @@
 package org.acivllas.morskoyboy.network;
 
-import com.google.gson.Gson;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -47,7 +46,21 @@ public class ServerboundAdminConfigPacket {
                     || !(player.containerMenu instanceof org.acivllas.morskoyboy.menu.AdminConfigMenu menu)
                     || !menu.stillValid(player)) return;
             try {
-                switch (p.section) {
+                boolean creating = p.section.startsWith("create_");
+                String section = creating ? p.section.substring(7) : p.section;
+                if (creating) {
+                    boolean exists = switch (section) {
+                        case "market" -> ModConfigManager.marketProducts.stream().anyMatch(v -> v.id.equals(p.id));
+                        case "kit" -> ModConfigManager.kitDefinitions.stream().anyMatch(v -> v.id.equals(p.id));
+                        case "ore" -> p.id.equals("morskoyboy:oil_barrel") || ModConfigManager.orePrices.stream().anyMatch(v -> v.id.equals(p.id));
+                        case "role" -> p.id.equalsIgnoreCase("captain")
+                                ? RoleConfig.captainKits.stream().anyMatch(v -> p.name.equalsIgnoreCase(v.team))
+                                : RoleConfig.roleKits.stream().anyMatch(v -> p.id.equalsIgnoreCase(v.role) && p.name.equalsIgnoreCase(v.team));
+                        default -> throw new IllegalArgumentException("Неизвестный раздел");
+                    };
+                    if (exists) throw new IllegalArgumentException("Запись с таким ID уже существует");
+                }
+                switch (section) {
                     case "market" -> saveMarket(p);
                     case "kit" -> saveKit(p);
                     case "events" -> saveEvents(p);
@@ -61,6 +74,10 @@ public class ServerboundAdminConfigPacket {
                 }
                 MorskoyBoy.CHANNEL.send(PacketDistributor.ALL.noArg(),
                         new ClientboundSyncConfigsPacket(ModConfigManager.marketProducts, ModConfigManager.kitDefinitions));
+                for (ServerPlayer viewer : player.serverLevel().getServer().getPlayerList().getPlayers()) {
+                    if (viewer.containerMenu instanceof org.acivllas.morskoyboy.menu.AdminConfigMenu)
+                        MorskoyBoy.CHANNEL.send(PacketDistributor.PLAYER.with(() -> viewer), new ClientboundSyncAdminDataPacket());
+                }
                 player.sendSystemMessage(Component.literal("§aНастройки сохранены на сервере."));
             } catch (Exception exception) {
                 player.sendSystemMessage(Component.literal("§cНе удалось сохранить: " + exception.getMessage()));

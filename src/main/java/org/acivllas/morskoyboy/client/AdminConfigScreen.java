@@ -2,6 +2,9 @@ package org.acivllas.morskoyboy.client;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -19,79 +22,179 @@ import java.util.List;
 public class AdminConfigScreen extends AbstractContainerScreen<AdminConfigMenu> {
     private String section = "market";
     private String selectedId = "";
+    private String pendingId = "", pendingTeam = "";
     private String selectedName = "";
-    private String selectedRole = "pilot";
     private String selectedTeam = "all";
     private String category = "general";
-    private int price = 100;
-    private int cooldown = 60;
-    private int eruptionMinutes = 30, supplyMinutes = 15, smokeSeconds = 90, chestMinutes = 10;
+    private int price = 100, cooldown = 60;
+    private static final int PAGE_SIZE = 3;
     private final List<Button> entryButtons = new ArrayList<>();
-    private int page = 0;
-    private int selectedEventIndex = 0;
+    private final EditBox[] eventFields = new EditBox[4];
+    private final String[] eventLabels = {"Извержение, мин", "Снабжение, мин", "Дым, сек", "Сундук, мин"};
+    private EditBox idBox, nameBox, priceBox, cooldownBox;
+    private Button previous, next, newButton, deleteButton, teamButton, categoryButton;
+    private int page, revision;
 
     public AdminConfigScreen(AdminConfigMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
-        imageWidth = 430;
-        imageHeight = 340;
-        inventoryLabelY = 250;
+        imageWidth = 320;
+        imageHeight = 224;
+    }
+
+    private boolean is(String value) { return section.equals(value); }
+    private boolean product() { return is("kit") || is("market"); }
+
+    private Button button(String label, int x, int y, int w, Runnable action) {
+        return addRenderableWidget(Button.builder(Component.literal(label), b -> action.run())
+                .bounds(leftPos + x, topPos + y, w, 16).build());
+    }
+
+    private EditBox field(String label, int y, boolean numeric) {
+        EditBox box = new EditBox(font, leftPos + 235, topPos + y, 78, 14, Component.literal(label));
+        box.setMaxLength(numeric ? 10 : 128);
+        if (numeric) box.setFilter(v -> v.matches("[0-9]*"));
+        return addRenderableWidget(box);
     }
 
     @Override protected void init() {
         super.init();
-        int x = leftPos + 8;
-        addRenderableWidget(tab("Товары", "market", x, topPos + 6));
-        addRenderableWidget(tab("Киты", "kit", x + 82, topPos + 6));
-        addRenderableWidget(tab("Ресурсы", "ore", x + 164, topPos + 6));
-        addRenderableWidget(tab("Роли", "role", x + 246, topPos + 6));
-        addRenderableWidget(tab("События", "events", x + 328, topPos + 6));
-        eruptionMinutes = AdminConfigClientData.eruptionMinutes;
-        supplyMinutes = AdminConfigClientData.supplyMinutes;
-        smokeSeconds = AdminConfigClientData.smokeSeconds;
-        chestMinutes = AdminConfigClientData.chestMinutes;
-        rebuildEntries();
-        addRenderableWidget(Button.builder(Component.literal("− Цена"), b -> { if (section.equals("events")) adjustEvent(-1); else price = Math.max(0, price - 100); rebuildEntries(); })
-                .bounds(leftPos + 224, topPos + 154, 88, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("+ Цена"), b -> { if (section.equals("events")) adjustEvent(1); else price = Math.min(1_000_000_000, price + 100); rebuildEntries(); })
-                .bounds(leftPos + 316, topPos + 154, 88, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("− КД"), b -> cooldown = Math.max(0, cooldown - 10))
-                .bounds(leftPos + 224, topPos + 178, 88, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("+ КД"), b -> cooldown += 10)
-                .bounds(leftPos + 316, topPos + 178, 88, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Сохранить"), b -> save())
-                .bounds(leftPos + 224, topPos + 202, 88, 22).build());
-        addRenderableWidget(Button.builder(Component.literal("Удалить"), b -> delete())
-                .bounds(leftPos + 316, topPos + 202, 88, 22).build());
-        addRenderableWidget(Button.builder(Component.literal("Добавить / применить"), b -> save())
-                .bounds(leftPos + 224, topPos + 226, 180, 22).build());
-        addRenderableWidget(Button.builder(Component.literal("‹"), b -> { page = Math.max(0, page - 1); rebuildEntries(); })
-                .bounds(leftPos + 224, topPos + 144, 34, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("›"), b -> { page++; rebuildEntries(); })
-                .bounds(leftPos + 264, topPos + 144, 34, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Новая запись"), b -> { selectedId = ""; selectedName = ""; clearGrid(); price = 100; })
-                .bounds(leftPos + 224, topPos + 250, 180, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Команда: все"), b -> { selectedTeam = "all"; })
-                .bounds(leftPos + 224, topPos + 274, 58, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Красная"), b -> { selectedTeam = "red"; })
-                .bounds(leftPos + 286, topPos + 274, 58, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Синяя"), b -> { selectedTeam = "blue"; })
-                .bounds(leftPos + 348, topPos + 274, 58, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Категория →"), b -> {
-            List<String> categories = List.of("general", "air", "defense", "weapons", "ammo");
-            category = categories.get((categories.indexOf(category) + 1) % categories.size());
-        }).bounds(leftPos + 224, topPos + 312, 84, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Закрыть"), b -> onClose())
-                .bounds(leftPos + 314, topPos + 312, 90, 20).build());
+        entryButtons.clear();
+        String[] ids = {"market", "kit", "ore", "role", "events"};
+        String[] labels = {"Товары", "Киты", "Ресурсы", "Роли", "События"};
+        for (int i = 0; i < ids.length; i++) {
+            String id = ids[i];
+            button(labels[i], 4 + i * 63, 4, 61, () -> {
+                section = id;
+                page = 0;
+                resetForm();
+                rebuildEntries();
+            });
+        }
+        previous = button("‹", 176, 77, 25, () -> { page--; rebuildEntries(); });
+        next = button("›", 289, 77, 25, () -> { page++; rebuildEntries(); });
+        idBox = field("ID", 98, false);
+        nameBox = field("Название", 116, false);
+        priceBox = field("Цена", 134, true);
+        cooldownBox = field("КД, сек", 152, true);
+        for (int i = 0; i < 4; i++) eventFields[i] = field(eventLabels[i], 40 + i * 23, true);
+        teamButton = button("", 175, 172, 65, () -> {
+            selectedTeam = switch (selectedTeam) { case "all" -> "red"; case "red" -> "blue"; default -> "all"; };
+            updateButtons();
+        });
+        categoryButton = button("", 242, 172, 72, () -> {
+            List<String> options = List.of("general", "air", "defense", "weapons", "ammo");
+            category = options.get((options.indexOf(category) + 1) % options.size());
+            updateButtons();
+        });
+        button("Сохранить", 175, 200, 74, this::save);
+        deleteButton = button("Удалить", 251, 200, 63, this::delete);
+        newButton = button("Новая запись", 8, 200, 98, this::resetForm);
+        button("Выход", 109, 200, 57, this::onClose);
+        revision = AdminConfigClientData.revision;
+        showForm();
         rebuildEntries();
     }
 
-    private Button tab(String label, String id, int x, int y) {
-        return Button.builder(Component.literal(label), b -> {
-            section = id; selectedId = ""; page = 0; clearGrid();
-            if (id.equals("events")) loadSupplyLoot();
+    private void resetForm() {
+        pendingId = selectedId = selectedName = "";
+        category = "general";
+        selectedTeam = "all";
+        price = 100;
+        cooldown = 60;
+        clearGrid();
+        if (is("events")) loadSupplyLoot();
+        showForm();
+    }
+
+    private void showForm() {
+        idBox.visible = product() || is("role");
+        idBox.setEditable(selectedId.isEmpty());
+        idBox.setValue(selectedId);
+        nameBox.visible = product();
+        nameBox.setValue(selectedName);
+        priceBox.visible = product() || is("ore");
+        priceBox.setValue(Integer.toString(price));
+        cooldownBox.visible = is("kit");
+        cooldownBox.setValue(Integer.toString(cooldown));
+        int[] times = {AdminConfigClientData.eruptionMinutes, AdminConfigClientData.supplyMinutes,
+                AdminConfigClientData.smokeSeconds, AdminConfigClientData.chestMinutes};
+        for (int i = 0; i < times.length; i++) {
+            eventFields[i].visible = is("events");
+            eventFields[i].setValue(Integer.toString(times[i]));
+        }
+        updateButtons();
+    }
+
+    private void updateButtons() {
+        teamButton.visible = product() || is("role");
+        teamButton.active = !is("role") || selectedId.isEmpty();
+        teamButton.setMessage(Component.literal(selectedTeam));
+        categoryButton.visible = product();
+        categoryButton.setMessage(Component.literal(category));
+        newButton.visible = deleteButton.visible = !is("events");
+        deleteButton.active = !selectedId.isEmpty() && !(is("ore") && selectedId.equals("morskoyboy:oil_barrel"));
+    }
+
+    @Override protected void containerTick() {
+        super.containerTick();
+        if (revision != AdminConfigClientData.revision) {
+            revision = AdminConfigClientData.revision;
+            if (!pendingId.isEmpty()) {
+                int index = findEntry(pendingId, pendingTeam);
+                if (index >= 0) {
+                    page = index / PAGE_SIZE;
+                    selectEntry(index);
+                }
+            } else if (!selectedId.isEmpty() && findEntry(selectedId, selectedTeam) < 0) {
+                resetForm();
+            }
             rebuildEntries();
-        })
-                .bounds(x, y, 78, 20).build();
+        }
+    }
+
+    private int findEntry(String id, String team) {
+        if (is("market")) {
+            for (int i = 0; i < ModConfigManager.marketProducts.size(); i++)
+                if (id.equals(ModConfigManager.marketProducts.get(i).id)) return i;
+        } else if (is("kit")) {
+            for (int i = 0; i < ModConfigManager.kitDefinitions.size(); i++)
+                if (id.equals(ModConfigManager.kitDefinitions.get(i).id)) return i;
+        } else if (is("ore")) {
+            return id.equals("morskoyboy:oil_barrel") ? AdminConfigClientData.oreIds.size() : AdminConfigClientData.oreIds.indexOf(id);
+        } else if (is("role")) {
+            for (int i = 0; i < AdminConfigClientData.roles.size(); i++)
+                if (id.equalsIgnoreCase(AdminConfigClientData.roles.get(i)) && team.equalsIgnoreCase(AdminConfigClientData.roleTeams.get(i))) return i;
+        }
+        return -1;
+    }
+
+    @Override public boolean keyPressed(int key, int scan, int modifiers) {
+        if (key != 256 && getFocused() instanceof EditBox box && box.visible && box.canConsumeInput()) {
+            box.keyPressed(key, scan, modifiers);
+            return true;
+        }
+        return super.keyPressed(key, scan, modifiers);
+    }
+
+    @Override protected void slotClicked(Slot slot, int index, int mouseButton, ClickType type) {
+        if (slot != null && slot.container == menu.getConfigInventory()) {
+            if (type == ClickType.PICKUP) {
+                ItemStack copy = menu.getCarried().copy();
+                if (mouseButton == 1 && !copy.isEmpty()) copy.setCount(1);
+                slot.set(copy);
+            }
+            return;
+        }
+        if (slot != null && type == ClickType.QUICK_MOVE && slot.hasItem()) {
+            for (int i = 0; i < 27; i++) {
+                if (menu.getConfigInventory().getItem(i).isEmpty()) {
+                    menu.getConfigInventory().setItem(i, slot.getItem().copy());
+                    break;
+                }
+            }
+            return;
+        }
+        super.slotClicked(slot, index, mouseButton, type);
     }
 
     private void rebuildEntries() {
@@ -108,27 +211,23 @@ public class AdminConfigScreen extends AbstractContainerScreen<AdminConfigMenu> 
         if (section.equals("role")) {
             for (int i = 0; i < AdminConfigClientData.roles.size(); i++)
                 values.add(AdminConfigClientData.roles.get(i) + " / " + AdminConfigClientData.roleTeams.get(i));
-            if (values.isEmpty()) { values.add("pilot"); values.add("sailor"); values.add("paratrooper"); values.add("captain"); }
         }
-        if (section.equals("events")) {
-            values.add("Извержение: " + eruptionMinutes + " мин");
-            values.add("Снабжение: " + supplyMinutes + " мин");
-            values.add("Красный дым: " + smokeSeconds + " сек");
-            values.add("Время сундука: " + chestMinutes + " мин");
-        }
-        int maxPage = Math.max(0, (values.size() - 1) / 5);
-        page = Math.min(page, maxPage);
-        int y = topPos + 34;
-        for (int i = page * 5; i < Math.min(values.size(), page * 5 + 5); i++) {
+        int maxPage = Math.max(0, (values.size() - 1) / PAGE_SIZE);
+        page = Math.max(0, Math.min(page, maxPage));
+        previous.visible = next.visible = !is("events");
+        previous.active = page > 0;
+        next.active = page < maxPage;
+        for (int i = page * PAGE_SIZE; i < Math.min(values.size(), page * PAGE_SIZE + PAGE_SIZE); i++) {
             final int index = i;
-            Button button = Button.builder(Component.literal(values.get(i)), b -> selectEntry(index))
-                    .bounds(leftPos + 224, y + i * 22, 180, 20).build();
+            Button button = Button.builder(Component.literal(font.plainSubstrByWidth(values.get(i), 132)), b -> selectEntry(index))
+                    .bounds(leftPos + 175, topPos + 23 + (i % PAGE_SIZE) * 18, 139, 16).build();
             entryButtons.add(button);
             addRenderableWidget(button);
         }
     }
 
     private void selectEntry(int index) {
+        pendingId = "";
         if (section.equals("market") && index < ModConfigManager.marketProducts.size()) {
             var value = ModConfigManager.marketProducts.get(index);
             selectedId = value.id; selectedName = value.name; price = value.price; category = value.category == null ? "general" : value.category; selectedTeam = value.team == null ? "all" : value.team; clearGrid();
@@ -146,9 +245,8 @@ public class AdminConfigScreen extends AbstractContainerScreen<AdminConfigMenu> 
             selectedId = "morskoyboy:oil_barrel"; price = AdminConfigClientData.oilPrice;
             clearGrid(); putItem(selectedId, 1, 0);
         } else if (section.equals("role")) {
-            selectedRole = index < AdminConfigClientData.roles.size() ? AdminConfigClientData.roles.get(index) : List.of("pilot", "sailor", "paratrooper", "captain").get(index);
-            selectedTeam = index < AdminConfigClientData.roleTeams.size() ? AdminConfigClientData.roleTeams.get(index) : "all";
-            selectedId = selectedRole; clearGrid();
+            selectedId = AdminConfigClientData.roles.get(index);
+            selectedTeam = AdminConfigClientData.roleTeams.get(index); clearGrid();
             if (index < AdminConfigClientData.roleArmor.size()) {
                 String armor = AdminConfigClientData.roleArmor.get(index);
                 if (!armor.isBlank()) {
@@ -164,9 +262,8 @@ public class AdminConfigScreen extends AbstractContainerScreen<AdminConfigMenu> 
                     if (pieces.length >= 3) putItem(pieces[0] + ":" + pieces[1], Integer.parseInt(pieces[2]), slot++);
                 }
             }
-        } else if (section.equals("events")) {
-            selectedEventIndex = index;
         }
+        showForm();
     }
 
     private void loadSupplyLoot() {
@@ -175,15 +272,6 @@ public class AdminConfigScreen extends AbstractContainerScreen<AdminConfigMenu> 
         for (String token : AdminConfigClientData.supplyLoot.split(",")) {
             String[] parts = token.split(":");
             if (parts.length >= 3) putItem(parts[0] + ":" + parts[1], Integer.parseInt(parts[2]), slot++);
-        }
-    }
-
-    private void adjustEvent(int direction) {
-        switch (selectedEventIndex) {
-            case 0 -> eruptionMinutes = Math.max(1, Math.min(10080, eruptionMinutes + direction));
-            case 1 -> supplyMinutes = Math.max(1, Math.min(10080, supplyMinutes + direction));
-            case 2 -> smokeSeconds = Math.max(1, Math.min(3600, smokeSeconds + direction * 5));
-            case 3 -> chestMinutes = Math.max(1, Math.min(1440, chestMinutes + direction));
         }
     }
 
@@ -201,6 +289,7 @@ public class AdminConfigScreen extends AbstractContainerScreen<AdminConfigMenu> 
         if (item == null) return;
         int left = count;
         for (int i = start; i < 27 && left > 0; i++) {
+            if (!menu.getConfigInventory().getItem(i).isEmpty()) continue;
             int amount = Math.min(item.getMaxStackSize(), left);
             menu.getConfigInventory().setItem(i, new ItemStack(item, amount));
             left -= amount;
@@ -220,7 +309,20 @@ public class AdminConfigScreen extends AbstractContainerScreen<AdminConfigMenu> 
     }
 
     private void save() {
-        String id = selectedId;
+        String id = idBox.visible ? idBox.getValue().trim() : selectedId;
+        selectedName = nameBox.getValue().trim();
+        try {
+            if (priceBox.visible) price = number(priceBox, 0, 1_000_000_000, "Цена");
+            if (cooldownBox.visible) cooldown = number(cooldownBox, 0, 31_536_000, "КД");
+            if (is("events")) {
+                String loot = serializeGrid(0);
+                MorskoyBoy.CHANNEL.sendToServer(new ServerboundAdminConfigPacket("events", "", "",
+                        number(eventFields[0], 1, 10080, eventLabels[0]), "", "", loot.isEmpty() ? "none" : loot,
+                        number(eventFields[1], 1, 10080, eventLabels[1]), number(eventFields[2], 1, 3600, eventLabels[2]),
+                        number(eventFields[3], 1, 1440, eventLabels[3])));
+                return;
+            }
+        } catch (IllegalArgumentException ex) { tell(ex.getMessage()); return; }
         String name = id;
         String extra = "";
         String entries = serializeGrid(section.equals("role") ? 4 : 0);
@@ -233,36 +335,38 @@ public class AdminConfigScreen extends AbstractContainerScreen<AdminConfigMenu> 
             if (id.isBlank()) id = ForgeRegistries.BLOCKS.getKey(blockItem.getBlock()).getPath();
             name = selectedName.isBlank() ? stack.getHoverName().getString() : selectedName;
         } else if (section.equals("kit")) {
-            if (id.isBlank()) {
-                ItemStack first = menu.getConfigInventory().getItem(0);
-                if (first.isEmpty()) { tell("Положи предметы в сетку для создания нового кита."); return; }
-                id = "custom_" + ForgeRegistries.ITEMS.getKey(first.getItem()).getPath();
-                name = "Новый набор";
-            } else {
-                name = selectedName.isBlank() ? id : selectedName;
-            }
+            if (entries.isEmpty()) { tell("Добавь предметы в набор."); return; }
+            if (id.isBlank()) { tell("Введи ID набора."); return; }
+            name = selectedName.isBlank() ? id : selectedName;
         } else if (section.equals("ore")) {
             ItemStack stack = menu.getConfigInventory().getItem(0);
-            if (selectedId.equals("morskoyboy:oil_barrel")) id = selectedId;
+            if (!selectedId.isEmpty()) id = selectedId;
             else {
                 if (stack.isEmpty()) { tell("Положи предмет в первый слот."); return; }
                 id = ForgeRegistries.ITEMS.getKey(stack.getItem()).toString();
             }
         } else if (section.equals("role")) {
-            id = selectedRole;
+            if (id.isBlank()) { tell("Введи ID роли."); return; }
             extra = serializeArmor();
             name = selectedTeam;
-        } else if (section.equals("events")) {
-            String loot = serializeGrid(0);
-            if (loot.isBlank()) loot = "none";
-            MorskoyBoy.CHANNEL.sendToServer(new ServerboundAdminConfigPacket("events", "", "", eruptionMinutes, "", "",
-                    loot, supplyMinutes, smokeSeconds, chestMinutes));
-            return;
+        }
+        if (selectedId.isEmpty()) {
+            if (findEntry(id, selectedTeam) >= 0) { tell("Запись с таким ID уже существует."); return; }
+            pendingId = id;
+            pendingTeam = selectedTeam;
         }
         if (section.equals("market")) entries = selectedTeam;
         if (section.equals("kit")) extra = selectedTeam;
-        MorskoyBoy.CHANNEL.sendToServer(new ServerboundAdminConfigPacket(section, id, name, price, category,
+        MorskoyBoy.CHANNEL.sendToServer(new ServerboundAdminConfigPacket(selectedId.isEmpty() ? "create_" + section : section, id, name, price, category,
                 extra, entries, cooldown, 0, 0));
+    }
+
+    private int number(EditBox box, int min, int max, String label) {
+        try {
+            int value = Integer.parseInt(box.getValue());
+            if (value >= min && value <= max) return value;
+        } catch (NumberFormatException ignored) {}
+        throw new IllegalArgumentException(label + ": введи целое число от " + min + " до " + max);
     }
 
     private String serializeArmor() {
@@ -278,6 +382,7 @@ public class AdminConfigScreen extends AbstractContainerScreen<AdminConfigMenu> 
         if (selectedId.isBlank()) return;
         MorskoyBoy.CHANNEL.sendToServer(new ServerboundAdminConfigPacket("delete_" + section, selectedId,
                 selectedTeam, 0, "", "", "", 0, 0, 0));
+        resetForm();
     }
 
     private void tell(String text) {
@@ -286,15 +391,27 @@ public class AdminConfigScreen extends AbstractContainerScreen<AdminConfigMenu> 
 
     @Override protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         graphics.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, 0xEE151A22);
-        graphics.fill(leftPos + 4, topPos + 4, leftPos + imageWidth - 4, topPos + 29, 0xFF263746);
-        graphics.fill(leftPos + 218, topPos + 32, leftPos + 412, topPos + 300, 0xAA263746);
+        for (Slot slot : menu.slots) {
+            int x = leftPos + slot.x, y = topPos + slot.y;
+            graphics.fill(x - 1, y - 1, x + 17, y + 17, 0xFF8496A5);
+            graphics.fill(x, y, x + 16, y + 16, 0xFF34414E);
+        }
     }
 
-    @Override protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        graphics.drawString(font, "ПУЛЬТ НАСТРОЙКИ", 8, -8, 0xFFFFFF, false);
-        graphics.drawString(font, section.equals("role") ? "Первые 4 слота — броня, остальные — вещи" : "Перетащи предметы в сетку слотов", 224, 136, 0xD5E4F0, false);
-        graphics.drawString(font, "Цена: $" + price + "   КД: " + cooldown + " сек.", 224, 292, 0xFFFFFF, false);
-        graphics.drawString(font, "Команда: " + selectedTeam + "  Категория: " + category, 224, 304, 0xAFC3D5, false);
+    @Override protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
+        int c = 0xFFFFFF;
+        g.drawString(font, is("role") ? "Броня 1–4, далее вещи" : is("events") ? "Лут снабжения" : "Предметы записи", 8, 25, c, false);
+        g.drawString(font, "Инвентарь", 8, 91, c, false);
+        g.drawString(font, "Shift + клик — копия в сетку", 8, 186, 0xBBCEDD, false);
+        if (is("events")) {
+            for (int i = 0; i < 4; i++) g.drawString(font, eventLabels[i], 176, 28 + i * 23, c, false);
+        } else {
+            g.drawString(font, "Стр. " + (page + 1), 221, 81, c, false);
+            if (idBox.visible) g.drawString(font, "ID", 176, 101, c, false);
+            if (nameBox.visible) g.drawString(font, "Название", 176, 119, c, false);
+            if (priceBox.visible) g.drawString(font, "Цена", 176, 137, c, false);
+            if (cooldownBox.visible) g.drawString(font, "КД, сек", 176, 155, c, false);
+        }
     }
 
     @Override public boolean isPauseScreen() { return false; }

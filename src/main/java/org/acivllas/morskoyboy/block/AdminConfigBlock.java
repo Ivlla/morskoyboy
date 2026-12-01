@@ -24,6 +24,9 @@ public class AdminConfigBlock extends Block {
             player.sendSystemMessage(Component.literal("§cПульт доступен только операторам сервера."));
             return InteractionResult.CONSUME;
         }
+        org.acivllas.morskoyboy.MorskoyBoy.CHANNEL.send(
+                net.minecraftforge.network.PacketDistributor.PLAYER.with(() -> serverPlayer),
+                new org.acivllas.morskoyboy.network.ClientboundSyncAdminDataPacket());
         NetworkHooks.openScreen(serverPlayer, new AdminConfigMenu.Provider(pos), pos);
         return InteractionResult.CONSUME;
     }

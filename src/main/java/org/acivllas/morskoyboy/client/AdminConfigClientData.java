@@ -12,5 +12,6 @@ public final class AdminConfigClientData {
     public static final List<String> roleItems = new ArrayList<>();
     public static String supplyLoot = "";
     public static int eruptionMinutes = 30, supplyMinutes = 15, smokeSeconds = 90, chestMinutes = 10, oilPrice = 1000;
+    public static int revision;
     private AdminConfigClientData() {}
 }

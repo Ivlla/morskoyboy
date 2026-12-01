@@ -21,12 +21,15 @@ public class AdminConfigMenu extends AbstractContainerMenu {
         configInventory.startOpen(inventory.player);
         for (int row = 0; row < 3; row++)
             for (int col = 0; col < 9; col++)
-                addSlot(new Slot(configInventory, col + row * 9, 12 + col * 18, 30 + row * 18));
+                addSlot(new Slot(configInventory, col + row * 9, 8 + col * 18, 38 + row * 18) {
+                    @Override public boolean mayPlace(ItemStack stack) { return false; }
+                    @Override public boolean mayPickup(Player player) { return false; }
+                });
         for (int row = 0; row < 3; row++)
             for (int col = 0; col < 9; col++)
-                addSlot(new Slot(inventory, col + row * 9 + 9, 12 + col * 18, 104 + row * 18));
+                addSlot(new Slot(inventory, col + row * 9 + 9, 8 + col * 18, 105 + row * 18));
         for (int col = 0; col < 9; col++)
-            addSlot(new Slot(inventory, col, 12 + col * 18, 162));
+            addSlot(new Slot(inventory, col, 8 + col * 18, 165));
     }
 
     public AdminConfigMenu(int id, Inventory inventory, FriendlyByteBuf data) {
@@ -43,17 +46,7 @@ public class AdminConfigMenu extends AbstractContainerMenu {
     }
 
     @Override public ItemStack quickMoveStack(Player player, int index) {
-        ItemStack result = ItemStack.EMPTY;
-        Slot slot = slots.get(index);
-        if (slot != null && slot.hasItem()) {
-            ItemStack stack = slot.getItem();
-            result = stack.copy();
-            if (index < 27) {
-                if (!moveItemStackTo(stack, 27, slots.size(), true)) return ItemStack.EMPTY;
-            } else if (!moveItemStackTo(stack, 0, 27, false)) return ItemStack.EMPTY;
-            if (stack.isEmpty()) slot.set(ItemStack.EMPTY); else slot.setChanged();
-        }
-        return result;
+        return ItemStack.EMPTY;
     }
 
     @Override public void removed(Player player) {
