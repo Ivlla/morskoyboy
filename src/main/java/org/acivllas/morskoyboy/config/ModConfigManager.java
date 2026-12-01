@@ -158,6 +158,10 @@ public class ModConfigManager {
         }
     }
 
+    public static void saveMarketConfig() { saveToFile(MARKET_FILE, marketProducts); }
+    public static void saveNaborConfig() { saveToFile(NABOR_FILE, kitDefinitions); }
+    public static void saveOreConfig() { saveToFile(ORE_FILE, orePrices); }
+
     private static void saveToFile(File file, Object data) {
         try (Writer writer = new OutputStreamWriter(new FileOutputStream(file), StandardCharsets.UTF_8)) {
             GSON.toJson(data, writer);
