@@ -29,6 +29,7 @@ public class AdminConfigScreen extends AbstractContainerScreen<AdminConfigMenu> 
         addRenderableWidget(Button.builder(Component.literal("Киты"), b -> setSection("kit")).bounds(x + 80, topPos + 8, 65, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Ресурсы"), b -> setSection("ore")).bounds(x + 149, topPos + 8, 75, 20).build());
         addRenderableWidget(Button.builder(Component.literal("События"), b -> setSection("events")).bounds(x + 228, topPos + 8, 82, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Роли"), b -> setSection("role")).bounds(x + 260, topPos + 8, 70, 20).build());
 
         id = field(x, y, 150, "ID (например, supply_box)");
         name = field(x + 158, y, 178, "Название");
@@ -61,12 +62,18 @@ public class AdminConfigScreen extends AbstractContainerScreen<AdminConfigMenu> 
         name.setVisible("market".equals(section) || "kit".equals(section));
         price.setVisible(true);
         category.setVisible("market".equals(section) || "kit".equals(section));
-        extra.setVisible("market".equals(section));
-        entries.setVisible("kit".equals(section));
+        extra.setVisible("market".equals(section) || "role".equals(section));
+        entries.setVisible("kit".equals(section) || "role".equals(section));
         value2.setVisible("kit".equals(section) || "events".equals(section));
         value3.setVisible("events".equals(section));
         value4.setVisible("events".equals(section));
-        if ("events".equals(section)) {
+        if ("role".equals(section)) {
+            id.setHint(Component.literal("Роль: pilot/sailor/captain"));
+            name.setHint(Component.literal("Команда: all/red/blue"));
+            extra.setHint(Component.literal("Броня: minecraft:iron_helmet,..."));
+            entries.setHint(Component.literal("Предметы: minecraft:bread:16,..."));
+            price.setVisible(false); category.setVisible(false); value2.setVisible(false); value3.setVisible(false); value4.setVisible(false);
+        } else if ("events".equals(section)) {
             id.setValue(""); name.setValue(""); category.setValue(""); extra.setValue(""); entries.setValue("");
             price.setHint(Component.literal("Извержение (мин)"));
             value2.setHint(Component.literal("Снабжение (мин)"));
@@ -103,6 +110,7 @@ public class AdminConfigScreen extends AbstractContainerScreen<AdminConfigMenu> 
         graphics.drawString(font, switch (section) {
             case "kit" -> "Киты: заполните поля и укажите предметы через запятую";
             case "ore" -> "Цены ресурсов: ID предмета и цена продажи";
+            case "role" -> "Экипировка ролей и капитана: броня и предметы через запятую";
             case "events" -> "Таймеры событий (минуты/секунды)";
             default -> "Магазин: ID, название, цена, категория, ID блока";
         }, 12, 158, 0xB8C8D8, false);
