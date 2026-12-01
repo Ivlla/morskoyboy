@@ -18,7 +18,7 @@ import java.util.List;
 
 public class AdminConfigScreen extends AbstractContainerScreen<AdminConfigMenu> {
     private String section = "market";
-    private String selectedId = "";
+    private String selectedId = "";\n    private String selectedName = "";
     private String selectedRole = "pilot";
     private String selectedTeam = "all";
     private String category = "general";
@@ -67,7 +67,7 @@ public class AdminConfigScreen extends AbstractContainerScreen<AdminConfigMenu> 
                 .bounds(leftPos + 224, topPos + 144, 34, 20).build());
         addRenderableWidget(Button.builder(Component.literal("›"), b -> { page++; rebuildEntries(); })
                 .bounds(leftPos + 264, topPos + 144, 34, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Новая запись"), b -> { selectedId = ""; clearGrid(); price = 100; })
+        addRenderableWidget(Button.builder(Component.literal("Новая запись"), b -> { selectedId = ""; selectedName = ""; clearGrid(); price = 100; })
                 .bounds(leftPos + 224, topPos + 250, 180, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Команда: все"), b -> { selectedTeam = "all"; })
                 .bounds(leftPos + 224, topPos + 274, 58, 20).build());
@@ -126,12 +126,12 @@ public class AdminConfigScreen extends AbstractContainerScreen<AdminConfigMenu> 
     private void selectEntry(int index) {
         if (section.equals("market") && index < ModConfigManager.marketProducts.size()) {
             var value = ModConfigManager.marketProducts.get(index);
-            selectedId = value.id; price = value.price; selectedTeam = value.team == null ? "all" : value.team; clearGrid();
+            selectedId = value.id; selectedName = value.name; price = value.price; selectedTeam = value.team == null ? "all" : value.team; clearGrid();
             var blockKey = net.minecraft.resources.ResourceLocation.tryParse(value.blockId);
             if (blockKey != null) { var block = ForgeRegistries.BLOCKS.getValue(blockKey); if (block != null) menu.getConfigInventory().setItem(0, new ItemStack(block)); }
         } else if (section.equals("kit") && index < ModConfigManager.kitDefinitions.size()) {
             var value = ModConfigManager.kitDefinitions.get(index);
-            selectedId = value.id; price = value.price; cooldown = value.cooldownSeconds; selectedTeam = value.team == null ? "all" : value.team;
+            selectedId = value.id; selectedName = value.name; price = value.price; cooldown = value.cooldownSeconds; selectedTeam = value.team == null ? "all" : value.team;
             clearGrid();
             for (var item : value.items) putItem(item.item, item.count, 0);
         } else if (section.equals("ore") && index < AdminConfigClientData.oreIds.size()) {
@@ -226,7 +226,7 @@ public class AdminConfigScreen extends AbstractContainerScreen<AdminConfigMenu> 
             }
             extra = ForgeRegistries.BLOCKS.getKey(blockItem.getBlock()).toString();
             if (id.isBlank()) id = ForgeRegistries.BLOCKS.getKey(blockItem.getBlock()).getPath();
-            name = stack.getHoverName().getString();
+            name = selectedName.isBlank() ? stack.getHoverName().getString() : selectedName;
         } else if (section.equals("kit")) {
             if (id.isBlank()) { tell("Сначала выбери кит или положи предметы и выбери «Новый кит» в списке."); return; }
         } else if (section.equals("ore")) {
