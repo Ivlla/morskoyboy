@@ -71,7 +71,8 @@ public class OilReceiverBlockEntity extends BlockEntity {
 
                 if (!entity.attachedTeam.isEmpty()) {
                     TeamBalancesData data = TeamBalancesData.get(level);
-                    int oilValue = Math.max(0, org.acivllas.morskoyboy.config.WorldEventConfig.settings.oilBarrelPrice);\n                    data.addBalance(entity.attachedTeam, oilValue);
+                    int oilValue = Math.max(0, org.acivllas.morskoyboy.config.WorldEventConfig.settings.oilBarrelPrice);
+                    data.addBalance(entity.attachedTeam, oilValue);
 
                     if (level instanceof ServerLevel serverLevel) {
                         data.syncToTeam(serverLevel, entity.attachedTeam);
