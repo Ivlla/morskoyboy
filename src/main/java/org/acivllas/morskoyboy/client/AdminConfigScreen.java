@@ -131,12 +131,12 @@ public class AdminConfigScreen extends AbstractContainerScreen<AdminConfigMenu> 
     private void selectEntry(int index) {
         if (section.equals("market") && index < ModConfigManager.marketProducts.size()) {
             var value = ModConfigManager.marketProducts.get(index);
-            selectedId = value.id; selectedName = value.name; price = value.price; selectedTeam = value.team == null ? "all" : value.team; clearGrid();
+            selectedId = value.id; selectedName = value.name; price = value.price; category = value.category == null ? "general" : value.category; selectedTeam = value.team == null ? "all" : value.team; clearGrid();
             var blockKey = net.minecraft.resources.ResourceLocation.tryParse(value.blockId);
             if (blockKey != null) { var block = ForgeRegistries.BLOCKS.getValue(blockKey); if (block != null) menu.getConfigInventory().setItem(0, new ItemStack(block)); }
         } else if (section.equals("kit") && index < ModConfigManager.kitDefinitions.size()) {
             var value = ModConfigManager.kitDefinitions.get(index);
-            selectedId = value.id; selectedName = value.name; price = value.price; cooldown = value.cooldownSeconds; selectedTeam = value.team == null ? "all" : value.team;
+            selectedId = value.id; selectedName = value.name; price = value.price; category = value.category == null ? "general" : value.category; cooldown = value.cooldownSeconds; selectedTeam = value.team == null ? "all" : value.team;
             clearGrid();
             for (var item : value.items) putItem(item.item, item.count, 0);
         } else if (section.equals("ore") && index < AdminConfigClientData.oreIds.size()) {
@@ -292,7 +292,7 @@ public class AdminConfigScreen extends AbstractContainerScreen<AdminConfigMenu> 
 
     @Override protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         graphics.drawString(font, "ПУЛЬТ НАСТРОЙКИ", 8, -8, 0xFFFFFF, false);
-        graphics.drawString(font, "Слоты: предметы / броня", 224, 136, 0xD5E4F0, false);
+        graphics.drawString(font, section.equals("role") ? "Первые 4 слота — броня, остальные — вещи" : "Перетащи предметы в сетку слотов", 224, 136, 0xD5E4F0, false);
         graphics.drawString(font, "Цена: $" + price + "   КД: " + cooldown + " сек.", 224, 292, 0xFFFFFF, false);
         graphics.drawString(font, "Команда: " + selectedTeam + "  Категория: " + category, 224, 304, 0xAFC3D5, false);
     }
