@@ -8,6 +8,6 @@ public final class AdminConfigClientData {
     public static final List<Integer> orePrices = new ArrayList<>();
     public static final List<String> roles = new ArrayList<>();
     public static final List<String> roleTeams = new ArrayList<>();\n    public static final List<String> roleArmor = new ArrayList<>();\n    public static final List<String> roleItems = new ArrayList<>();
-    public static int eruptionMinutes = 30, supplyMinutes = 15, smokeSeconds = 90, chestMinutes = 10, oilPrice = 1000;
+    public static String supplyLoot = "";\n    public static int eruptionMinutes = 30, supplyMinutes = 15, smokeSeconds = 90, chestMinutes = 10, oilPrice = 1000;
     private AdminConfigClientData() {}
 }
