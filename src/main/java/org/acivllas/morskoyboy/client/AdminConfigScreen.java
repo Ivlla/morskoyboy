@@ -87,7 +87,9 @@ public class AdminConfigScreen extends AbstractContainerScreen<AdminConfigMenu> 
             values.add("morskoyboy:oil_barrel  $" + AdminConfigClientData.oilPrice);
         }
         if (section.equals("role")) {
-            values.add("pilot"); values.add("sailor"); values.add("paratrooper"); values.add("captain");
+            for (int i = 0; i < AdminConfigClientData.roles.size(); i++)
+                values.add(AdminConfigClientData.roles.get(i) + " / " + AdminConfigClientData.roleTeams.get(i));
+            if (values.isEmpty()) { values.add("pilot"); values.add("sailor"); values.add("paratrooper"); values.add("captain"); }
         }
         if (section.equals("events")) {
             values.add("Извержение: " + eruptionMinutes + " мин");
@@ -108,18 +110,24 @@ public class AdminConfigScreen extends AbstractContainerScreen<AdminConfigMenu> 
     private void selectEntry(int index) {
         if (section.equals("market") && index < ModConfigManager.marketProducts.size()) {
             var value = ModConfigManager.marketProducts.get(index);
-            selectedId = value.id; price = value.price;
+            selectedId = value.id; price = value.price; clearGrid();
+            var blockKey = net.minecraft.resources.ResourceLocation.tryParse(value.blockId);
+            if (blockKey != null) { var block = ForgeRegistries.BLOCKS.getValue(blockKey); if (block != null) menu.getConfigInventory().setItem(0, new ItemStack(block)); }
         } else if (section.equals("kit") && index < ModConfigManager.kitDefinitions.size()) {
             var value = ModConfigManager.kitDefinitions.get(index);
             selectedId = value.id; price = value.price; cooldown = value.cooldownSeconds;
             clearGrid();
             for (var item : value.items) putItem(item.item, item.count, 0);
-        } else if (section.equals("ore") && index < ModConfigManager.orePrices.size()) {
-            var value = ModConfigManager.orePrices.get(index);
-            selectedId = value.id; price = value.price; clearGrid(); putItem(value.id, 1, 0);
+        } else if (section.equals("ore") && index < AdminConfigClientData.oreIds.size()) {
+            selectedId = AdminConfigClientData.oreIds.get(index); price = AdminConfigClientData.orePrices.get(index);
+            clearGrid(); putItem(selectedId, 1, 0);
+        } else if (section.equals("ore") && index == AdminConfigClientData.oreIds.size()) {
+            selectedId = "morskoyboy:oil_barrel"; price = AdminConfigClientData.oilPrice;
+            clearGrid(); putItem(selectedId, 1, 0);
         } else if (section.equals("role")) {
-            selectedRole = List.of("pilot", "sailor", "paratrooper", "captain").get(index);
-            selectedId = selectedRole;
+            selectedRole = index < AdminConfigClientData.roles.size() ? AdminConfigClientData.roles.get(index) : List.of("pilot", "sailor", "paratrooper", "captain").get(index);
+            selectedTeam = index < AdminConfigClientData.roleTeams.size() ? AdminConfigClientData.roleTeams.get(index) : "all";
+            selectedId = selectedRole; clearGrid();
         } else if (section.equals("events")) {
             if (index == 0) eruptionMinutes = Math.min(10080, eruptionMinutes + 1);
             if (index == 1) supplyMinutes = Math.min(10080, supplyMinutes + 1);
@@ -172,8 +180,11 @@ public class AdminConfigScreen extends AbstractContainerScreen<AdminConfigMenu> 
             if (id.isBlank()) { tell("Сначала выбери кит или положи предметы и выбери «Новый кит» в списке."); return; }
         } else if (section.equals("ore")) {
             ItemStack stack = menu.getConfigInventory().getItem(0);
-            if (stack.isEmpty()) { tell("Положи предмет в первый слот."); return; }
-            id = ForgeRegistries.ITEMS.getKey(stack.getItem()).toString();
+            if (selectedId.equals("morskoyboy:oil_barrel")) id = selectedId;
+            else {
+                if (stack.isEmpty()) { tell("Положи предмет в первый слот."); return; }
+                id = ForgeRegistries.ITEMS.getKey(stack.getItem()).toString();
+            }
         } else if (section.equals("role")) {
             id = selectedRole;
             extra = serializeArmor();
