@@ -271,6 +271,9 @@ public class MorskoyBoy {
                         )
                 );
 
+                MorskoyBoy.CHANNEL.send(net.minecraftforge.network.PacketDistributor.PLAYER.with(() -> serverPlayer),
+                        new org.acivllas.morskoyboy.network.ClientboundSyncAdminDataPacket());
+
                 MorskoyBoy.CHANNEL.send(
                         net.minecraftforge.network.PacketDistributor.PLAYER.with(() -> serverPlayer),
                         new ClientboundSyncFlagsPacket(
