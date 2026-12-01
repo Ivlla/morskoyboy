@@ -19,6 +19,12 @@ import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityMountEvent;
 import net.minecraftforge.event.entity.living.LivingDropsEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.effect.MobEffectInstance;
+import org.acivllas.morskoyboy.block.entity.TerminalBlockEntity;
 import net.minecraftforge.event.level.BlockEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -164,6 +170,36 @@ public class MorskoyBoyEvents {
                     if (!role.equalsIgnoreCase("pilot")) {
                         player.stopRiding();
                         player.sendSystemMessage(Component.literal("§c[Отказ] Вы были высажены с места пилота! Управлять авиацией может только ПИЛОТ."), true);
+                    }
+                }
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void preventCollectingEruptionLava(PlayerInteractEvent.RightClickBlock event) {
+        if (event.getItemStack().is(Items.BUCKET)
+                && event.getLevel().getBlockState(event.getPos()).is(net.minecraft.world.level.block.Blocks.LAVA)
+                && event.getLevel().getBlockState(event.getPos().below()).is(MorskoyBoy.OIL_ERUPTION_BLOCK.get())) {
+            event.setCanceled(true);
+            event.setCancellationResult(InteractionResult.FAIL);
+            event.getEntity().displayClientMessage(Component.literal("§cЭту лаву нельзя собрать ведром!"), true);
+        }
+    }
+
+    @SubscribeEvent
+    public static void revealEnemiesNearTerminals(TickEvent.ServerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END || event.getServer().getTickCount() % 100 != 0) return;
+        for (ServerLevel level : event.getServer().getAllLevels()) {
+            for (TerminalBlockEntity terminal : TerminalBlockEntity.getLoadedTerminals(level)) {
+                String terminalTeam = terminal.getTeamName();
+                if (terminalTeam.isBlank()) continue;
+                BlockPos center = terminal.getBlockPos();
+                for (ServerPlayer player : level.players()) {
+                    PlayerTeam playerTeam = player.getScoreboard().getPlayersTeam(player.getScoreboardName());
+                    if (playerTeam == null || playerTeam.getName().equalsIgnoreCase(terminalTeam)) continue;
+                    if (player.distanceToSqr(center.getX() + 0.5, center.getY() + 0.5, center.getZ() + 0.5) <= 300.0D * 300.0D) {
+                        player.addEffect(new MobEffectInstance(MobEffects.GLOWING, 120, 0, true, false, true));
                     }
                 }
             }
