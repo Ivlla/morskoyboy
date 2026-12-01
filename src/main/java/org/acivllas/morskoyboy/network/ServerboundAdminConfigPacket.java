@@ -159,7 +159,9 @@ public class ServerboundAdminConfigPacket {
         if (p.value2 > 0) WorldEventConfig.settings.supplyDropIntervalMinutes = clamp(p.value2, 1, 10080);
         if (p.value3 > 0) WorldEventConfig.settings.supplySmokeSeconds = clamp(p.value3, 1, 3600);
         if (p.value4 > 0) WorldEventConfig.settings.supplyChestLifetimeMinutes = clamp(p.value4, 1, 1440);
-        if (p.entries != null && !p.entries.isBlank()) {
+        if ("none".equalsIgnoreCase(p.entries)) {
+            WorldEventConfig.settings.supplyLoot = new ArrayList<>();
+        } else if (p.entries != null && !p.entries.isBlank()) {
             List<WorldEventConfig.LootEntry> loot = new ArrayList<>();
             for (String token : p.entries.split(",")) {
                 String[] parts = token.trim().split(":");
