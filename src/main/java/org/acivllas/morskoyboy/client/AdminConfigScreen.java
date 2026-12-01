@@ -139,6 +139,21 @@ public class AdminConfigScreen extends AbstractContainerScreen<AdminConfigMenu> 
             selectedRole = index < AdminConfigClientData.roles.size() ? AdminConfigClientData.roles.get(index) : List.of("pilot", "sailor", "paratrooper", "captain").get(index);
             selectedTeam = index < AdminConfigClientData.roleTeams.size() ? AdminConfigClientData.roleTeams.get(index) : "all";
             selectedId = selectedRole; clearGrid();
+            if (index < AdminConfigClientData.roleArmor.size()) {
+                String armor = AdminConfigClientData.roleArmor.get(index);
+                if (!armor.isBlank()) {
+                    String[] pieces = armor.split(",");
+                    for (int slot = 0; slot < Math.min(4, pieces.length); slot++) putExactItem(pieces[slot], slot);
+                }
+            }
+            if (index < AdminConfigClientData.roleItems.size()) {
+                String items = AdminConfigClientData.roleItems.get(index);
+                int slot = 4;
+                if (!items.isBlank()) for (String token : items.split(",")) {
+                    String[] pieces = token.split(":");
+                    if (pieces.length >= 3) putItem(pieces[0] + ":" + pieces[1], Integer.parseInt(pieces[2]), slot++);
+                }
+            }
         } else if (section.equals("events")) {
             if (index == 0) eruptionMinutes = Math.min(10080, eruptionMinutes + 1);
             if (index == 1) supplyMinutes = Math.min(10080, supplyMinutes + 1);
@@ -149,6 +164,12 @@ public class AdminConfigScreen extends AbstractContainerScreen<AdminConfigMenu> 
     }
 
     private void clearGrid() { for (int i = 0; i < 27; i++) menu.getConfigInventory().setItem(i, ItemStack.EMPTY); }
+    private void putExactItem(String id, int slot) {
+        var key = net.minecraft.resources.ResourceLocation.tryParse(id);
+        if (key == null) return;
+        var item = ForgeRegistries.ITEMS.getValue(key);
+        if (item != null && slot >= 0 && slot < 27) menu.getConfigInventory().setItem(slot, new ItemStack(item));
+    }
     private void putItem(String id, int count, int start) {
         var key = net.minecraft.resources.ResourceLocation.tryParse(id);
         if (key == null) return;
