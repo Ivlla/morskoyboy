@@ -55,6 +55,7 @@ public final class WorldEventConfig {
         settings.supplyDropIntervalMinutes = Math.max(1, settings.supplyDropIntervalMinutes);
         settings.supplySmokeSeconds = Math.max(1, settings.supplySmokeSeconds);
         settings.supplyChestLifetimeMinutes = Math.max(1, settings.supplyChestLifetimeMinutes);
+        if (settings.supplyLoot == null) settings.supplyLoot = new ArrayList<>();
     }
 
     private static void save() {
