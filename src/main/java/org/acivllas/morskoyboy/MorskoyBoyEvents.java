@@ -25,6 +25,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.effect.MobEffectInstance;
 import org.acivllas.morskoyboy.block.entity.TerminalBlockEntity;
+import org.acivllas.morskoyboy.block.entity.SupplyDropBlockEntity;
 import net.minecraftforge.event.level.BlockEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -203,6 +204,13 @@ public class MorskoyBoyEvents {
                     }
                 }
             }
+        }
+    }
+
+    @SubscribeEvent
+    public static void tickSupplyDropSmoke(TickEvent.LevelTickEvent event) {
+        if (event.phase == TickEvent.Phase.END && event.level instanceof ServerLevel level && level.getGameTime() % 10L == 0L) {
+            SupplyDropBlockEntity.tickWorld(level);
         }
     }
 
