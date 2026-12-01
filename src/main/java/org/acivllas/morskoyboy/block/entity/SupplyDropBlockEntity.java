@@ -42,18 +42,17 @@ public class SupplyDropBlockEntity extends BlockEntity {
         super.setRemoved();
     }
 
-    public static void tick(Level level, BlockPos pos, BlockState state, SupplyDropBlockEntity entity) {
-        if (!(level instanceof ServerLevel serverLevel)) return;
+    private static void trySpawnDrop(ServerLevel serverLevel, long now) {
         long interval = (long) WorldEventConfig.settings.supplyDropIntervalMinutes * 60L * 20L;
-        long now = level.getGameTime();
         if (interval > 0 && now > 0 && now % interval == 0) {
             List<BlockPos> positions = new ArrayList<>(POINTS.getOrDefault(serverLevel, Collections.emptySet()));
-            positions.removeIf(point -> !serverLevel.getBlockState(point.above()).isAir());
+            positions.removeIf(point -> !serverLevel.hasChunkAt(point) || serverLevel.isOutsideBuildHeight(point.above())
+                    || !serverLevel.getBlockState(point).is(MorskoyBoy.SUPPLY_DROP.get())
+                    || !serverLevel.getBlockState(point.above()).isAir());
             positions.sort(Comparator.comparingLong(BlockPos::asLong));
             if (!positions.isEmpty()) {
-                // Все точки вычисляют один и тот же случайный выбор для текущего интервала.
                 int selected = new Random(serverLevel.getSeed() ^ (now / interval)).nextInt(positions.size());
-                if (positions.get(selected).equals(pos)) spawnDrop(serverLevel, pos, now);
+                spawnDrop(serverLevel, positions.get(selected), now);
             }
         }
     }
@@ -61,7 +60,7 @@ public class SupplyDropBlockEntity extends BlockEntity {
     private static void spawnDrop(ServerLevel level, BlockPos point, long now) {
         BlockPos chestPos = point.above();
         if (!level.getBlockState(chestPos).isAir()) return;
-        level.setBlockAndUpdate(chestPos, Blocks.CHEST.defaultBlockState());
+        if (!level.setBlockAndUpdate(chestPos, Blocks.CHEST.defaultBlockState())) return;
         if (level.getBlockEntity(chestPos) instanceof ChestBlockEntity chest) {
             for (int i = 0; i < WorldEventConfig.settings.supplyLoot.size() && i < chest.getContainerSize(); i++) {
                 WorldEventConfig.LootEntry entry = WorldEventConfig.settings.supplyLoot.get(i);
@@ -82,6 +81,7 @@ public class SupplyDropBlockEntity extends BlockEntity {
 
     public static void tickWorld(ServerLevel level) {
         long now = level.getGameTime();
+        trySpawnDrop(level, now);
         Map<BlockPos, Long> smoke = SMOKE.get(level);
         if (smoke != null) {
             Iterator<Map.Entry<BlockPos, Long>> iterator = smoke.entrySet().iterator();

@@ -21,7 +21,7 @@ public final class RadioInputHandler {
                 || minecraft.player.getOffhandItem().is(MorskoyBoy.WALKIE_TALKIE.get());
         if (holdingRadio) {
             event.setCanceled(true);
-            minecraft.setScreen(new RadioChannelScreen());
+            MorskoyBoy.CHANNEL.sendToServer(new org.acivllas.morskoyboy.network.ServerboundSelectRadioChannelPacket(""));
         }
     }
 }

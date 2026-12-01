@@ -8,6 +8,13 @@ import org.acivllas.morskoyboy.config.ModConfigManager;
 import net.minecraft.client.Minecraft;
 
 public class ClientPacketHandler {
+    public static void openRadioChannels(ClientboundRadioChannelsPacket packet) {
+        Minecraft client = Minecraft.getInstance();
+        if (client.player != null && client.screen == null) {
+            client.setScreen(new org.acivllas.morskoyboy.client.RadioChannelScreen(packet.channels()));
+        }
+    }
+
     public static void handleCasinoResult(ClientboundCasinoResultPacket msg) {
         TerminalScreen.handleCasinoResult(msg.slot1, msg.slot2, msg.slot3, msg.winAmount);
     }

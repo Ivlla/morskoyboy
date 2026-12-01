@@ -15,6 +15,10 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.DispenserBlock;
+import net.minecraft.tags.FluidTags;
+import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -120,6 +124,13 @@ public class MorskoyBoy {
     public static final RegistryObject<Block> ADMIN_CONFIG_BLOCK = BLOCKS.register("admin_config_block",
             () -> new org.acivllas.morskoyboy.block.AdminConfigBlock(BlockBehaviour.Properties.copy(Blocks.COMMAND_BLOCK).strength(-1.0F, 3600000.0F)));
 
+    public static final RegistryObject<Block> ENEMY_DETECTOR = BLOCKS.register("enemy_detector",
+            () -> new EnemyDetectorBlock(BlockBehaviour.Properties.of().strength(2.0F)));
+
+    public static final RegistryObject<BlockEntityType<EnemyDetectorBlockEntity>> ENEMY_DETECTOR_ENTITY =
+            BLOCK_ENTITIES.register("enemy_detector", () -> BlockEntityType.Builder.of(
+                    EnemyDetectorBlockEntity::new, ENEMY_DETECTOR.get()).build(null));
+
     public static final RegistryObject<Block> SUPPLY_DROP = BLOCKS.register("supply_drop", 
             () -> new org.acivllas.morskoyboy.block.SupplyDropBlock(BlockBehaviour.Properties.copy(Blocks.DIRT).strength(1.0F)));
 
@@ -183,7 +194,7 @@ public class MorskoyBoy {
     // ==========================================
     // СЕТЕВОЙ КАНАЛ
     // ==========================================
-    private static final String PROTOCOL_VERSION = "1";
+    private static final String PROTOCOL_VERSION = "2";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(MODID, "main"),
             () -> PROTOCOL_VERSION,
@@ -191,9 +202,21 @@ public class MorskoyBoy {
             PROTOCOL_VERSION::equals
     );
 
+    private void configureBucketDispenser(FMLCommonSetupEvent event) {
+        event.enqueueWork(() -> {
+            var original = DispenserBlock.DISPENSER_REGISTRY.get(Items.BUCKET);
+            DispenserBlock.registerBehavior(Items.BUCKET, (source, stack) -> {
+                var target = source.getPos().relative(source.getBlockState().getValue(DispenserBlock.FACING));
+                if (source.getLevel().getFluidState(target).is(FluidTags.LAVA)) return stack;
+                return original.dispense(source, stack);
+            });
+        });
+    }
+
     public MorskoyBoy() {
         IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
 
+        modEventBus.addListener(this::configureBucketDispenser);
         BLOCKS.register(modEventBus);
         ITEMS.register(modEventBus);
         BLOCK_ENTITIES.register(modEventBus);
@@ -231,6 +254,7 @@ public class MorskoyBoy {
         CHANNEL.registerMessage(packetId++, ClientboundOpenRoleSelectionPacket.class, ClientboundOpenRoleSelectionPacket::encode, ClientboundOpenRoleSelectionPacket::decode, ClientboundOpenRoleSelectionPacket::handle);
         CHANNEL.registerMessage(packetId++, ServerboundChooseRolePacket.class, ServerboundChooseRolePacket::encode, ServerboundChooseRolePacket::decode, ServerboundChooseRolePacket::handle);
         CHANNEL.registerMessage(packetId++, org.acivllas.morskoyboy.network.ServerboundSelectRadioChannelPacket.class, org.acivllas.morskoyboy.network.ServerboundSelectRadioChannelPacket::encode, org.acivllas.morskoyboy.network.ServerboundSelectRadioChannelPacket::decode, org.acivllas.morskoyboy.network.ServerboundSelectRadioChannelPacket::handle);
+        CHANNEL.registerMessage(packetId++, ClientboundRadioChannelsPacket.class, ClientboundRadioChannelsPacket::encode, ClientboundRadioChannelsPacket::decode, ClientboundRadioChannelsPacket::handle, java.util.Optional.of(net.minecraftforge.network.NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(packetId++, org.acivllas.morskoyboy.network.ClientboundSyncAdminDataPacket.class, org.acivllas.morskoyboy.network.ClientboundSyncAdminDataPacket::encode, org.acivllas.morskoyboy.network.ClientboundSyncAdminDataPacket::decode, org.acivllas.morskoyboy.network.ClientboundSyncAdminDataPacket::handle);
         CHANNEL.registerMessage(packetId++, org.acivllas.morskoyboy.network.ClientboundSetFlagsHudPacket.class, org.acivllas.morskoyboy.network.ClientboundSetFlagsHudPacket::encode, org.acivllas.morskoyboy.network.ClientboundSetFlagsHudPacket::decode, org.acivllas.morskoyboy.network.ClientboundSetFlagsHudPacket::handle);
         CHANNEL.registerMessage(packetId++, org.acivllas.morskoyboy.network.ServerboundAdminConfigPacket.class, org.acivllas.morskoyboy.network.ServerboundAdminConfigPacket::encode, org.acivllas.morskoyboy.network.ServerboundAdminConfigPacket::decode, org.acivllas.morskoyboy.network.ServerboundAdminConfigPacket::handle);
