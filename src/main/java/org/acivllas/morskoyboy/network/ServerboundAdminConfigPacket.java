@@ -1,0 +1,133 @@
+package org.acivllas.morskoyboy.network;
+
+import com.google.gson.Gson;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
+import net.minecraftforge.network.NetworkEvent;
+import net.minecraftforge.network.PacketDistributor;
+import net.minecraftforge.registries.ForgeRegistries;
+import org.acivllas.morskoyboy.MorskoyBoy;
+import org.acivllas.morskoyboy.config.ModConfigManager;
+import org.acivllas.morskoyboy.config.RoleConfig;
+import org.acivllas.morskoyboy.config.WorldEventConfig;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Supplier;
+
+public class ServerboundAdminConfigPacket {
+    private final String section, id, name, category, extra, entries;
+    private final int price, value2, value3, value4;
+
+    public ServerboundAdminConfigPacket(String section, String id, String name, int price, String category,
+                                        String extra, String entries, int value2, int value3, int value4) {
+        this.section = section; this.id = id; this.name = name; this.price = price;
+        this.category = category; this.extra = extra; this.entries = entries;
+        this.value2 = value2; this.value3 = value3; this.value4 = value4;
+    }
+
+    public static void encode(ServerboundAdminConfigPacket p, FriendlyByteBuf b) {
+        b.writeUtf(p.section, 32); b.writeUtf(p.id, 128); b.writeUtf(p.name, 128);
+        b.writeInt(p.price); b.writeUtf(p.category, 64); b.writeUtf(p.extra, 256);
+        b.writeUtf(p.entries, 2048); b.writeInt(p.value2); b.writeInt(p.value3); b.writeInt(p.value4);
+    }
+
+    public static ServerboundAdminConfigPacket decode(FriendlyByteBuf b) {
+        return new ServerboundAdminConfigPacket(b.readUtf(32), b.readUtf(128), b.readUtf(128), b.readInt(),
+                b.readUtf(64), b.readUtf(256), b.readUtf(2048), b.readInt(), b.readInt(), b.readInt());
+    }
+
+    public static void handle(ServerboundAdminConfigPacket p, Supplier<NetworkEvent.Context> context) {
+        context.get().enqueueWork(() -> {
+            ServerPlayer player = context.get().getSender();
+            if (player == null || !player.hasPermissions(2)
+                    || !(player.containerMenu instanceof org.acivllas.morskoyboy.menu.AdminConfigMenu)) return;
+            try {
+                switch (p.section) {
+                    case "market" -> saveMarket(p);
+                    case "kit" -> saveKit(p);
+                    case "events" -> saveEvents(p);
+                    case "ore" -> saveOre(p);
+                    default -> throw new IllegalArgumentException("Неизвестный раздел");
+                }
+                MorskoyBoy.CHANNEL.send(PacketDistributor.ALL.noArg(),
+                        new ClientboundSyncConfigsPacket(ModConfigManager.marketProducts, ModConfigManager.kitDefinitions));
+                player.sendSystemMessage(Component.literal("§aНастройки сохранены на сервере."));
+            } catch (Exception exception) {
+                player.sendSystemMessage(Component.literal("§cНе удалось сохранить: " + exception.getMessage()));
+            }
+        });
+        context.get().setPacketHandled(true);
+    }
+
+    private static void saveMarket(ServerboundAdminConfigPacket p) {
+        requireText(p.id, "ID"); requireText(p.name, "Название");
+        if (p.price < 0 || p.price > 1_000_000_000) throw new IllegalArgumentException("Некорректная цена");
+        ResourceLocation itemId = ResourceLocation.tryParse(p.extra);
+        if (itemId == null) throw new IllegalArgumentException("В поле «Предмет/блок» укажи registry ID");
+        if (ForgeRegistries.BLOCKS.getValue(itemId) == null) throw new IllegalArgumentException("Такой блок не найден");
+        ModConfigManager.MarketProduct product = ModConfigManager.marketProducts.stream()
+                .filter(v -> v.id.equals(p.id)).findFirst().orElse(null);
+        if (product == null) ModConfigManager.marketProducts.add(new ModConfigManager.MarketProduct(
+                p.id, p.name, p.price, p.category, "", p.extra, "", "all"));
+        else { product.name=p.name; product.price=p.price; product.category=p.category; product.blockId=p.extra; }
+        ModConfigManager.saveMarketConfig();
+    }
+
+    private static void saveKit(ServerboundAdminConfigPacket p) {
+        requireText(p.id, "ID набора"); requireText(p.name, "Название");
+        if (p.price < 0 || p.price > 1_000_000_000 || p.value2 < 0 || p.value2 > 31_536_000)
+            throw new IllegalArgumentException("Проверь цену и перезарядку");
+        List<ModConfigManager.KitItem> items = parseItems(p.entries);
+        ModConfigManager.KitDefinition kit = ModConfigManager.kitDefinitions.stream()
+                .filter(v -> v.id.equals(p.id)).findFirst().orElse(null);
+        if (kit == null) ModConfigManager.kitDefinitions.add(new ModConfigManager.KitDefinition(
+                p.id, p.name, p.price, p.category, "", p.value2, items, "all"));
+        else { kit.name=p.name; kit.price=p.price; kit.category=p.category; kit.cooldownSeconds=p.value2; kit.items=items; }
+        ModConfigManager.saveNaborConfig();
+    }
+
+    private static List<ModConfigManager.KitItem> parseItems(String text) {
+        List<ModConfigManager.KitItem> result = new ArrayList<>();
+        if (text == null || text.isBlank()) return result;
+        for (String token : text.split(",")) {
+            String[] parts = token.trim().split(":");
+            if (parts.length < 3) throw new IllegalArgumentException("Предметы задаются как namespace:item:count");
+            String itemId = parts[0] + ":" + parts[1];
+            int count = Integer.parseInt(parts[2]);
+            if (ResourceLocation.tryParse(itemId) == null || ForgeRegistries.ITEMS.getValue(new ResourceLocation(itemId)) == null)
+                throw new IllegalArgumentException("Предмет не найден: " + itemId);
+            if (count < 1 || count > 2304) throw new IllegalArgumentException("Количество предмета должно быть 1–2304");
+            result.add(new ModConfigManager.KitItem(itemId, count, ""));
+        }
+        if (result.size() > 32) throw new IllegalArgumentException("В наборе максимум 32 позиции");
+        return result;
+    }
+
+    private static void saveEvents(ServerboundAdminConfigPacket p) {
+        WorldEventConfig.settings.eruptionIntervalMinutes = clamp(p.price, 1, 10080);
+        WorldEventConfig.settings.supplyDropIntervalMinutes = clamp(p.value2, 1, 10080);
+        WorldEventConfig.settings.supplySmokeSeconds = clamp(p.value3, 1, 3600);
+        WorldEventConfig.settings.supplyChestLifetimeMinutes = clamp(p.value4, 1, 1440);
+        WorldEventConfig.saveFromGame();
+    }
+
+    private static void saveOre(ServerboundAdminConfigPacket p) {
+        requireText(p.id, "ID предмета");
+        ResourceLocation id = ResourceLocation.tryParse(p.id);
+        if (id == null || ForgeRegistries.ITEMS.getValue(id) == null) throw new IllegalArgumentException("Предмет не найден");
+        if (p.price < 0 || p.price > 1_000_000_000) throw new IllegalArgumentException("Некорректная цена");
+        ModConfigManager.OrePrice old = ModConfigManager.orePrices.stream().filter(v -> v.id.equals(p.id)).findFirst().orElse(null);
+        if (old == null) ModConfigManager.orePrices.add(new ModConfigManager.OrePrice(p.id, p.price));
+        else old.price = p.price;
+        ModConfigManager.saveOreConfig();
+    }
+
+    private static int clamp(int value, int min, int max) { return Math.max(min, Math.min(max, value)); }
+    private static void requireText(String value, String label) {
+        if (value == null || value.isBlank() || value.length() > 128) throw new IllegalArgumentException("Некорректное поле: " + label);
+    }
+}
