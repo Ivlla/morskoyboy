@@ -78,8 +78,8 @@ public class ServerboundAdminConfigPacket {
         ModConfigManager.MarketProduct product = ModConfigManager.marketProducts.stream()
                 .filter(v -> v.id.equals(p.id)).findFirst().orElse(null);
         if (product == null) ModConfigManager.marketProducts.add(new ModConfigManager.MarketProduct(
-                p.id, p.name, p.price, p.category, "", p.extra, "", "all"));
-        else { product.name=p.name; product.price=p.price; product.category=p.category; product.blockId=p.extra; }
+                p.id, p.name, p.price, p.category, "", p.extra, "", validTeam(p.entries)));
+        else { product.name=p.name; product.price=p.price; product.category=p.category; product.blockId=p.extra; product.team=validTeam(p.entries); }
         ModConfigManager.saveMarketConfig();
     }
 
@@ -91,8 +91,8 @@ public class ServerboundAdminConfigPacket {
         ModConfigManager.KitDefinition kit = ModConfigManager.kitDefinitions.stream()
                 .filter(v -> v.id.equals(p.id)).findFirst().orElse(null);
         if (kit == null) ModConfigManager.kitDefinitions.add(new ModConfigManager.KitDefinition(
-                p.id, p.name, p.price, p.category, "", p.value2, items, "all"));
-        else { kit.name=p.name; kit.price=p.price; kit.category=p.category; kit.cooldownSeconds=p.value2; kit.items=items; }
+                p.id, p.name, p.price, p.category, "", p.value2, items, validTeam(p.extra)));
+        else { kit.name=p.name; kit.price=p.price; kit.category=p.category; kit.cooldownSeconds=p.value2; kit.items=items; kit.team=validTeam(p.extra); }
         ModConfigManager.saveNaborConfig();
     }
 
@@ -193,7 +193,7 @@ public class ServerboundAdminConfigPacket {
         ModConfigManager.saveOreConfig();
     }
 
-    private static int clamp(int value, int min, int max) { return Math.max(min, Math.min(max, value)); }
+    private static String validTeam(String value) { return value != null && (value.equals("red") || value.equals("blue")) ? value : "all"; }\n\n    private static int clamp(int value, int min, int max) { return Math.max(min, Math.min(max, value)); }
     private static void requireText(String value, String label) {
         if (value == null || value.isBlank() || value.length() > 128) throw new IllegalArgumentException("Некорректное поле: " + label);
     }
