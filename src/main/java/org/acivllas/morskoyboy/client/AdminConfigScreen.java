@@ -25,11 +25,11 @@ public class AdminConfigScreen extends AbstractContainerScreen<AdminConfigMenu> 
     @Override protected void init() {
         super.init();
         int x = leftPos + 12, y = topPos + 34;
-        addRenderableWidget(Button.builder(Component.literal("Магазин"), b -> setSection("market")).bounds(x, topPos + 8, 76, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Киты"), b -> setSection("kit")).bounds(x + 80, topPos + 8, 65, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Ресурсы"), b -> setSection("ore")).bounds(x + 149, topPos + 8, 75, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("События"), b -> setSection("events")).bounds(x + 228, topPos + 8, 82, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Роли"), b -> setSection("role")).bounds(x + 260, topPos + 8, 70, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Магазин"), b -> setSection("market")).bounds(x, topPos + 8, 62, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Киты"), b -> setSection("kit")).bounds(x + 65, topPos + 8, 62, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Ресурсы"), b -> setSection("ore")).bounds(x + 130, topPos + 8, 62, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("События"), b -> setSection("events")).bounds(x + 195, topPos + 8, 62, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Роли"), b -> setSection("role")).bounds(x + 260, topPos + 8, 62, 20).build());
 
         id = field(x, y, 150, "ID (например, supply_box)");
         name = field(x + 158, y, 178, "Название");
@@ -59,7 +59,7 @@ public class AdminConfigScreen extends AbstractContainerScreen<AdminConfigMenu> 
         section = value;
         if (id == null) return;
         id.setVisible(!"events".equals(section));
-        name.setVisible("market".equals(section) || "kit".equals(section));
+        name.setVisible("market".equals(section) || "kit".equals(section) || "role".equals(section));
         price.setVisible(true);
         category.setVisible("market".equals(section) || "kit".equals(section));
         extra.setVisible("market".equals(section) || "role".equals(section));
