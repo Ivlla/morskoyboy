@@ -26,7 +26,7 @@ public class AdminConfigScreen extends AbstractContainerScreen<AdminConfigMenu> 
     private int cooldown = 60;
     private int eruptionMinutes = 30, supplyMinutes = 15, smokeSeconds = 90, chestMinutes = 10;
     private final List<Button> entryButtons = new ArrayList<>();
-    private int page = 0;
+    private int page = 0;\n    private int selectedEventIndex = 0;
 
     public AdminConfigScreen(AdminConfigMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -48,9 +48,9 @@ public class AdminConfigScreen extends AbstractContainerScreen<AdminConfigMenu> 
         smokeSeconds = AdminConfigClientData.smokeSeconds;
         chestMinutes = AdminConfigClientData.chestMinutes;
         rebuildEntries();
-        addRenderableWidget(Button.builder(Component.literal("− Цена"), b -> { price = Math.max(0, price - 100); rebuildEntries(); })
+        addRenderableWidget(Button.builder(Component.literal("− Цена"), b -> { if (section.equals("events")) adjustEvent(-1); else price = Math.max(0, price - 100); rebuildEntries(); })
                 .bounds(leftPos + 224, topPos + 154, 88, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("+ Цена"), b -> { price = Math.min(1_000_000_000, price + 100); rebuildEntries(); })
+        addRenderableWidget(Button.builder(Component.literal("+ Цена"), b -> { if (section.equals("events")) adjustEvent(1); else price = Math.min(1_000_000_000, price + 100); rebuildEntries(); })
                 .bounds(leftPos + 316, topPos + 154, 88, 20).build());
         addRenderableWidget(Button.builder(Component.literal("− КД"), b -> cooldown = Math.max(0, cooldown - 10))
                 .bounds(leftPos + 224, topPos + 178, 88, 20).build());
@@ -160,6 +160,15 @@ public class AdminConfigScreen extends AbstractContainerScreen<AdminConfigMenu> 
             if (index == 2) smokeSeconds = Math.min(3600, smokeSeconds + 5);
             if (index == 3) chestMinutes = Math.min(1440, chestMinutes + 1);
             rebuildEntries();
+        }
+    }
+
+    private void adjustEvent(int direction) {
+        switch (selectedEventIndex) {
+            case 0 -> eruptionMinutes = Math.max(1, Math.min(10080, eruptionMinutes + direction));
+            case 1 -> supplyMinutes = Math.max(1, Math.min(10080, supplyMinutes + direction));
+            case 2 -> smokeSeconds = Math.max(1, Math.min(3600, smokeSeconds + direction * 5));
+            case 3 -> chestMinutes = Math.max(1, Math.min(1440, chestMinutes + direction));
         }
     }
 
