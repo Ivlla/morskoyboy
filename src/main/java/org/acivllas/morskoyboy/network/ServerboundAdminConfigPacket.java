@@ -51,6 +51,7 @@ public class ServerboundAdminConfigPacket {
                     case "kit" -> saveKit(p);
                     case "events" -> saveEvents(p);
                     case "ore" -> saveOre(p);
+                    case "role" -> saveRole(p);
                     default -> throw new IllegalArgumentException("Неизвестный раздел");
                 }
                 MorskoyBoy.CHANNEL.send(PacketDistributor.ALL.noArg(),
@@ -105,6 +106,47 @@ public class ServerboundAdminConfigPacket {
         }
         if (result.size() > 32) throw new IllegalArgumentException("В наборе максимум 32 позиции");
         return result;
+    }
+
+    private static void saveRole(ServerboundAdminConfigPacket p) {
+        requireText(p.id, "Роль");
+        String team = p.name == null || p.name.isBlank() ? "all" : p.name.toLowerCase();
+        if (!team.equals("all") && !team.equals("red") && !team.equals("blue"))
+            throw new IllegalArgumentException("Команда должна быть all, red или blue");
+        List< RoleConfig.RoleItem > items = new ArrayList<>();
+        if (p.entries != null && !p.entries.isBlank()) {
+            for (String token : p.entries.split(",")) {
+                String[] parts = token.trim().split(":");
+                if (parts.length < 3) throw new IllegalArgumentException("Предметы: namespace:item:count");
+                String itemId = parts[0] + ":" + parts[1];
+                int count = Integer.parseInt(parts[2]);
+                ResourceLocation key = ResourceLocation.tryParse(itemId);
+                if (key == null || ForgeRegistries.ITEMS.getValue(key) == null || count < 1 || count > 2304)
+                    throw new IllegalArgumentException("Проверь предмет или количество: " + token);
+                items.add(new RoleConfig.RoleItem(itemId, count));
+            }
+        }
+        List<String> armor = new ArrayList<>();
+        if (p.extra != null && !p.extra.isBlank()) {
+            for (String value : p.extra.split(",")) {
+                ResourceLocation key = ResourceLocation.tryParse(value.trim());
+                if (key == null || ForgeRegistries.ITEMS.getValue(key) == null)
+                    throw new IllegalArgumentException("Предмет брони не найден: " + value);
+                armor.add(value.trim());
+            }
+        }
+        if (p.id.equalsIgnoreCase("captain")) {
+            RoleConfig.CaptainKitDefinition current = RoleConfig.captainKits.stream()
+                    .filter(v -> team.equalsIgnoreCase(v.team)).findFirst().orElse(null);
+            if (current == null) RoleConfig.captainKits.add(new RoleConfig.CaptainKitDefinition(team, armor, items));
+            else { current.armor = armor; current.items = items; }
+        } else {
+            RoleConfig.RoleKitDefinition current = RoleConfig.roleKits.stream()
+                    .filter(v -> p.id.equalsIgnoreCase(v.role) && team.equalsIgnoreCase(v.team)).findFirst().orElse(null);
+            if (current == null) RoleConfig.roleKits.add(new RoleConfig.RoleKitDefinition(p.id.toLowerCase(), team, armor, items));
+            else { current.armor = armor; current.items = items; }
+        }
+        RoleConfig.save();
     }
 
     private static void saveEvents(ServerboundAdminConfigPacket p) {
