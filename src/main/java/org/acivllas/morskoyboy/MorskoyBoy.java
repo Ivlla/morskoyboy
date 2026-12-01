@@ -118,7 +118,7 @@ public class MorskoyBoy {
             () -> new org.acivllas.morskoyboy.block.OilEruptionBlock(BlockBehaviour.Properties.copy(Blocks.STONE).strength(-1.0F, 3600000.0F)));
 
     public static final RegistryObject<Block> SUPPLY_DROP = BLOCKS.register("supply_drop", 
-            () -> new org.acivllas.morskoyboy.block.SupplyDropBlock(BlockBehaviour.Properties.copy(Blocks.GRASS_BLOCK).strength(1.0F)));
+            () -> new org.acivllas.morskoyboy.block.SupplyDropBlock(BlockBehaviour.Properties.copy(Blocks.DIRT).strength(1.0F)));
 
     public static final RegistryObject<Block> DELIVERY_PAD = BLOCKS.register("delivery_pad",
             () -> new org.acivllas.morskoyboy.block.DeliveryPadBlock(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK)));
