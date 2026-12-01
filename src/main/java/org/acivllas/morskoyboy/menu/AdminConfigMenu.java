@@ -29,7 +29,7 @@ public class AdminConfigMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        return player instanceof net.minecraft.server.level.ServerPlayer serverPlayer && serverPlayer.hasPermissions(2)
+        return (player.level().isClientSide || player instanceof net.minecraft.server.level.ServerPlayer serverPlayer && serverPlayer.hasPermissions(2))
                 && player.level().getBlockState(pos).is(MorskoyBoy.ADMIN_CONFIG_BLOCK.get())
                 && player.distanceToSqr(pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D) <= 64.0D;
     }
