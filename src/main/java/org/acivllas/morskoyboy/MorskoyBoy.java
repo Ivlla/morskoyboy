@@ -218,6 +218,7 @@ public class MorskoyBoy {
         CHANNEL.registerMessage(packetId++, ClientboundSyncFlagsPacket.class, ClientboundSyncFlagsPacket::encode, ClientboundSyncFlagsPacket::decode, ClientboundSyncFlagsPacket::handle);
         CHANNEL.registerMessage(packetId++, ClientboundOpenRoleSelectionPacket.class, ClientboundOpenRoleSelectionPacket::encode, ClientboundOpenRoleSelectionPacket::decode, ClientboundOpenRoleSelectionPacket::handle);
         CHANNEL.registerMessage(packetId++, ServerboundChooseRolePacket.class, ServerboundChooseRolePacket::encode, ServerboundChooseRolePacket::decode, ServerboundChooseRolePacket::handle);
+        CHANNEL.registerMessage(packetId++, org.acivllas.morskoyboy.network.ServerboundSelectRadioChannelPacket.class, org.acivllas.morskoyboy.network.ServerboundSelectRadioChannelPacket::encode, org.acivllas.morskoyboy.network.ServerboundSelectRadioChannelPacket::decode, org.acivllas.morskoyboy.network.ServerboundSelectRadioChannelPacket::handle);
 
         CHANNEL.registerMessage(
                 packetId++,
@@ -271,6 +272,20 @@ public class MorskoyBoy {
 
     @Mod.EventBusSubscriber(bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
     public static class ClientRegistry {
+        @SubscribeEvent
+        public static void onRadioLeftClick(net.minecraftforge.client.event.InputEvent.MouseButton.Pre event) {
+            if (event.getButton() != org.lwjgl.glfw.GLFW.GLFW_MOUSE_BUTTON_LEFT
+                    || event.getAction() != org.lwjgl.glfw.GLFW.GLFW_PRESS) return;
+            net.minecraft.client.Minecraft minecraft = net.minecraft.client.Minecraft.getInstance();
+            if (minecraft.player == null || minecraft.screen != null) return;
+            boolean holdingRadio = minecraft.player.getMainHandItem().is(WALKIE_TALKIE.get())
+                    || minecraft.player.getOffhandItem().is(WALKIE_TALKIE.get());
+            if (holdingRadio) {
+                event.setCanceled(true);
+                minecraft.setScreen(new org.acivllas.morskoyboy.client.RadioChannelScreen());
+            }
+        }
+
         @SubscribeEvent
         public static void onClientSetup(FMLClientSetupEvent event) {
             event.enqueueWork(() -> {
