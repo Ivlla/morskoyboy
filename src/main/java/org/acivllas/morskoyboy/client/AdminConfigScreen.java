@@ -41,10 +41,12 @@ public class AdminConfigScreen extends AbstractContainerScreen<AdminConfigMenu> 
         value3 = field(x + 108, y + 102, 100, "Дым (сек)");
         value4 = field(x + 216, y + 102, 120, "Сундук (мин)");
 
-        addRenderableWidget(Button.builder(Component.literal("Сохранить / добавить"), b -> save())
-                .bounds(x, topPos + 180, 160, 24).build());
+        addRenderableWidget(Button.builder(Component.literal("Сохранить"), b -> save())
+                .bounds(x, topPos + 180, 105, 24).build());
+        addRenderableWidget(Button.builder(Component.literal("Удалить"), b -> deleteEntry())
+                .bounds(x + 111, topPos + 180, 85, 24).build());
         addRenderableWidget(Button.builder(Component.literal("Закрыть"), b -> onClose())
-                .bounds(x + 170, topPos + 180, 100, 24).build());
+                .bounds(x + 202, topPos + 180, 90, 24).build());
         setSection("market");
     }
 
