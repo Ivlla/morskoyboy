@@ -117,6 +117,9 @@ public class MorskoyBoy {
     public static final RegistryObject<Block> OIL_ERUPTION_BLOCK = BLOCKS.register("oil_eruption_block",
             () -> new org.acivllas.morskoyboy.block.OilEruptionBlock(BlockBehaviour.Properties.copy(Blocks.STONE).strength(-1.0F, 3600000.0F)));
 
+    public static final RegistryObject<Block> SUPPLY_DROP = BLOCKS.register("supply_drop", 
+            () -> new org.acivllas.morskoyboy.block.SupplyDropBlock(BlockBehaviour.Properties.copy(Blocks.GRASS_BLOCK).strength(1.0F)));
+
     public static final RegistryObject<Block> DELIVERY_PAD = BLOCKS.register("delivery_pad",
             () -> new org.acivllas.morskoyboy.block.DeliveryPadBlock(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK)));
 
@@ -155,6 +158,9 @@ public class MorskoyBoy {
 
     public static final RegistryObject<BlockEntityType<OilEruptionBlockEntity>> OIL_ERUPTION_ENTITY = BLOCK_ENTITIES.register("oil_eruption_entity",
             () -> BlockEntityType.Builder.of(OilEruptionBlockEntity::new, OIL_ERUPTION_BLOCK.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<org.acivllas.morskoyboy.block.entity.SupplyDropBlockEntity>> SUPPLY_DROP_ENTITY = BLOCK_ENTITIES.register("supply_drop_entity",
+            () -> BlockEntityType.Builder.of(org.acivllas.morskoyboy.block.entity.SupplyDropBlockEntity::new, SUPPLY_DROP.get()).build(null));
 
     public static final RegistryObject<BlockEntityType<DeliveryPadBlockEntity>> DELIVERY_PAD_ENTITY = BLOCK_ENTITIES.register("delivery_pad_entity",
             () -> BlockEntityType.Builder.of(DeliveryPadBlockEntity::new, DELIVERY_PAD.get()).build(null));
