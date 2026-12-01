@@ -117,6 +117,9 @@ public class MorskoyBoy {
     public static final RegistryObject<Block> OIL_ERUPTION_BLOCK = BLOCKS.register("oil_eruption_block",
             () -> new org.acivllas.morskoyboy.block.OilEruptionBlock(BlockBehaviour.Properties.copy(Blocks.STONE).strength(-1.0F, 3600000.0F)));
 
+    public static final RegistryObject<Block> ADMIN_CONFIG_BLOCK = BLOCKS.register("admin_config_block",
+            () -> new org.acivllas.morskoyboy.block.AdminConfigBlock(BlockBehaviour.Properties.copy(Blocks.COMMAND_BLOCK).strength(-1.0F, 3600000.0F)));
+
     public static final RegistryObject<Block> SUPPLY_DROP = BLOCKS.register("supply_drop", 
             () -> new org.acivllas.morskoyboy.block.SupplyDropBlock(BlockBehaviour.Properties.copy(Blocks.DIRT).strength(1.0F)));
 
@@ -174,6 +177,9 @@ public class MorskoyBoy {
     public static final RegistryObject<MenuType<TerminalMenu>> TERMINAL_MENU = MENUS.register("terminal_menu",
             () -> IForgeMenuType.create((windowId, inv, data) -> new TerminalMenu(windowId, inv, data.readBlockPos())));
 
+    public static final RegistryObject<MenuType<org.acivllas.morskoyboy.menu.AdminConfigMenu>> ADMIN_CONFIG_MENU = MENUS.register("admin_config_menu",
+            () -> IForgeMenuType.create(org.acivllas.morskoyboy.menu.AdminConfigMenu::new));
+
     // ==========================================
     // СЕТЕВОЙ КАНАЛ
     // ==========================================
@@ -225,6 +231,7 @@ public class MorskoyBoy {
         CHANNEL.registerMessage(packetId++, ClientboundOpenRoleSelectionPacket.class, ClientboundOpenRoleSelectionPacket::encode, ClientboundOpenRoleSelectionPacket::decode, ClientboundOpenRoleSelectionPacket::handle);
         CHANNEL.registerMessage(packetId++, ServerboundChooseRolePacket.class, ServerboundChooseRolePacket::encode, ServerboundChooseRolePacket::decode, ServerboundChooseRolePacket::handle);
         CHANNEL.registerMessage(packetId++, org.acivllas.morskoyboy.network.ServerboundSelectRadioChannelPacket.class, org.acivllas.morskoyboy.network.ServerboundSelectRadioChannelPacket::encode, org.acivllas.morskoyboy.network.ServerboundSelectRadioChannelPacket::decode, org.acivllas.morskoyboy.network.ServerboundSelectRadioChannelPacket::handle);
+        CHANNEL.registerMessage(packetId++, org.acivllas.morskoyboy.network.ServerboundAdminConfigPacket.class, org.acivllas.morskoyboy.network.ServerboundAdminConfigPacket::encode, org.acivllas.morskoyboy.network.ServerboundAdminConfigPacket::decode, org.acivllas.morskoyboy.network.ServerboundAdminConfigPacket::handle);
 
         CHANNEL.registerMessage(
                 packetId++,
@@ -282,6 +289,7 @@ public class MorskoyBoy {
         public static void onClientSetup(FMLClientSetupEvent event) {
             event.enqueueWork(() -> {
                 MenuScreens.register(MorskoyBoy.TERMINAL_MENU.get(), TerminalScreen::new);
+                MenuScreens.register(MorskoyBoy.ADMIN_CONFIG_MENU.get(), org.acivllas.morskoyboy.client.AdminConfigScreen::new);
                 MenuScreens.register(MorskoyBoy.SHELVE_MENU.get(), org.acivllas.morskoyboy.client.ShelveScreen::new);
 
                 ItemProperties.register(
