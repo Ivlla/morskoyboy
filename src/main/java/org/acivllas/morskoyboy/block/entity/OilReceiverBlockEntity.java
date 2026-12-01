@@ -22,7 +22,7 @@ public class OilReceiverBlockEntity extends BlockEntity {
     private int processingTicks = 0;
     private boolean isProcessing = false;
     private static final int REQUIRED_TIME = 600;
-    private static final int OIL_VALUE = 1000;
+
 
     public OilReceiverBlockEntity(BlockPos pos, BlockState state) {
         super(MorskoyBoy.OIL_RECEIVER_ENTITY.get(), pos, state);
@@ -71,7 +71,7 @@ public class OilReceiverBlockEntity extends BlockEntity {
 
                 if (!entity.attachedTeam.isEmpty()) {
                     TeamBalancesData data = TeamBalancesData.get(level);
-                    data.addBalance(entity.attachedTeam, OIL_VALUE);
+                    int oilValue = Math.max(0, org.acivllas.morskoyboy.config.WorldEventConfig.settings.oilBarrelPrice);\n                    data.addBalance(entity.attachedTeam, oilValue);
 
                     if (level instanceof ServerLevel serverLevel) {
                         data.syncToTeam(serverLevel, entity.attachedTeam);
@@ -81,7 +81,7 @@ public class OilReceiverBlockEntity extends BlockEntity {
                         PlayerTeam playerTeam = player.getScoreboard().getPlayersTeam(player.getScoreboardName());
                         if (playerTeam != null && playerTeam.getName().toLowerCase().equals(entity.attachedTeam)) {
                             player.sendSystemMessage(Component.literal(
-                                    "§a[Переработка] Баррель нефти успешно переработан! Счет команды пополнен на §6$1000§a."
+                                    "§a[Переработка] Баррель нефти успешно переработан! Счет команды пополнен на §6$" + org.acivllas.morskoyboy.config.WorldEventConfig.settings.oilBarrelPrice + "§a."
                             ));
                         }
                     });
