@@ -63,7 +63,7 @@ public class AdminConfigScreen extends AbstractContainerScreen<AdminConfigMenu> 
         price.setVisible(true);
         category.setVisible("market".equals(section) || "kit".equals(section));
         extra.setVisible("market".equals(section) || "role".equals(section));
-        entries.setVisible("kit".equals(section) || "role".equals(section));
+        entries.setVisible("kit".equals(section) || "role".equals(section) || "events".equals(section));
         value2.setVisible("kit".equals(section) || "events".equals(section));
         value3.setVisible("events".equals(section));
         value4.setVisible("events".equals(section));
