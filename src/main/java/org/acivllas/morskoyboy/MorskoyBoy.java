@@ -231,7 +231,8 @@ public class MorskoyBoy {
         CHANNEL.registerMessage(packetId++, ClientboundOpenRoleSelectionPacket.class, ClientboundOpenRoleSelectionPacket::encode, ClientboundOpenRoleSelectionPacket::decode, ClientboundOpenRoleSelectionPacket::handle);
         CHANNEL.registerMessage(packetId++, ServerboundChooseRolePacket.class, ServerboundChooseRolePacket::encode, ServerboundChooseRolePacket::decode, ServerboundChooseRolePacket::handle);
         CHANNEL.registerMessage(packetId++, org.acivllas.morskoyboy.network.ServerboundSelectRadioChannelPacket.class, org.acivllas.morskoyboy.network.ServerboundSelectRadioChannelPacket::encode, org.acivllas.morskoyboy.network.ServerboundSelectRadioChannelPacket::decode, org.acivllas.morskoyboy.network.ServerboundSelectRadioChannelPacket::handle);
-        CHANNEL.registerMessage(packetId++, org.acivllas.morskoyboy.network.ClientboundSyncAdminDataPacket.class, org.acivllas.morskoyboy.network.ClientboundSyncAdminDataPacket::encode, org.acivllas.morskoyboy.network.ClientboundSyncAdminDataPacket::decode, org.acivllas.morskoyboy.network.ClientboundSyncAdminDataPacket::handle);\n        CHANNEL.registerMessage(packetId++, org.acivllas.morskoyboy.network.ClientboundSetFlagsHudPacket.class, org.acivllas.morskoyboy.network.ClientboundSetFlagsHudPacket::encode, org.acivllas.morskoyboy.network.ClientboundSetFlagsHudPacket::decode, org.acivllas.morskoyboy.network.ClientboundSetFlagsHudPacket::handle);\n        CHANNEL.registerMessage(packetId++, org.acivllas.morskoyboy.network.ServerboundAdminConfigPacket.class, org.acivllas.morskoyboy.network.ServerboundAdminConfigPacket::encode, org.acivllas.morskoyboy.network.ServerboundAdminConfigPacket::decode, org.acivllas.morskoyboy.network.ServerboundAdminConfigPacket::handle);
+        CHANNEL.registerMessage(packetId++, org.acivllas.morskoyboy.network.ClientboundSyncAdminDataPacket.class, org.acivllas.morskoyboy.network.ClientboundSyncAdminDataPacket::encode, org.acivllas.morskoyboy.network.ClientboundSyncAdminDataPacket::decode, org.acivllas.morskoyboy.network.ClientboundSyncAdminDataPacket::handle);
+        CHANNEL.registerMessage(packetId++, org.acivllas.morskoyboy.network.ClientboundSetFlagsHudPacket.class, org.acivllas.morskoyboy.network.ClientboundSetFlagsHudPacket::encode, org.acivllas.morskoyboy.network.ClientboundSetFlagsHudPacket::decode, org.acivllas.morskoyboy.network.ClientboundSetFlagsHudPacket::handle);\n        CHANNEL.registerMessage(packetId++, org.acivllas.morskoyboy.network.ServerboundAdminConfigPacket.class, org.acivllas.morskoyboy.network.ServerboundAdminConfigPacket::encode, org.acivllas.morskoyboy.network.ServerboundAdminConfigPacket::decode, org.acivllas.morskoyboy.network.ServerboundAdminConfigPacket::handle);
 
         CHANNEL.registerMessage(
                 packetId++,
@@ -255,7 +256,8 @@ public class MorskoyBoy {
         org.acivllas.morskoyboy.command.SetCaptainCommand.register(event.getDispatcher());
         org.acivllas.morskoyboy.command.GivePadCommand.register(event.getDispatcher());
         org.acivllas.morskoyboy.command.MorskoyBoyStartCommand.register(event.getDispatcher());
-        org.acivllas.morskoyboy.command.MapConfigCommand.register(event.getDispatcher());\n        org.acivllas.morskoyboy.command.ShowFlagsHudCommand.register(event.getDispatcher());
+        org.acivllas.morskoyboy.command.MapConfigCommand.register(event.getDispatcher());
+        org.acivllas.morskoyboy.command.ShowFlagsHudCommand.register(event.getDispatcher());
     }
 
     @Mod.EventBusSubscriber(modid = MorskoyBoy.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
