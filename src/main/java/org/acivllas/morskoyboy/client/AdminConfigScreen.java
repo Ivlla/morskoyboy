@@ -126,12 +126,12 @@ public class AdminConfigScreen extends AbstractContainerScreen<AdminConfigMenu> 
     private void selectEntry(int index) {
         if (section.equals("market") && index < ModConfigManager.marketProducts.size()) {
             var value = ModConfigManager.marketProducts.get(index);
-            selectedId = value.id; price = value.price; clearGrid();
+            selectedId = value.id; price = value.price; selectedTeam = value.team == null ? "all" : value.team; clearGrid();
             var blockKey = net.minecraft.resources.ResourceLocation.tryParse(value.blockId);
             if (blockKey != null) { var block = ForgeRegistries.BLOCKS.getValue(blockKey); if (block != null) menu.getConfigInventory().setItem(0, new ItemStack(block)); }
         } else if (section.equals("kit") && index < ModConfigManager.kitDefinitions.size()) {
             var value = ModConfigManager.kitDefinitions.get(index);
-            selectedId = value.id; price = value.price; cooldown = value.cooldownSeconds;
+            selectedId = value.id; price = value.price; cooldown = value.cooldownSeconds; selectedTeam = value.team == null ? "all" : value.team;
             clearGrid();
             for (var item : value.items) putItem(item.item, item.count, 0);
         } else if (section.equals("ore") && index < AdminConfigClientData.oreIds.size()) {
@@ -245,6 +245,8 @@ public class AdminConfigScreen extends AbstractContainerScreen<AdminConfigMenu> 
                     serializeGrid(0), supplyMinutes, smokeSeconds, chestMinutes));
             return;
         }
+        if (section.equals("market")) entries = selectedTeam;
+        if (section.equals("kit")) extra = selectedTeam;
         MorskoyBoy.CHANNEL.sendToServer(new ServerboundAdminConfigPacket(section, id, name, price, category,
                 extra, entries, cooldown, 0, 0));
     }
