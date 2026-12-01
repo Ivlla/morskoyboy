@@ -93,7 +93,7 @@ public class AdminConfigScreen extends AbstractContainerScreen<AdminConfigMenu> 
     private void save() {
         try {
             int p = parse(price.getValue(), 0);
-            int v2 = parse(value2.getValue(), 0), v3 = parse(value3.getValue(), 90), v4 = parse(value4.getValue(), 10);
+            int v2 = parse(value2.getValue(), 0), v3 = parse(value3.getValue(), 0), v4 = parse(value4.getValue(), 0);
             MorskoyBoy.CHANNEL.sendToServer(new ServerboundAdminConfigPacket(section, id.getValue(), name.getValue(),
                     p, category.getValue(), extra.getValue(), entries.getValue(), v2, v3, v4));
         } catch (NumberFormatException exception) {
