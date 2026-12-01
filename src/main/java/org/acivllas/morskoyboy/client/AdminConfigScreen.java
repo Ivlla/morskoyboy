@@ -26,7 +26,8 @@ public class AdminConfigScreen extends AbstractContainerScreen<AdminConfigMenu> 
     private int cooldown = 60;
     private int eruptionMinutes = 30, supplyMinutes = 15, smokeSeconds = 90, chestMinutes = 10;
     private final List<Button> entryButtons = new ArrayList<>();
-    private int page = 0;\n    private int selectedEventIndex = 0;
+    private int page = 0;
+    private int selectedEventIndex = 0;
 
     public AdminConfigScreen(AdminConfigMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
