@@ -22,7 +22,7 @@ public class OilReceiverBlockEntity extends BlockEntity {
     private int processingTicks = 0;
     private boolean isProcessing = false;
     private static final int REQUIRED_TIME = 600;
-    private static final int OIL_VALUE = 500;
+    private static final int OIL_VALUE = 1000;
 
     public OilReceiverBlockEntity(BlockPos pos, BlockState state) {
         super(MorskoyBoy.OIL_RECEIVER_ENTITY.get(), pos, state);
