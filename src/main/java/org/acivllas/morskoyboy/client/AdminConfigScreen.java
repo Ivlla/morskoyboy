@@ -81,7 +81,11 @@ public class AdminConfigScreen extends AbstractContainerScreen<AdminConfigMenu> 
     }
 
     private Button tab(String label, String id, int x, int y) {
-        return Button.builder(Component.literal(label), b -> { section = id; selectedId = ""; rebuildEntries(); })
+        return Button.builder(Component.literal(label), b -> {
+            section = id; selectedId = ""; page = 0; clearGrid();
+            if (id.equals("events")) loadSupplyLoot();
+            rebuildEntries();
+        })
                 .bounds(x, y, 78, 20).build();
     }
 
@@ -157,6 +161,15 @@ public class AdminConfigScreen extends AbstractContainerScreen<AdminConfigMenu> 
             }
         } else if (section.equals("events")) {
             selectedEventIndex = index;
+        }
+    }
+
+    private void loadSupplyLoot() {
+        int slot = 0;
+        if (AdminConfigClientData.supplyLoot == null || AdminConfigClientData.supplyLoot.isBlank()) return;
+        for (String token : AdminConfigClientData.supplyLoot.split(",")) {
+            String[] parts = token.split(":");
+            if (parts.length >= 3) putItem(parts[0] + ":" + parts[1], Integer.parseInt(parts[2]), slot++);
         }
     }
 
