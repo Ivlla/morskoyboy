@@ -79,7 +79,7 @@ public class AdminConfigScreen extends AbstractContainerScreen<AdminConfigMenu> 
         addRenderableWidget(Button.builder(Component.literal("Категория →"), b -> {
             List<String> categories = List.of("general", "air", "defense", "weapons", "ammo");
             category = categories.get((categories.indexOf(category) + 1) % categories.size());
-        }).bounds(leftPos + 224, topPos + 298, 84, 20).build());
+        }).bounds(leftPos + 224, topPos + 312, 84, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Закрыть"), b -> onClose())
                 .bounds(leftPos + 314, topPos + 312, 90, 20).build());
         rebuildEntries();
