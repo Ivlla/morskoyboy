@@ -156,11 +156,7 @@ public class AdminConfigScreen extends AbstractContainerScreen<AdminConfigMenu> 
                 }
             }
         } else if (section.equals("events")) {
-            if (index == 0) eruptionMinutes = Math.min(10080, eruptionMinutes + 1);
-            if (index == 1) supplyMinutes = Math.min(10080, supplyMinutes + 1);
-            if (index == 2) smokeSeconds = Math.min(3600, smokeSeconds + 5);
-            if (index == 3) chestMinutes = Math.min(1440, chestMinutes + 1);
-            rebuildEntries();
+            selectedEventIndex = index;
         }
     }
 
