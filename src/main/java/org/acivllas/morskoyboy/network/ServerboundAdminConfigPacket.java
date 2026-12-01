@@ -52,6 +52,10 @@ public class ServerboundAdminConfigPacket {
                     case "events" -> saveEvents(p);
                     case "ore" -> saveOre(p);
                     case "role" -> saveRole(p);
+                    case "delete_market" -> { ModConfigManager.marketProducts.removeIf(v -> v.id.equals(p.id)); ModConfigManager.saveMarketConfig(); }
+                    case "delete_kit" -> { ModConfigManager.kitDefinitions.removeIf(v -> v.id.equals(p.id)); ModConfigManager.saveNaborConfig(); }
+                    case "delete_ore" -> { ModConfigManager.orePrices.removeIf(v -> v.id.equals(p.id)); ModConfigManager.saveOreConfig(); }
+                    case "delete_role" -> { RoleConfig.roleKits.removeIf(v -> v.role.equalsIgnoreCase(p.id) && v.team.equalsIgnoreCase(p.name)); if (p.id.equalsIgnoreCase("captain")) RoleConfig.captainKits.removeIf(v -> v.team.equalsIgnoreCase(p.name)); RoleConfig.save(); }
                     default -> throw new IllegalArgumentException("Неизвестный раздел");
                 }
                 MorskoyBoy.CHANNEL.send(PacketDistributor.ALL.noArg(),
