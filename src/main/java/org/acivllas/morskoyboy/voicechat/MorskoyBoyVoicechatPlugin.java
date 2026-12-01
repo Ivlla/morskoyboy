@@ -75,17 +75,6 @@ public class MorskoyBoyVoicechatPlugin implements VoicechatPlugin {
         String selectedChannel = sender.getPersistentData().getString("morskoyboy_radio_channel");
         if (selectedChannel.isBlank()) selectedChannel = "team";
 
-        // Нельзя передавать на специализированном канале, не имея соответствующей роли/командования.
-        if (!isCaptain) {
-            if (selectedChannel.equals("pilot") && !senderRole.equals("pilot")) return;
-            if (selectedChannel.equals("paratrooper") && !senderRole.equals("paratrooper")) return;
-            if (selectedChannel.equals("sailor") && !senderRole.equals("sailor")) return;
-            if (selectedChannel.equals("commander_paratrooper")
-                    && !rolesData.isCommander(teamName, "paratrooper", senderUuid.toString())) return;
-            if (selectedChannel.equals("commander_sailor")
-                    && !rolesData.isCommander(teamName, "sailor", senderUuid.toString())) return;
-        }
-
         serverInstance = sender.server;
         long now = System.currentTimeMillis();
 
@@ -94,14 +83,8 @@ public class MorskoyBoyVoicechatPlugin implements VoicechatPlugin {
             PlayerTeam rTeam = receiver.getScoreboard().getPlayersTeam(receiver.getScoreboardName());
             if (rTeam == null || !rTeam.getName().equalsIgnoreCase(teamName)) continue;
 
-            String receiverUuid = receiver.getUUID().toString();
-            boolean receiverIsCaptain = receiverUuid.equals(rolesData.getCaptain(teamName));
-            String receiverChannel = receiver.getPersistentData().getString("morskoyboy_radio_channel");
-            if (receiverChannel.isBlank()) receiverChannel = "team";
-
-            // Капитан слышит все командные радиоканалы, даже если сам выбрал другой.
-            boolean canHear = receiverIsCaptain || receiverChannel.equals(selectedChannel);
-            if (canHear && hasRadioInInventory(receiver)) {
+            if (!canCommunicate(sender, receiver, rolesData, teamName)) continue;
+            if (hasRadioInInventory(receiver)) {
                 VoicechatConnection receiverConnection = api.getConnectionOf(receiver.getUUID());
                 if (receiverConnection != null) {
                     StaticSoundPacket staticPacket = event.getPacket().toStaticSoundPacket();
@@ -133,6 +116,41 @@ public class MorskoyBoyVoicechatPlugin implements VoicechatPlugin {
                 }
             }
         }
+    }
+
+    /**
+     * Радиосеть внутри одной команды:
+     * - капитан связан только с командирами;
+     * - командиры связаны с капитаном, всеми командирами и бойцами своей роли;
+     * - обычные бойцы связаны со своим командиром и бойцами своей роли.
+     */
+    private static boolean canCommunicate(ServerPlayer sender, ServerPlayer receiver,
+                                          TeamRolesData rolesData, String teamName) {
+        String senderId = sender.getUUID().toString();
+        String receiverId = receiver.getUUID().toString();
+        boolean senderCaptain = senderId.equals(rolesData.getCaptain(teamName));
+        boolean receiverCaptain = receiverId.equals(rolesData.getCaptain(teamName));
+
+        String senderRole = rolesData.getPlayerRole(senderId).toLowerCase(Locale.ROOT);
+        String receiverRole = rolesData.getPlayerRole(receiverId).toLowerCase(Locale.ROOT);
+
+        boolean senderCommander = isAnyCommander(rolesData, teamName, senderId);
+        boolean receiverCommander = isAnyCommander(rolesData, teamName, receiverId);
+
+        if (senderCaptain) return receiverCommander;
+        if (receiverCaptain) return senderCommander;
+
+        if (senderCommander && receiverCommander) return true;
+        if (senderCommander) return senderRole.equals(receiverRole);
+        if (receiverCommander) return senderRole.equals(receiverRole);
+
+        return senderRole.equals(receiverRole);
+    }
+
+    private static boolean isAnyCommander(TeamRolesData rolesData, String teamName, String playerId) {
+        return rolesData.isCommander(teamName, "pilot", playerId)
+                || rolesData.isCommander(teamName, "sailor", playerId)
+                || rolesData.isCommander(teamName, "paratrooper", playerId);
     }
 
     private static boolean hasRadioInInventory(ServerPlayer player) {
