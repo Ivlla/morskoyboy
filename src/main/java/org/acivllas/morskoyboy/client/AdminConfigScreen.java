@@ -58,6 +58,9 @@ public class AdminConfigScreen extends AbstractContainerScreen<AdminConfigMenu> 
     private void setSection(String value) {
         section = value;
         if (id == null) return;
+        price.setVisible(true);
+        value3.setVisible(false);
+        value4.setVisible(false);
         id.setVisible(!"events".equals(section));
         name.setVisible("market".equals(section) || "kit".equals(section) || "role".equals(section));
         price.setVisible(true);
