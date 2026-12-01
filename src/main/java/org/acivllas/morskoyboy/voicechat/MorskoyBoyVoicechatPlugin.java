@@ -70,43 +70,25 @@ public class MorskoyBoyVoicechatPlugin implements VoicechatPlugin {
         String teamName = team.getName().toLowerCase();
         TeamRolesData rolesData = TeamRolesData.get(sender.level());
         UUID senderUuid = sender.getUUID();
-
         boolean isCaptain = senderUuid.toString().equals(rolesData.getCaptain(teamName));
-        String senderRole = rolesData.getPlayerRole(senderUuid.toString());
-        boolean isCommander = rolesData.isCommander(teamName, senderRole, senderUuid.toString());
+        String selectedChannel = sender.getPersistentData().getString("morskoyboy_radio_channel");
+        if (selectedChannel.isBlank()) selectedChannel = "team";
 
         serverInstance = sender.server;
         long now = System.currentTimeMillis();
 
         for (ServerPlayer receiver : sender.server.getPlayerList().getPlayers()) {
             if (receiver == sender) continue;
-
             PlayerTeam rTeam = receiver.getScoreboard().getPlayersTeam(receiver.getScoreboardName());
-            if (rTeam == null || !rTeam.getName().toLowerCase().equals(teamName)) continue;
+            if (rTeam == null || !rTeam.getName().equalsIgnoreCase(teamName)) continue;
 
-            String rUuid = receiver.getUUID().toString();
-            String receiverRole = rolesData.getPlayerRole(rUuid);
-            boolean rIsCaptain = rUuid.equals(rolesData.getCaptain(teamName));
-            boolean rIsCommander = rolesData.isCommander(teamName, receiverRole, rUuid);
+            String receiverUuid = receiver.getUUID().toString();
+            boolean receiverIsCaptain = receiverUuid.equals(rolesData.getCaptain(teamName));
+            String receiverChannel = receiver.getPersistentData().getString("morskoyboy_radio_channel");
+            if (receiverChannel.isBlank()) receiverChannel = "team";
 
-            boolean canHear = false;
-
-            if (isCaptain) {
-                // Капитан передает информацию на командирской волне
-                if (rIsCaptain || rIsCommander) {
-                    canHear = true;
-                }
-            } else {
-                // Передача от игрока класса
-                if (senderRole.equals(receiverRole)) {
-                    canHear = true; // Свои слышат своих
-                }
-                // Если отправитель — командир класса, его также слышат Капитан и другие Командиры
-                if (isCommander && (rIsCaptain || rIsCommander)) {
-                    canHear = true;
-                }
-            }
-
+            // Капитан слышит все командные радиоканалы, даже если сам выбрал другой.
+            boolean canHear = receiverIsCaptain || receiverChannel.equals(selectedChannel);
             if (canHear && hasRadioInInventory(receiver)) {
                 VoicechatConnection receiverConnection = api.getConnectionOf(receiver.getUUID());
                 if (receiverConnection != null) {
