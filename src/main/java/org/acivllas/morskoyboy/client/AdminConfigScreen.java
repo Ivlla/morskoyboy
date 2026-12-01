@@ -57,6 +57,14 @@ public class AdminConfigScreen extends AbstractContainerScreen<AdminConfigMenu> 
                 .bounds(leftPos + 316, topPos + 98, 88, 22).build());
         addRenderableWidget(Button.builder(Component.literal("Добавить / применить"), b -> save())
                 .bounds(leftPos + 224, topPos + 126, 180, 22).build());
+        addRenderableWidget(Button.builder(Component.literal("Новая запись"), b -> { selectedId = ""; clearGrid(); price = 100; })
+                .bounds(leftPos + 224, topPos + 178, 180, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Команда: все"), b -> { selectedTeam = "all"; })
+                .bounds(leftPos + 224, topPos + 202, 58, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Красная"), b -> { selectedTeam = "red"; })
+                .bounds(leftPos + 286, topPos + 202, 58, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Синяя"), b -> { selectedTeam = "blue"; })
+                .bounds(leftPos + 348, topPos + 202, 58, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Закрыть"), b -> onClose())
                 .bounds(leftPos + 314, topPos + 254, 90, 20).build());
         rebuildEntries();
