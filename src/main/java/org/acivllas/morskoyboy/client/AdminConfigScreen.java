@@ -1,132 +1,211 @@
 package org.acivllas.morskoyboy.client;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.registries.ForgeRegistries;
 import org.acivllas.morskoyboy.MorskoyBoy;
+import org.acivllas.morskoyboy.config.ModConfigManager;
 import org.acivllas.morskoyboy.menu.AdminConfigMenu;
 import org.acivllas.morskoyboy.network.ServerboundAdminConfigPacket;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class AdminConfigScreen extends AbstractContainerScreen<AdminConfigMenu> {
-    private EditBox id, name, price, category, extra, entries, value2, value3, value4;
     private String section = "market";
+    private String selectedId = "";
+    private String selectedRole = "pilot";
+    private String selectedTeam = "all";
+    private String category = "general";
+    private int price = 100;
+    private int cooldown = 60;
+    private int eruptionMinutes = 30, supplyMinutes = 15, smokeSeconds = 90, chestMinutes = 10;
+    private final List<Button> entryButtons = new ArrayList<>();
 
     public AdminConfigScreen(AdminConfigMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
-        this.imageWidth = 350;
-        this.imageHeight = 220;
+        imageWidth = 430;
+        imageHeight = 282;
+        inventoryLabelY = 250;
     }
 
     @Override protected void init() {
         super.init();
-        int x = leftPos + 12, y = topPos + 34;
-        addRenderableWidget(Button.builder(Component.literal("Магазин"), b -> setSection("market")).bounds(x, topPos + 8, 62, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Киты"), b -> setSection("kit")).bounds(x + 65, topPos + 8, 62, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Ресурсы"), b -> setSection("ore")).bounds(x + 130, topPos + 8, 62, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("События"), b -> setSection("events")).bounds(x + 195, topPos + 8, 62, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Роли"), b -> setSection("role")).bounds(x + 260, topPos + 8, 62, 20).build());
-
-        id = field(x, y, 150, "ID (например, supply_box)");
-        name = field(x + 158, y, 178, "Название");
-        price = field(x, y + 34, 100, "Цена / интервал");
-        category = field(x + 108, y + 34, 100, "Категория");
-        extra = field(x + 216, y + 34, 120, "ID блока");
-        entries = field(x, y + 68, 324, "Для китов: minecraft:bread:16,minecraft:arrow:64");
-        value2 = field(x, y + 102, 100, "КД / снабжение");
-        value3 = field(x + 108, y + 102, 100, "Дым (сек)");
-        value4 = field(x + 216, y + 102, 120, "Сундук (мин)");
-
+        int x = leftPos + 8;
+        addRenderableWidget(tab("Товары", "market", x, topPos + 6));
+        addRenderableWidget(tab("Киты", "kit", x + 82, topPos + 6));
+        addRenderableWidget(tab("Ресурсы", "ore", x + 164, topPos + 6));
+        addRenderableWidget(tab("Роли", "role", x + 246, topPos + 6));
+        addRenderableWidget(tab("События", "events", x + 328, topPos + 6));
+        rebuildEntries();
+        addRenderableWidget(Button.builder(Component.literal("− Цена"), b -> { price = Math.max(0, price - 100); rebuildEntries(); })
+                .bounds(leftPos + 224, topPos + 48, 88, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("+ Цена"), b -> { price = Math.min(1_000_000_000, price + 100); rebuildEntries(); })
+                .bounds(leftPos + 316, topPos + 48, 88, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("− КД"), b -> cooldown = Math.max(0, cooldown - 10))
+                .bounds(leftPos + 224, topPos + 72, 88, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("+ КД"), b -> cooldown += 10)
+                .bounds(leftPos + 316, topPos + 72, 88, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Сохранить"), b -> save())
-                .bounds(x, topPos + 180, 105, 24).build());
-        addRenderableWidget(Button.builder(Component.literal("Удалить"), b -> deleteEntry())
-                .bounds(x + 111, topPos + 180, 85, 24).build());
+                .bounds(leftPos + 224, topPos + 98, 88, 22).build());
+        addRenderableWidget(Button.builder(Component.literal("Удалить"), b -> delete())
+                .bounds(leftPos + 316, topPos + 98, 88, 22).build());
+        addRenderableWidget(Button.builder(Component.literal("Добавить / применить"), b -> save())
+                .bounds(leftPos + 224, topPos + 126, 180, 22).build());
         addRenderableWidget(Button.builder(Component.literal("Закрыть"), b -> onClose())
-                .bounds(x + 202, topPos + 180, 90, 24).build());
-        setSection("market");
+                .bounds(leftPos + 314, topPos + 254, 90, 20).build());
+        rebuildEntries();
     }
 
-    private EditBox field(int x, int y, int width, String hint) {
-        EditBox box = new EditBox(font, x, y, width, 20, Component.literal(hint));
-        box.setHint(Component.literal(hint));
-        addRenderableWidget(box);
-        return box;
+    private Button tab(String label, String id, int x, int y) {
+        return Button.builder(Component.literal(label), b -> { section = id; selectedId = ""; rebuildEntries(); })
+                .bounds(x, y, 78, 20).build();
     }
 
-    private void setSection(String value) {
-        section = value;
-        if (id == null) return;
-        price.setVisible(true);
-        value3.setVisible(false);
-        value4.setVisible(false);
-        id.setVisible(!"events".equals(section));
-        name.setVisible("market".equals(section) || "kit".equals(section) || "role".equals(section));
-        price.setVisible(true);
-        category.setVisible("market".equals(section) || "kit".equals(section));
-        extra.setVisible("market".equals(section) || "role".equals(section));
-        entries.setVisible("kit".equals(section) || "role".equals(section) || "events".equals(section));
-        value2.setVisible("kit".equals(section) || "events".equals(section));
-        value3.setVisible("events".equals(section));
-        value4.setVisible("events".equals(section));
-        if ("role".equals(section)) {
-            id.setHint(Component.literal("Роль: pilot/sailor/captain"));
-            name.setHint(Component.literal("Команда: all/red/blue"));
-            extra.setHint(Component.literal("Броня: minecraft:iron_helmet,..."));
-            entries.setHint(Component.literal("Предметы: minecraft:bread:16,..."));
-            price.setVisible(false); category.setVisible(false); value2.setVisible(false); value3.setVisible(false); value4.setVisible(false);
-        } else if ("events".equals(section)) {
-            id.setValue(""); name.setValue(""); category.setValue(""); extra.setValue(""); entries.setValue("");
-            price.setHint(Component.literal("Извержение (мин)"));
-            value2.setHint(Component.literal("Снабжение (мин)"));
-        } else if ("ore".equals(section)) {
-            name.setVisible(false); category.setVisible(false); extra.setVisible(false); entries.setVisible(false);
-            value2.setVisible(false); value3.setVisible(false); value4.setVisible(false);
-            price.setHint(Component.literal("Цена продажи"));
-        } else {
-            price.setHint(Component.literal("Цена"));
-            value2.setHint(Component.literal("КД (сек)"));
+    private void rebuildEntries() {
+        for (Button button : entryButtons) removeWidget(button);
+        entryButtons.clear();
+        List<String> values = new ArrayList<>();
+        if (section.equals("market")) ModConfigManager.marketProducts.forEach(v -> values.add(v.id + "  $" + v.price));
+        if (section.equals("kit")) ModConfigManager.kitDefinitions.forEach(v -> values.add(v.id + "  $" + v.price));
+        if (section.equals("ore")) ModConfigManager.orePrices.forEach(v -> values.add(v.id + "  $" + v.price));
+        if (section.equals("role")) {
+            values.add("pilot"); values.add("sailor"); values.add("paratrooper"); values.add("captain");
         }
+        if (section.equals("events")) {
+            values.add("Извержение: " + eruptionMinutes + " мин");
+            values.add("Снабжение: " + supplyMinutes + " мин");
+            values.add("Красный дым: " + smokeSeconds + " сек");
+            values.add("Время сундука: " + chestMinutes + " мин");
+        }
+        int y = topPos + 34;
+        for (int i = 0; i < Math.min(values.size(), 5); i++) {
+            final int index = i;
+            Button button = Button.builder(Component.literal(values.get(i)), b -> selectEntry(index))
+                    .bounds(leftPos + 8, y + i * 22, 205, 20).build();
+            entryButtons.add(button);
+            addRenderableWidget(button);
+        }
+    }
+
+    private void selectEntry(int index) {
+        if (section.equals("market") && index < ModConfigManager.marketProducts.size()) {
+            var value = ModConfigManager.marketProducts.get(index);
+            selectedId = value.id; price = value.price;
+        } else if (section.equals("kit") && index < ModConfigManager.kitDefinitions.size()) {
+            var value = ModConfigManager.kitDefinitions.get(index);
+            selectedId = value.id; price = value.price; cooldown = value.cooldownSeconds;
+            clearGrid();
+            for (var item : value.items) putItem(item.item, item.count, 0);
+        } else if (section.equals("ore") && index < ModConfigManager.orePrices.size()) {
+            var value = ModConfigManager.orePrices.get(index);
+            selectedId = value.id; price = value.price; clearGrid(); putItem(value.id, 1, 0);
+        } else if (section.equals("role")) {
+            selectedRole = List.of("pilot", "sailor", "paratrooper", "captain").get(index);
+            selectedId = selectedRole;
+        } else if (section.equals("events")) {
+            if (index == 0) eruptionMinutes = Math.min(10080, eruptionMinutes + 1);
+            if (index == 1) supplyMinutes = Math.min(10080, supplyMinutes + 1);
+            if (index == 2) smokeSeconds = Math.min(3600, smokeSeconds + 5);
+            if (index == 3) chestMinutes = Math.min(1440, chestMinutes + 1);
+            rebuildEntries();
+        }
+    }
+
+    private void clearGrid() { for (int i = 0; i < 27; i++) menu.getConfigInventory().setItem(i, ItemStack.EMPTY); }
+    private void putItem(String id, int count, int start) {
+        var key = net.minecraft.resources.ResourceLocation.tryParse(id);
+        if (key == null) return;
+        var item = ForgeRegistries.ITEMS.getValue(key);
+        if (item == null) return;
+        int left = count;
+        for (int i = start; i < 27 && left > 0; i++) {
+            int amount = Math.min(item.getMaxStackSize(), left);
+            menu.getConfigInventory().setItem(i, new ItemStack(item, amount));
+            left -= amount;
+        }
+    }
+
+    private String serializeGrid(int start) {
+        List<String> parts = new ArrayList<>();
+        for (int i = start; i < 27; i++) {
+            ItemStack stack = menu.getConfigInventory().getItem(i);
+            if (!stack.isEmpty()) {
+                var id = ForgeRegistries.ITEMS.getKey(stack.getItem());
+                if (id != null) parts.add(id + ":" + stack.getCount());
+            }
+        }
+        return String.join(",", parts);
     }
 
     private void save() {
-        try {
-            int p = parse(price.getValue(), 0);
-            int v2 = parse(value2.getValue(), 0), v3 = parse(value3.getValue(), 0), v4 = parse(value4.getValue(), 0);
-            MorskoyBoy.CHANNEL.sendToServer(new ServerboundAdminConfigPacket(section, id.getValue(), name.getValue(),
-                    p, category.getValue(), extra.getValue(), entries.getValue(), v2, v3, v4));
-        } catch (NumberFormatException exception) {
-            minecraft.player.displayClientMessage(Component.literal("§cЧисла введены неверно."), true);
+        String id = selectedId;
+        String name = id;
+        String extra = "";
+        String entries = serializeGrid(section.equals("role") ? 4 : 0);
+        if (section.equals("market")) {
+            ItemStack stack = menu.getConfigInventory().getItem(0);
+            if (stack.isEmpty() || !(stack.getItem() instanceof BlockItem blockItem)) {
+                tell("Положи продаваемый блок в первый слот сетки."); return;
+            }
+            extra = ForgeRegistries.BLOCKS.getKey(blockItem.getBlock()).toString();
+            if (id.isBlank()) id = ForgeRegistries.BLOCKS.getKey(blockItem.getBlock()).getPath();
+            name = stack.getHoverName().getString();
+        } else if (section.equals("kit")) {
+            if (id.isBlank()) { tell("Сначала выбери кит или положи предметы и выбери «Новый кит» в списке."); return; }
+        } else if (section.equals("ore")) {
+            ItemStack stack = menu.getConfigInventory().getItem(0);
+            if (stack.isEmpty()) { tell("Положи предмет в первый слот."); return; }
+            id = ForgeRegistries.ITEMS.getKey(stack.getItem()).toString();
+        } else if (section.equals("role")) {
+            id = selectedRole;
+            extra = serializeArmor();
+            name = selectedTeam;
+        } else if (section.equals("events")) {
+            MorskoyBoy.CHANNEL.sendToServer(new ServerboundAdminConfigPacket("events", "", "", eruptionMinutes, "", "",
+                    serializeGrid(0), supplyMinutes, smokeSeconds, chestMinutes));
+            return;
         }
+        MorskoyBoy.CHANNEL.sendToServer(new ServerboundAdminConfigPacket(section, id, name, price, category,
+                extra, entries, cooldown, 0, 0));
     }
 
-    private void deleteEntry() {
-        if (section.equals("events")) return;
-        String team = name == null ? "" : name.getValue();
-        MorskoyBoy.CHANNEL.sendToServer(new ServerboundAdminConfigPacket("delete_" + section, id.getValue(),
-                team, 0, "", "", "", 0, 0, 0));
+    private String serializeArmor() {
+        List<String> ids = new ArrayList<>();
+        for (int i = 0; i < 4; i++) {
+            ItemStack stack = menu.getConfigInventory().getItem(i);
+            if (!stack.isEmpty()) ids.add(ForgeRegistries.ITEMS.getKey(stack.getItem()).toString());
+        }
+        return String.join(",", ids);
     }
 
-    private int parse(String value, int fallback) { return value.isBlank() ? fallback : Integer.parseInt(value); }
+    private void delete() {
+        if (selectedId.isBlank()) return;
+        MorskoyBoy.CHANNEL.sendToServer(new ServerboundAdminConfigPacket("delete_" + section, selectedId,
+                selectedTeam, 0, "", "", "", 0, 0, 0));
+    }
+
+    private void tell(String text) {
+        if (minecraft.player != null) minecraft.player.displayClientMessage(Component.literal("§c" + text), true);
+    }
 
     @Override protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         graphics.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, 0xEE151A22);
-        graphics.fill(leftPos + 4, topPos + 4, leftPos + imageWidth - 4, topPos + 30, 0xFF263746);
+        graphics.fill(leftPos + 4, topPos + 4, leftPos + imageWidth - 4, topPos + 29, 0xFF263746);
+        graphics.fill(leftPos + 218, topPos + 32, leftPos + 412, topPos + 153, 0xAA263746);
     }
 
     @Override protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        graphics.drawString(font, "ПАНЕЛЬ УПРАВЛЕНИЯ СЕРВЕРОМ", 12, 4, 0xFFFFFF, false);
-        graphics.drawString(font, switch (section) {
-            case "kit" -> "Киты: заполните поля и укажите предметы через запятую";
-            case "ore" -> "Цены ресурсов: ID предмета и цена продажи";
-            case "role" -> "Экипировка ролей и капитана: броня и предметы через запятую";
-            case "events" -> "Таймеры событий (минуты/секунды)";
-            default -> "Магазин: ID, название, цена, категория, ID блока";
-        }, 12, 158, 0xB8C8D8, false);
-        graphics.drawString(font, "Изменение существующего ID обновляет запись; новый ID добавляет запись.", 12, 170, 0x8FA0B0, false);
+        graphics.drawString(font, "ПУЛЬТ НАСТРОЙКИ — выбери запись слева", 8, -8, 0xFFFFFF, false);
+        graphics.drawString(font, "Предметы и экипировка: перетаскивай в ячейки", 8, 100, 0xD5E4F0, false);
+        graphics.drawString(font, "Цена: $" + price + "   КД: " + cooldown + " сек.", 224, 145, 0xFFFFFF, false);
+        graphics.drawString(font, "Команда: " + selectedTeam, 224, 158, 0xAFC3D5, false);
+        graphics.drawString(font, "Слоты 1–4: броня роли; остальные: инвентарь", 8, 90, 0xAFC3D5, false);
     }
 
     @Override public boolean isPauseScreen() { return false; }
