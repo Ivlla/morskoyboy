@@ -7,11 +7,11 @@ import net.minecraftforge.client.gui.overlay.IGuiOverlay;
 public class FlagsHudOverlay {
     public static int redFlagsCount = 0;
     public static int blueFlagsCount = 0;
-    public static boolean isGameStarted = false;
+    public static boolean isGameStarted = false;\n    private static boolean visible = false;\n    public static void setVisible(boolean value) { visible = value; }
 
     public static final IGuiOverlay HUD = (gui, guiGraphics, partialTick, width, height) -> {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.options.hideGui) return;
+        if (mc.options.hideGui || !visible) return;
 
         int centerX = width / 2;
 
