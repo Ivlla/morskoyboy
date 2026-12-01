@@ -71,8 +71,20 @@ public class MorskoyBoyVoicechatPlugin implements VoicechatPlugin {
         TeamRolesData rolesData = TeamRolesData.get(sender.level());
         UUID senderUuid = sender.getUUID();
         boolean isCaptain = senderUuid.toString().equals(rolesData.getCaptain(teamName));
+        String senderRole = rolesData.getPlayerRole(senderUuid.toString()).toLowerCase(Locale.ROOT);
         String selectedChannel = sender.getPersistentData().getString("morskoyboy_radio_channel");
         if (selectedChannel.isBlank()) selectedChannel = "team";
+
+        // Нельзя передавать на специализированном канале, не имея соответствующей роли/командования.
+        if (!isCaptain) {
+            if (selectedChannel.equals("pilot") && !senderRole.equals("pilot")) return;
+            if (selectedChannel.equals("paratrooper") && !senderRole.equals("paratrooper")) return;
+            if (selectedChannel.equals("sailor") && !senderRole.equals("sailor")) return;
+            if (selectedChannel.equals("commander_paratrooper")
+                    && !rolesData.isCommander(teamName, "paratrooper", senderUuid.toString())) return;
+            if (selectedChannel.equals("commander_sailor")
+                    && !rolesData.isCommander(teamName, "sailor", senderUuid.toString())) return;
+        }
 
         serverInstance = sender.server;
         long now = System.currentTimeMillis();
