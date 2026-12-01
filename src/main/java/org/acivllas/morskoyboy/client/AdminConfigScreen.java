@@ -76,6 +76,10 @@ public class AdminConfigScreen extends AbstractContainerScreen<AdminConfigMenu> 
                 .bounds(leftPos + 286, topPos + 274, 58, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Синяя"), b -> { selectedTeam = "blue"; })
                 .bounds(leftPos + 348, topPos + 274, 58, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Категория →"), b -> {
+            List<String> categories = List.of("general", "air", "defense", "weapons", "ammo");
+            category = categories.get((categories.indexOf(category) + 1) % categories.size());
+        }).bounds(leftPos + 224, topPos + 298, 84, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Закрыть"), b -> onClose())
                 .bounds(leftPos + 314, topPos + 312, 90, 20).build());
         rebuildEntries();
@@ -288,7 +292,7 @@ public class AdminConfigScreen extends AbstractContainerScreen<AdminConfigMenu> 
         graphics.drawString(font, "ПУЛЬТ НАСТРОЙКИ", 8, -8, 0xFFFFFF, false);
         graphics.drawString(font, "Слоты: предметы / броня", 224, 136, 0xD5E4F0, false);
         graphics.drawString(font, "Цена: $" + price + "   КД: " + cooldown + " сек.", 224, 292, 0xFFFFFF, false);
-        graphics.drawString(font, "Команда: " + selectedTeam, 224, 304, 0xAFC3D5, false);
+        graphics.drawString(font, "Команда: " + selectedTeam + "  Категория: " + category, 224, 304, 0xAFC3D5, false);
     }
 
     @Override public boolean isPauseScreen() { return false; }
