@@ -6,6 +6,8 @@ import net.minecraftforge.fml.loading.FMLPaths;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 
 public final class WorldEventConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
@@ -18,6 +20,19 @@ public final class WorldEventConfig {
         public int supplyDropIntervalMinutes = 15;
         public int supplySmokeSeconds = 90;
         public int supplyChestLifetimeMinutes = 10;
+        public List<LootEntry> supplyLoot = new ArrayList<>(List.of(
+                new LootEntry("minecraft:iron_ingot", 32),
+                new LootEntry("minecraft:golden_apple", 2),
+                new LootEntry("minecraft:gold_ingot", 16),
+                new LootEntry("minecraft:arrow", 64)
+        ));
+    }
+
+    public static final class LootEntry {
+        public String item;
+        public int count;
+        public LootEntry() {}
+        public LootEntry(String item, int count) { this.item = item; this.count = count; }
     }
 
     private WorldEventConfig() {}
