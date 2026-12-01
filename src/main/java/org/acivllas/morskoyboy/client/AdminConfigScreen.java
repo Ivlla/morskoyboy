@@ -235,11 +235,10 @@ public class AdminConfigScreen extends AbstractContainerScreen<AdminConfigMenu> 
     }
 
     @Override protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        graphics.drawString(font, "ПУЛЬТ НАСТРОЙКИ — выбери запись слева", 8, -8, 0xFFFFFF, false);
-        graphics.drawString(font, "Предметы и экипировка: перетаскивай в ячейки", 8, 90, 0xD5E4F0, false);
-        graphics.drawString(font, "Цена: $" + price + "   КД: " + cooldown + " сек.", 224, 145, 0xFFFFFF, false);
-        graphics.drawString(font, "Команда: " + selectedTeam, 224, 158, 0xAFC3D5, false);
-        graphics.drawString(font, "Слоты 1–4: броня роли; остальные: инвентарь", 8, 90, 0xAFC3D5, false);
+        graphics.drawString(font, "ПУЛЬТ НАСТРОЙКИ", 8, -8, 0xFFFFFF, false);
+        graphics.drawString(font, "Слоты: предметы / броня", 224, 136, 0xD5E4F0, false);
+        graphics.drawString(font, "Цена: $" + price + "   КД: " + cooldown + " сек.", 224, 292, 0xFFFFFF, false);
+        graphics.drawString(font, "Команда: " + selectedTeam, 224, 304, 0xAFC3D5, false);
     }
 
     @Override public boolean isPauseScreen() { return false; }
