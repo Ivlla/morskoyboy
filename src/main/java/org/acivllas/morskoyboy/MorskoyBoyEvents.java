@@ -32,6 +32,8 @@ import java.util.*;
 @Mod.EventBusSubscriber(modid = MorskoyBoy.MODID)
 public class MorskoyBoyEvents {
     private static final Map<UUID, List<ItemStack>> savedRoleKitsOnDeath = new HashMap<>();
+    private static final long FLAG_INCOME_INTERVAL_TICKS = 6000L; // 5 минут
+    private static final int FLAG_INCOME_PER_FLAG = 250;
 
     private static boolean isVanillaOre(BlockState state) {
         Block block = state.getBlock();
@@ -187,6 +189,35 @@ public class MorskoyBoyEvents {
     public static void onLevelTick(TickEvent.LevelTickEvent event) {
         if (event.phase == TickEvent.Phase.END && event.level instanceof ServerLevel serverLevel && serverLevel.dimension() == Level.OVERWORLD) {
             GameStateData gameState = GameStateData.get(serverLevel);
+
+            // Удержание командных точек приносит ресурсы: каждые 5 минут
+            // команда получает $250 за каждый сохранившийся флаг.
+            if (gameState.isGameStarted() && serverLevel.getGameTime() % FLAG_INCOME_INTERVAL_TICKS == 0L) {
+                GameFlagsData flagsData = GameFlagsData.get(serverLevel);
+                TeamBalancesData balances = TeamBalancesData.get(serverLevel);
+
+                int redIncome = flagsData.getRedFlagsCount() * FLAG_INCOME_PER_FLAG;
+                int blueIncome = flagsData.getBlueFlagsCount() * FLAG_INCOME_PER_FLAG;
+
+                if (redIncome > 0) {
+                    balances.addBalance("red", redIncome);
+                    balances.syncToTeam(serverLevel, "red");
+                }
+                if (blueIncome > 0) {
+                    balances.addBalance("blue", blueIncome);
+                    balances.syncToTeam(serverLevel, "blue");
+                }
+
+                if (redIncome > 0 || blueIncome > 0) {
+                    serverLevel.getServer().getPlayerList().getPlayers().forEach(player -> {
+                        player.sendSystemMessage(Component.literal(
+                                "§6[Снабжение] §cКрасные: +$" + redIncome
+                                        + " §f| §9Синие: +$" + blueIncome
+                                        + " §7(по $250 за каждую целую точку)"
+                        ));
+                    });
+                }
+            }
 
             // Обработка 2 часов игры и включение хардкора
             if (gameState.isGameStarted()) {
