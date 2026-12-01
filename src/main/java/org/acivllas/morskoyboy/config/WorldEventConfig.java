@@ -52,6 +52,7 @@ public final class WorldEventConfig {
             exception.printStackTrace();
             settings = new Settings();
         }
+        settings.oilBarrelPrice = Math.max(0, Math.min(1_000_000_000, settings.oilBarrelPrice));
         settings.eruptionIntervalMinutes = Math.max(1, settings.eruptionIntervalMinutes);
         settings.supplyDropIntervalMinutes = Math.max(1, settings.supplyDropIntervalMinutes);
         settings.supplySmokeSeconds = Math.max(1, settings.supplySmokeSeconds);
