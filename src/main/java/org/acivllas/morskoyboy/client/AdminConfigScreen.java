@@ -18,7 +18,8 @@ import java.util.List;
 
 public class AdminConfigScreen extends AbstractContainerScreen<AdminConfigMenu> {
     private String section = "market";
-    private String selectedId = "";\n    private String selectedName = "";
+    private String selectedId = "";
+    private String selectedName = "";
     private String selectedRole = "pilot";
     private String selectedTeam = "all";
     private String category = "general";
@@ -228,7 +229,14 @@ public class AdminConfigScreen extends AbstractContainerScreen<AdminConfigMenu> 
             if (id.isBlank()) id = ForgeRegistries.BLOCKS.getKey(blockItem.getBlock()).getPath();
             name = selectedName.isBlank() ? stack.getHoverName().getString() : selectedName;
         } else if (section.equals("kit")) {
-            if (id.isBlank()) { tell("Сначала выбери кит или положи предметы и выбери «Новый кит» в списке."); return; }
+            if (id.isBlank()) {
+                ItemStack first = menu.getConfigInventory().getItem(0);
+                if (first.isEmpty()) { tell("Положи предметы в сетку для создания нового кита."); return; }
+                id = "custom_" + ForgeRegistries.ITEMS.getKey(first.getItem()).getPath();
+                name = "Новый набор";
+            } else {
+                name = selectedName.isBlank() ? id : selectedName;
+            }
         } else if (section.equals("ore")) {
             ItemStack stack = menu.getConfigInventory().getItem(0);
             if (selectedId.equals("morskoyboy:oil_barrel")) id = selectedId;
