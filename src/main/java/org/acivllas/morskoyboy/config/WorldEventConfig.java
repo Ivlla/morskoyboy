@@ -16,6 +16,7 @@ public final class WorldEventConfig {
     public static Settings settings = new Settings();
 
     public static final class Settings {
+        public int oilBarrelPrice = 1000;
         public int eruptionIntervalMinutes = 30;
         public int supplyDropIntervalMinutes = 15;
         public int supplySmokeSeconds = 90;
