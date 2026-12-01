@@ -43,6 +43,10 @@ public class AdminConfigScreen extends AbstractContainerScreen<AdminConfigMenu> 
         addRenderableWidget(tab("Ресурсы", "ore", x + 164, topPos + 6));
         addRenderableWidget(tab("Роли", "role", x + 246, topPos + 6));
         addRenderableWidget(tab("События", "events", x + 328, topPos + 6));
+        eruptionMinutes = AdminConfigClientData.eruptionMinutes;
+        supplyMinutes = AdminConfigClientData.supplyMinutes;
+        smokeSeconds = AdminConfigClientData.smokeSeconds;
+        chestMinutes = AdminConfigClientData.chestMinutes;
         rebuildEntries();
         addRenderableWidget(Button.builder(Component.literal("− Цена"), b -> { price = Math.max(0, price - 100); rebuildEntries(); })
                 .bounds(leftPos + 224, topPos + 48, 88, 20).build());
@@ -102,8 +106,10 @@ public class AdminConfigScreen extends AbstractContainerScreen<AdminConfigMenu> 
             values.add("Красный дым: " + smokeSeconds + " сек");
             values.add("Время сундука: " + chestMinutes + " мин");
         }
+        int maxPage = Math.max(0, (values.size() - 1) / 5);
+        page = Math.min(page, maxPage);
         int y = topPos + 34;
-        for (int i = 0; i < Math.min(values.size(), 5); i++) {
+        for (int i = page * 5; i < Math.min(values.size(), page * 5 + 5); i++) {
             final int index = i;
             Button button = Button.builder(Component.literal(values.get(i)), b -> selectEntry(index))
                     .bounds(leftPos + 8, y + i * 22, 205, 20).build();
