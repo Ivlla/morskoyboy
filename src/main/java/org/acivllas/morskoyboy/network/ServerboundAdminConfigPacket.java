@@ -193,7 +193,9 @@ public class ServerboundAdminConfigPacket {
         ModConfigManager.saveOreConfig();
     }
 
-    private static String validTeam(String value) { return value != null && (value.equals("red") || value.equals("blue")) ? value : "all"; }\n\n    private static int clamp(int value, int min, int max) { return Math.max(min, Math.min(max, value)); }
+    private static String validTeam(String value) { return value != null && (value.equals("red") || value.equals("blue")) ? value : "all"; }
+
+    private static int clamp(int value, int min, int max) { return Math.max(min, Math.min(max, value)); }
     private static void requireText(String value, String label) {
         if (value == null || value.isBlank() || value.length() > 128) throw new IllegalArgumentException("Некорректное поле: " + label);
     }
