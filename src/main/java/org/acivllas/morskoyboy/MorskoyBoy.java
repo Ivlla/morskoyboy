@@ -279,20 +279,6 @@ public class MorskoyBoy {
     @Mod.EventBusSubscriber(bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
     public static class ClientRegistry {
         @SubscribeEvent
-        public static void onRadioLeftClick(net.minecraftforge.client.event.InputEvent.MouseButton.Pre event) {
-            if (event.getButton() != org.lwjgl.glfw.GLFW.GLFW_MOUSE_BUTTON_LEFT
-                    || event.getAction() != org.lwjgl.glfw.GLFW.GLFW_PRESS) return;
-            net.minecraft.client.Minecraft minecraft = net.minecraft.client.Minecraft.getInstance();
-            if (minecraft.player == null || minecraft.screen != null) return;
-            boolean holdingRadio = minecraft.player.getMainHandItem().is(WALKIE_TALKIE.get())
-                    || minecraft.player.getOffhandItem().is(WALKIE_TALKIE.get());
-            if (holdingRadio) {
-                event.setCanceled(true);
-                minecraft.setScreen(new org.acivllas.morskoyboy.client.RadioChannelScreen());
-            }
-        }
-
-        @SubscribeEvent
         public static void onClientSetup(FMLClientSetupEvent event) {
             event.enqueueWork(() -> {
                 MenuScreens.register(MorskoyBoy.TERMINAL_MENU.get(), TerminalScreen::new);
