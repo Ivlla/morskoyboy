@@ -58,6 +58,8 @@ public final class WorldEventConfig {
         if (settings.supplyLoot == null) settings.supplyLoot = new ArrayList<>();
     }
 
+    public static void saveFromGame() { save(); }
+
     private static void save() {
         try (Writer writer = new OutputStreamWriter(new FileOutputStream(FILE), StandardCharsets.UTF_8)) {
             GSON.toJson(settings, writer);
