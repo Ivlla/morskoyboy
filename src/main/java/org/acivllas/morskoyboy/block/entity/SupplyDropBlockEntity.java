@@ -1,6 +1,6 @@
 package org.acivllas.morskoyboy.block.entity;
 
-import com.mojang.math.Vector3f;
+import org.joml.Vector3f;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.nbt.CompoundTag;
@@ -48,9 +48,11 @@ public class SupplyDropBlockEntity extends BlockEntity {
         long now = level.getGameTime();
         if (interval > 0 && now > 0 && now % interval == 0) {
             List<BlockPos> positions = new ArrayList<>(POINTS.getOrDefault(serverLevel, Collections.emptySet()));
+            positions.removeIf(point -> !serverLevel.getBlockState(point.above()).isAir());
             positions.sort(Comparator.comparingLong(BlockPos::asLong));
             if (!positions.isEmpty()) {
-                int selected = (int) ((now / interval - 1) % positions.size());
+                // Все точки вычисляют один и тот же случайный выбор для текущего интервала.
+                int selected = new Random(serverLevel.getSeed() ^ (now / interval)).nextInt(positions.size());
                 if (positions.get(selected).equals(pos)) spawnDrop(serverLevel, pos, now);
             }
         }
