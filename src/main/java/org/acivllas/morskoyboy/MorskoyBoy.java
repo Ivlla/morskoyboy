@@ -189,6 +189,7 @@ public class MorskoyBoy {
         SOUND_EVENTS.register(modEventBus);
 
         org.acivllas.morskoyboy.config.ModConfigManager.register();
+        org.acivllas.morskoyboy.config.WorldEventConfig.load();
         org.acivllas.morskoyboy.config.RoleConfig.load();
 
         // Автоматическая регистрация BlockItem для всех блоков (кроме OIL_BARREL, у которого кастомный OilBarrelItem)
