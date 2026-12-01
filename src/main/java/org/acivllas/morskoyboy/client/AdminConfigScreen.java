@@ -81,7 +81,11 @@ public class AdminConfigScreen extends AbstractContainerScreen<AdminConfigMenu> 
         List<String> values = new ArrayList<>();
         if (section.equals("market")) ModConfigManager.marketProducts.forEach(v -> values.add(v.id + "  $" + v.price));
         if (section.equals("kit")) ModConfigManager.kitDefinitions.forEach(v -> values.add(v.id + "  $" + v.price));
-        if (section.equals("ore")) ModConfigManager.orePrices.forEach(v -> values.add(v.id + "  $" + v.price));
+        if (section.equals("ore")) {
+            for (int i = 0; i < AdminConfigClientData.oreIds.size(); i++)
+                values.add(AdminConfigClientData.oreIds.get(i) + "  $" + AdminConfigClientData.orePrices.get(i));
+            values.add("morskoyboy:oil_barrel  $" + AdminConfigClientData.oilPrice);
+        }
         if (section.equals("role")) {
             values.add("pilot"); values.add("sailor"); values.add("paratrooper"); values.add("captain");
         }
