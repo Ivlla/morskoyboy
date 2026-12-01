@@ -154,6 +154,21 @@ public class ServerboundAdminConfigPacket {
         WorldEventConfig.settings.supplyDropIntervalMinutes = clamp(p.value2, 1, 10080);
         WorldEventConfig.settings.supplySmokeSeconds = clamp(p.value3, 1, 3600);
         WorldEventConfig.settings.supplyChestLifetimeMinutes = clamp(p.value4, 1, 1440);
+        if (p.entries != null && !p.entries.isBlank()) {
+            List<WorldEventConfig.LootEntry> loot = new ArrayList<>();
+            for (String token : p.entries.split(",")) {
+                String[] parts = token.trim().split(":");
+                if (parts.length < 3) throw new IllegalArgumentException("Лут: namespace:item:count");
+                String itemId = parts[0] + ":" + parts[1];
+                int count = Integer.parseInt(parts[2]);
+                ResourceLocation key = ResourceLocation.tryParse(itemId);
+                if (key == null || ForgeRegistries.ITEMS.getValue(key) == null || count < 1 || count > 2304)
+                    throw new IllegalArgumentException("Проверь предмет снабжения: " + token);
+                loot.add(new WorldEventConfig.LootEntry(itemId, count));
+            }
+            if (loot.size() > 32) throw new IllegalArgumentException("Максимум 32 позиции снабжения");
+            WorldEventConfig.settings.supplyLoot = loot;
+        }
         WorldEventConfig.saveFromGame();
     }
 
