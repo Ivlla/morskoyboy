@@ -129,6 +129,13 @@ public class GameMapRenderer {
                     drawScaledCenteredString(gui, mc, status, x, detailY, 0xffffbb55, detailScale);
                     detailY += Math.round(mc.font.lineHeight * detailScale) + 2;
                 }
+                int secondsLeft = m.fuseSecondsLeft();
+                if (secondsLeft > 0) {
+                    int seconds = secondsLeft % 60;
+                    String timer = "Предохранитель: " + secondsLeft / 60 + ":" + (seconds < 10 ? "0" : "") + seconds;
+                    drawScaledCenteredString(gui, mc, timer, x, detailY, 0xffffdc94, detailScale);
+                    detailY += Math.round(mc.font.lineHeight * detailScale) + 2;
+                }
                 if (m.stock() >= 0) {
                     drawScaledCenteredString(gui, mc, "Баррелей: " + m.stock(), x, detailY, 0xffe0e8ec, detailScale);
                 }

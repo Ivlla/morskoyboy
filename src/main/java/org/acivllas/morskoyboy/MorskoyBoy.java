@@ -204,7 +204,7 @@ public class MorskoyBoy {
     // ==========================================
     // СЕТЕВОЙ КАНАЛ
     // ==========================================
-    private static final String PROTOCOL_VERSION = "5";
+    private static final String PROTOCOL_VERSION = "6";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(MODID, "main"),
             () -> PROTOCOL_VERSION,

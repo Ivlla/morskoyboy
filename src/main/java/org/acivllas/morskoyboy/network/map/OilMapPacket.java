@@ -14,10 +14,10 @@ import java.util.function.Supplier;
 
 public record OilMapPacket(ResourceLocation dimension, List<Marker> markers) {
     public record Marker(BlockPos pos, boolean central, boolean active, String owner,
-                         String challenger, int seconds, boolean contested, int stock, int radius) {
+                         String challenger, int seconds, boolean contested, int stock, int radius, int fuseSecondsLeft) {
         public Marker(OilFields.Field f, long now, String viewerTeam) {
             this(f.pos, f.central, f.active(now), f.owner, f.challenger, f.progress, f.contested,
-                    !f.owner.isEmpty() && f.owner.equals(viewerTeam) ? f.stock : -1, f.radius);
+                    !f.owner.isEmpty() && f.owner.equals(viewerTeam) ? f.stock : -1, f.radius, f.fuseSecondsLeft(now));
         }
     }
 
@@ -33,13 +33,14 @@ public record OilMapPacket(ResourceLocation dimension, List<Marker> markers) {
             b.writeBoolean(m.contested);
             b.writeVarInt(m.stock);
             b.writeVarInt(m.radius);
+            b.writeVarInt(m.fuseSecondsLeft);
         });
     }
 
     public static OilMapPacket decode(FriendlyByteBuf buf) {
         return new OilMapPacket(buf.readResourceLocation(), buf.readList(b -> new Marker(
                 b.readBlockPos(), b.readBoolean(), b.readBoolean(), b.readUtf(),
-                b.readUtf(), b.readVarInt(), b.readBoolean(), b.readVarInt(), b.readVarInt())));
+                b.readUtf(), b.readVarInt(), b.readBoolean(), b.readVarInt(), b.readVarInt(), b.readVarInt())));
     }
 
     public static void handle(OilMapPacket packet, Supplier<NetworkEvent.Context> context) {

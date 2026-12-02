@@ -43,6 +43,11 @@ public final class OilFields extends SavedData {
         private double interval() { return 1200.0 / barrelsPerMinute; }
         public boolean active(long now) { return !central || now < poweredUntil; }
 
+        public int fuseSecondsLeft(long now) {
+            if (!central || now >= poweredUntil) return 0;
+            return (int) ((poweredUntil - now + 19) / 20);
+        }
+
         private void clearCapture() {
             challenger = "";
             progress = 0;

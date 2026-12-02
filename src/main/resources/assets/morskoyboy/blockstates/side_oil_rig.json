@@ -1,7 +1,19 @@
 {
   "variants": {
-    "": {
-      "model": "morskoyboy:block/oil_eruption_block"
+    "facing=north": {
+      "model": "morskoyboy:block/side_oil_rig"
+    },
+    "facing=east": {
+      "model": "morskoyboy:block/side_oil_rig",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "morskoyboy:block/side_oil_rig",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "morskoyboy:block/side_oil_rig",
+      "y": 270
     }
   }
 }
