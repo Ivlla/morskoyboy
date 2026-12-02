@@ -46,7 +46,7 @@ public class OilEruptionBlock extends BaseEntityBlock {
                 if (held.is(MorskoyBoy.RIG_FUSE.get())) {
                     fields.power(field, now);
                     if (!player.isCreative()) held.shrink(1);
-                    player.displayClientMessage(Component.literal("Центральная вышка запущена"), true);
+                    player.displayClientMessage(Component.literal("Центральная вышка запущена на 5 минут"), true);
                 } else {
                     player.displayClientMessage(Component.literal("Для запуска нужен предохранитель"), true);
                 }

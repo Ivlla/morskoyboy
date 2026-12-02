@@ -10,6 +10,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.resources.ResourceLocation;
 import org.acivllas.morskoyboy.MorskoyBoy;
 import org.acivllas.morskoyboy.network.map.MapPlayerDTO;
+import org.acivllas.morskoyboy.data.OilFields;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -19,6 +20,8 @@ public class GameMapRenderer {
     private static final ResourceLocation MAP_GRID = new ResourceLocation(MorskoyBoy.MODID, "textures/gui/map_grid.png");
     private static final ResourceLocation ICON_SELF = new ResourceLocation(MorskoyBoy.MODID, "textures/gui/map_icons/player_self.png");
     private static final ResourceLocation ICON_ALLY = new ResourceLocation(MorskoyBoy.MODID, "textures/gui/map_icons/player_circle.png");
+
+    private static final ResourceLocation OIL_ZONE = new ResourceLocation(MorskoyBoy.MODID, "textures/gui/map_icons/oil_zone.png");
 
     private int mapX, mapY, mapSize;
     private double mapPanX = 0;
@@ -71,11 +74,12 @@ public class GameMapRenderer {
         RenderSystem.setShaderTexture(0, mapTex);
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
-        gui.blit(mapTex, (int) drawX, (int) drawY, worldSize, worldSize, 0, 0, 4096, 4096, 4096, 4096);
+        pose.translate(drawX, drawY, 0);
+        gui.blit(mapTex, 0, 0, worldSize, worldSize, 0, 0, 4096, 4096, 4096, 4096);
 
         // 2. Сетка
         RenderSystem.setShaderTexture(0, MAP_GRID);
-        gui.blit(MAP_GRID, (int) drawX, (int) drawY, worldSize, worldSize, 0, 0, 4096, 4096, 4096, 4096);
+        gui.blit(MAP_GRID, 0, 0, worldSize, worldSize, 0, 0, 4096, 4096, 4096, 4096);
 
         pose.popPose();
 
@@ -83,33 +87,36 @@ public class GameMapRenderer {
         var oil = MapClientData.oil;
         if (oil != null && oil.dimension().equals(player.level().dimension().location())) {
             for (var m : oil.markers()) {
-                int x = (int) (mapX + mapSize / 2.0 + (m.pos().getX() + 0.5 - camX) / scale);
-                int y = (int) (mapY + mapSize / 2.0 + (m.pos().getZ() + 0.5 - camZ) / scale);
-                if (!isPointInside(x, y)) continue;
-                String ownerKey = m.owner().toLowerCase(java.util.Locale.ROOT);
-                String owner = ownerKey.isEmpty() ? "Нейтральная" : ownerKey;
-                int color = switch (ownerKey) {
-                    case "red" -> 0xffff6666;
-                    case "blue" -> 0xff6699ff;
-                    case "purple" -> 0xffce84ff;
-                    case "yellow" -> 0xffffdc55;
-                    default -> 0xffdddddd;
-                };
-                // Круг принадлежности: цвет всегда отражает текущего владельца точки.
-                // Боковые вышки (central=false) также приходят в этом списке и отображаются постоянно.
-                drawOwnershipRing(gui, x, y, color, m.owner().isEmpty());
-                gui.fill(x - 3, y - 3, x + 4, y + 4, color);
+                float cx = (float) (mapX + mapSize / 2.0 + (m.pos().getX() + 0.5 - camX) / scale);
+                float cy = (float) (mapY + mapSize / 2.0 + (m.pos().getZ() + 0.5 - camZ) / scale);
+                float radius = (float) (OilFields.CAPTURE_RADIUS / scale);
+                if (cx + radius < mapX || cy + radius < mapY ||
+                        cx - radius > mapX + mapSize || cy - radius > mapY + mapSize) continue;
+
+                String owner = m.owner().isEmpty() ? "Нейтральная" : m.owner();
+                boolean flash = !m.challenger().isEmpty() && player.level().getGameTime() % 20 < 10;
+                int color = teamColor(player, flash ? m.challenger() : m.owner());
+                pose.pushPose();
+                pose.translate(cx, cy, 1);
+                pose.scale(radius / 64f, radius / 64f, 1);
+                RenderSystem.setShaderColor(((color >> 16) & 255) / 255f,
+                        ((color >> 8) & 255) / 255f, (color & 255) / 255f, 1f);
+                gui.blit(OIL_ZONE, -64, -64, 0, 0, 128, 128, 128, 128);
+                RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
+                pose.popPose();
+                int x = Math.round(cx);
 
                 // При отдалении камеры подписи уменьшаются вместе с масштабом карты,
                 // чтобы не перекрывать острова и соседние вышки.
                 float labelScale = net.minecraft.util.Mth.clamp(8.0f / (float) scale, 0.35f, 0.8f);
                 String label = (m.central() ? "Центральная" : "Боковая") + " · " + owner;
-                drawScaledCenteredString(gui, mc, label, x, y - 14, color, labelScale);
+                if (m.stock() >= 0) label += " · Баррелей: " + m.stock();
+                drawScaledCenteredString(gui, mc, label, x, Math.round(cy - radius) - 8, color, labelScale);
 
                 String status = !m.active() ? "Отключена" : m.contested() ? "Захват оспаривается"
                         : m.seconds() == 0 ? "" : "Захват: " + m.challenger() + " " + m.seconds() + "/"
-                        + org.acivllas.morskoyboy.data.OilFields.CAPTURE_SECONDS;
-                if (!status.isEmpty()) drawScaledCenteredString(gui, mc, status, x, y + 5, 0xffffbb55,
+                        + OilFields.CAPTURE_SECONDS;
+                if (!status.isEmpty()) drawScaledCenteredString(gui, mc, status, x, Math.round(cy + radius) + 2, 0xffffbb55,
                         Math.max(0.3f, labelScale * 0.85f));
             }
         }
@@ -118,19 +125,18 @@ public class GameMapRenderer {
         gui.disableScissor();
     }
 
-    private static void drawOwnershipRing(GuiGraphics gui, int centerX, int centerY, int color, boolean neutral) {
-        int radius = 10;
-        int thickness = 2;
-        // Кольцо рисуется отдельными короткими сегментами, поэтому выглядит круглым
-        // даже на стандартном GUI-рендерере Minecraft.
-        for (int i = 0; i < 32; i++) {
-            double angle = (Math.PI * 2.0 * i) / 32.0;
-            int x = centerX + (int) Math.round(Math.cos(angle) * radius);
-            int y = centerY + (int) Math.round(Math.sin(angle) * radius);
-            int segmentColor = neutral ? 0xffb8c0cc : color;
-            gui.fill(x - thickness / 2, y - thickness / 2,
-                    x + (thickness + 1) / 2, y + (thickness + 1) / 2, segmentColor);
+    private static int teamColor(LocalPlayer player, String name) {
+        var team = player.level().getScoreboard().getPlayerTeam(name);
+        if (team != null && team.getColor().getColor() != null) {
+            return 0xff000000 | team.getColor().getColor();
         }
+        return switch (name.toLowerCase(java.util.Locale.ROOT)) {
+            case "red" -> 0xffff6666;
+            case "blue" -> 0xff6699ff;
+            case "purple" -> 0xffce84ff;
+            case "yellow" -> 0xffffdc55;
+            default -> 0xffdddddd;
+        };
     }
 
     private static void drawScaledCenteredString(GuiGraphics gui, Minecraft mc, String text,

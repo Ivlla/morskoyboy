@@ -7,7 +7,6 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.saveddata.SavedData;
-import org.acivllas.morskoyboy.config.WorldEventConfig;
 
 import java.util.Collection;
 import java.util.HashMap;
@@ -16,6 +15,8 @@ import java.util.Map;
 import java.util.Set;
 
 public final class OilFields extends SavedData {
+    public static final int CAPTURE_RADIUS = 8;
+    private static final int FUSE_TICKS = 5 * 60 * 20;
     public static final int CAPTURE_SECONDS = 15;
     private static final int QUICK_REFILL = 2400, SMALL_REFILL = 6000, CAPACITY = 4;
     private final Map<BlockPos, Field> fields = new HashMap<>();
@@ -88,7 +89,7 @@ public final class OilFields extends SavedData {
         field.clearCapture();
         field.stock = 0;
         field.nextBarrel = now + QUICK_REFILL;
-        field.poweredUntil = now + Math.max(3, WorldEventConfig.settings.eruptionIntervalMinutes) * 1200L;
+        field.poweredUntil = now + FUSE_TICKS;
         setDirty();
     }
 
@@ -119,8 +120,10 @@ public final class OilFields extends SavedData {
             }
             Set<String> teams = new HashSet<>();
             for (ServerPlayer p : level.players()) {
-                if (p.isAlive() && !p.isCreative() && !p.isSpectator() && p.getTeam() != null
-                        && field.pos.distToCenterSqr(p.position()) <= 64) {
+                double dx = p.getX() - (field.pos.getX() + 0.5);
+                double dz = p.getZ() - (field.pos.getZ() + 0.5);
+                if (p.isAlive() && !p.isSpectator() && p.getTeam() != null
+                        && dx * dx + dz * dz <= CAPTURE_RADIUS * CAPTURE_RADIUS) {
                     teams.add(p.getTeam().getName());
                 }
             }

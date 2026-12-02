@@ -14,9 +14,10 @@ import java.util.function.Supplier;
 
 public record OilMapPacket(ResourceLocation dimension, List<Marker> markers) {
     public record Marker(BlockPos pos, boolean central, boolean active, String owner,
-                         String challenger, int seconds, boolean contested) {
-        public Marker(OilFields.Field f, long now) {
-            this(f.pos, f.central, f.active(now), f.owner, f.challenger, f.progress, f.contested);
+                         String challenger, int seconds, boolean contested, int stock) {
+        public Marker(OilFields.Field f, long now, String viewerTeam) {
+            this(f.pos, f.central, f.active(now), f.owner, f.challenger, f.progress, f.contested,
+                    !f.owner.isEmpty() && f.owner.equals(viewerTeam) ? f.stock : -1);
         }
     }
 
@@ -30,13 +31,14 @@ public record OilMapPacket(ResourceLocation dimension, List<Marker> markers) {
             b.writeUtf(m.challenger);
             b.writeVarInt(m.seconds);
             b.writeBoolean(m.contested);
+            b.writeVarInt(m.stock);
         });
     }
 
     public static OilMapPacket decode(FriendlyByteBuf buf) {
         return new OilMapPacket(buf.readResourceLocation(), buf.readList(b -> new Marker(
                 b.readBlockPos(), b.readBoolean(), b.readBoolean(), b.readUtf(),
-                b.readUtf(), b.readVarInt(), b.readBoolean())));
+                b.readUtf(), b.readVarInt(), b.readBoolean(), b.readVarInt())));
     }
 
     public static void handle(OilMapPacket packet, Supplier<NetworkEvent.Context> context) {
