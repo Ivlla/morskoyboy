@@ -94,18 +94,51 @@ public class GameMapRenderer {
                     case "yellow" -> 0xffffdc55;
                     default -> 0xffdddddd;
                 };
+                // Круг принадлежности: цвет всегда отражает текущего владельца точки.
+                // Боковые вышки (central=false) также приходят в этом списке и отображаются постоянно.
+                drawOwnershipRing(gui, x, y, color, m.owner().isEmpty());
                 gui.fill(x - 3, y - 3, x + 4, y + 4, color);
-                String label = (m.central() ? "Центр" : "Вышка") + " · " + owner;
-                gui.drawCenteredString(mc.font, label, x, y - 14, color);
+
+                // При отдалении камеры подписи уменьшаются вместе с масштабом карты,
+                // чтобы не перекрывать острова и соседние вышки.
+                float labelScale = net.minecraft.util.Mth.clamp(8.0f / (float) scale, 0.35f, 0.8f);
+                String label = (m.central() ? "Центральная" : "Боковая") + " · " + owner;
+                drawScaledCenteredString(gui, mc, label, x, y - 14, color, labelScale);
+
                 String status = !m.active() ? "Отключена" : m.contested() ? "Захват оспаривается"
                         : m.seconds() == 0 ? "" : "Захват: " + m.challenger() + " " + m.seconds() + "/"
                         + org.acivllas.morskoyboy.data.OilFields.CAPTURE_SECONDS;
-                if (!status.isEmpty()) gui.drawCenteredString(mc.font, status, x, y + 5, 0xffffbb55);
+                if (!status.isEmpty()) drawScaledCenteredString(gui, mc, status, x, y + 5, 0xffffbb55,
+                        Math.max(0.3f, labelScale * 0.85f));
             }
         }
         renderPlayers(gui, mc, player, camX, camZ, scale);
 
         gui.disableScissor();
+    }
+
+    private static void drawOwnershipRing(GuiGraphics gui, int centerX, int centerY, int color, boolean neutral) {
+        int radius = 10;
+        int thickness = 2;
+        // Кольцо рисуется отдельными короткими сегментами, поэтому выглядит круглым
+        // даже на стандартном GUI-рендерере Minecraft.
+        for (int i = 0; i < 32; i++) {
+            double angle = (Math.PI * 2.0 * i) / 32.0;
+            int x = centerX + (int) Math.round(Math.cos(angle) * radius);
+            int y = centerY + (int) Math.round(Math.sin(angle) * radius);
+            int segmentColor = neutral ? 0xffb8c0cc : color;
+            gui.fill(x - thickness / 2, y - thickness / 2,
+                    x + (thickness + 1) / 2, y + (thickness + 1) / 2, segmentColor);
+        }
+    }
+
+    private static void drawScaledCenteredString(GuiGraphics gui, Minecraft mc, String text,
+                                                  int x, int y, int color, float scale) {
+        gui.pose().pushPose();
+        gui.pose().translate(x, y, 250);
+        gui.pose().scale(scale, scale, 1.0f);
+        gui.drawCenteredString(mc.font, text, 0, 0, color);
+        gui.pose().popPose();
     }
 
     private static float[] getRoleColor(MapPlayerDTO p) {
