@@ -124,6 +124,10 @@ public class MorskoyBoy {
 
     public static final RegistryObject<Block> CENTRAL_RIG = BLOCKS.register("central_oil_rig",
             () -> new OilEruptionBlock(BlockBehaviour.Properties.copy(Blocks.STONE).strength(-1, 3600000)));
+
+    // Боковая нефтяная вышка: отдельная точка захвата, работает независимо от центральной.
+    public static final RegistryObject<Block> SIDE_OIL_RIG = BLOCKS.register("side_oil_rig",
+            () -> new OilEruptionBlock(BlockBehaviour.Properties.copy(Blocks.STONE).strength(-1, 3600000)));
     public static final RegistryObject<Item> RIG_FUSE = ITEMS.register("rig_fuse", () -> new Item(new Item.Properties()));
 
     public static final RegistryObject<Block> ADMIN_CONFIG_BLOCK = BLOCKS.register("admin_config_block",
@@ -176,7 +180,7 @@ public class MorskoyBoy {
             () -> BlockEntityType.Builder.of(TerminalBlockEntity::new, TERMINAL_BLOCK.get()).build(null));
 
     public static final RegistryObject<BlockEntityType<OilEruptionBlockEntity>> OIL_ERUPTION_ENTITY = BLOCK_ENTITIES.register("oil_eruption_entity",
-            () -> BlockEntityType.Builder.of(OilEruptionBlockEntity::new, OIL_ERUPTION_BLOCK.get(), CENTRAL_RIG.get()).build(null));
+            () -> BlockEntityType.Builder.of(OilEruptionBlockEntity::new, OIL_ERUPTION_BLOCK.get(), CENTRAL_RIG.get(), SIDE_OIL_RIG.get()).build(null));
 
     public static final RegistryObject<BlockEntityType<org.acivllas.morskoyboy.block.entity.SupplyDropBlockEntity>> SUPPLY_DROP_ENTITY = BLOCK_ENTITIES.register("supply_drop_entity",
             () -> BlockEntityType.Builder.of(org.acivllas.morskoyboy.block.entity.SupplyDropBlockEntity::new, SUPPLY_DROP.get()).build(null));
