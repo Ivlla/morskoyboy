@@ -86,8 +86,9 @@ public class GameMapRenderer {
                 int x = (int) (mapX + mapSize / 2.0 + (m.pos().getX() + 0.5 - camX) / scale);
                 int y = (int) (mapY + mapSize / 2.0 + (m.pos().getZ() + 0.5 - camZ) / scale);
                 if (!isPointInside(x, y)) continue;
-                String owner = m.owner().isEmpty() ? "Нейтральная" : m.owner();
-                int color = switch (m.owner()) {
+                String ownerKey = m.owner().toLowerCase(java.util.Locale.ROOT);
+                String owner = ownerKey.isEmpty() ? "Нейтральная" : ownerKey;
+                int color = switch (ownerKey) {
                     case "red" -> 0xffff6666;
                     case "blue" -> 0xff6699ff;
                     case "purple" -> 0xffce84ff;
