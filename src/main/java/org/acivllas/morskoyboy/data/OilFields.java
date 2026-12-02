@@ -1,0 +1,163 @@
+package org.acivllas.morskoyboy.data;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.saveddata.SavedData;
+import org.acivllas.morskoyboy.config.WorldEventConfig;
+
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+
+public final class OilFields extends SavedData {
+    public static final int CAPTURE_SECONDS = 15;
+    private static final int QUICK_REFILL = 2400, SMALL_REFILL = 6000, CAPACITY = 4;
+    private final Map<BlockPos, Field> fields = new HashMap<>();
+
+    public static final class Field {
+        public final BlockPos pos;
+        public final boolean central;
+        public String owner = "", challenger = "";
+        public int progress, stock;
+        public boolean contested;
+        private long poweredUntil, nextBarrel;
+
+        Field(BlockPos pos, boolean central, long now) {
+            this.pos = pos.immutable();
+            this.central = central;
+            nextBarrel = now + interval();
+        }
+
+        private int interval() { return central ? QUICK_REFILL : SMALL_REFILL; }
+        public boolean active(long now) { return !central || now < poweredUntil; }
+
+        private void clearCapture() {
+            challenger = "";
+            progress = 0;
+            contested = false;
+        }
+
+        private void capture(Set<String> teams) {
+            if (teams.size() != 1) {
+                clearCapture();
+                contested = teams.size() > 1;
+                return;
+            }
+            String team = teams.iterator().next();
+            contested = false;
+            if (team.equals(owner)) {
+                clearCapture();
+                return;
+            }
+            if (!team.equals(challenger)) progress = 0;
+            challenger = team;
+            if (++progress >= CAPTURE_SECONDS) {
+                owner = team;
+                clearCapture();
+            }
+        }
+    }
+
+    public static OilFields get(ServerLevel level) {
+        return level.getDataStorage().computeIfAbsent(OilFields::load, OilFields::new, "morskoyboy_oil_fields");
+    }
+
+    public Field register(BlockPos pos, boolean central, long now) {
+        Field previous = fields.get(pos);
+        if (previous != null && previous.central == central) return previous;
+        Field field = new Field(pos, central, now);
+        fields.put(field.pos, field);
+        setDirty();
+        return field;
+    }
+
+    public Collection<Field> all() { return fields.values(); }
+
+    public void remove(BlockPos pos) {
+        if (fields.remove(pos) != null) setDirty();
+    }
+
+    public void power(Field field, long now) {
+        field.owner = "";
+        field.clearCapture();
+        field.stock = 0;
+        field.nextBarrel = now + QUICK_REFILL;
+        field.poweredUntil = now + Math.max(3, WorldEventConfig.settings.eruptionIntervalMinutes) * 1200L;
+        setDirty();
+    }
+
+    public void collect(Field field) {
+        field.stock--;
+        setDirty();
+    }
+
+    public void tick(ServerLevel level) {
+        long now = level.getGameTime();
+        for (Field field : fields.values()) {
+            if (!field.active(now)) {
+                if (field.poweredUntil != 0) {
+                    field.poweredUntil = 0;
+                    field.stock = 0;
+                    field.owner = "";
+                    field.clearCapture();
+                    setDirty();
+                }
+                continue;
+            }
+
+            if (now >= field.nextBarrel) {
+                long periods = 1 + (now - field.nextBarrel) / field.interval();
+                field.stock = (int) Math.min(CAPACITY, field.stock + periods);
+                field.nextBarrel += periods * field.interval();
+                setDirty();
+            }
+            Set<String> teams = new HashSet<>();
+            for (ServerPlayer p : level.players()) {
+                if (p.isAlive() && !p.isCreative() && !p.isSpectator() && p.getTeam() != null
+                        && field.pos.distToCenterSqr(p.position()) <= 64) {
+                    teams.add(p.getTeam().getName());
+                }
+            }
+            String previousOwner = field.owner;
+            field.capture(teams);
+            if (!previousOwner.equals(field.owner)) setDirty();
+        }
+    }
+
+    @Override
+    public CompoundTag save(CompoundTag tag) {
+        ListTag list = new ListTag();
+        for (Field field : fields.values()) {
+            CompoundTag entry = new CompoundTag();
+            entry.putLong("pos", field.pos.asLong());
+            entry.putBoolean("central", field.central);
+            entry.putString("owner", field.owner);
+            entry.putLong("power", field.poweredUntil);
+            entry.putLong("next", field.nextBarrel);
+            entry.putInt("stock", field.stock);
+            list.add(entry);
+        }
+        tag.put("fields", list);
+        return tag;
+    }
+
+    private static OilFields load(CompoundTag tag) {
+        OilFields data = new OilFields();
+        for (Tag item : tag.getList("fields", Tag.TAG_COMPOUND)) {
+            CompoundTag entry = (CompoundTag) item;
+            Field field = new Field(BlockPos.of(entry.getLong("pos")), entry.getBoolean("central"), 0);
+            field.owner = entry.getString("owner");
+            field.poweredUntil = entry.getLong("power");
+            field.nextBarrel = entry.getLong("next");
+            field.stock = entry.getInt("stock");
+            data.fields.put(field.pos, field);
+        }
+        return data;
+    }
+}

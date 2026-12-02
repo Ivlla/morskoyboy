@@ -1,5 +1,6 @@
 package org.acivllas.morskoyboy;
 
+import org.acivllas.morskoyboy.network.map.OilMapPacket;
 import org.acivllas.morskoyboy.block.*;
 import org.acivllas.morskoyboy.block.entity.*;
 import org.acivllas.morskoyboy.client.TerminalScreen;
@@ -121,6 +122,10 @@ public class MorskoyBoy {
     public static final RegistryObject<Block> OIL_ERUPTION_BLOCK = BLOCKS.register("oil_eruption_block",
             () -> new org.acivllas.morskoyboy.block.OilEruptionBlock(BlockBehaviour.Properties.copy(Blocks.STONE).strength(-1.0F, 3600000.0F)));
 
+    public static final RegistryObject<Block> CENTRAL_RIG = BLOCKS.register("central_oil_rig",
+            () -> new OilEruptionBlock(BlockBehaviour.Properties.copy(Blocks.STONE).strength(-1, 3600000)));
+    public static final RegistryObject<Item> RIG_FUSE = ITEMS.register("rig_fuse", () -> new Item(new Item.Properties()));
+
     public static final RegistryObject<Block> ADMIN_CONFIG_BLOCK = BLOCKS.register("admin_config_block",
             () -> new org.acivllas.morskoyboy.block.AdminConfigBlock(BlockBehaviour.Properties.copy(Blocks.COMMAND_BLOCK).strength(-1.0F, 3600000.0F)));
 
@@ -171,7 +176,7 @@ public class MorskoyBoy {
             () -> BlockEntityType.Builder.of(TerminalBlockEntity::new, TERMINAL_BLOCK.get()).build(null));
 
     public static final RegistryObject<BlockEntityType<OilEruptionBlockEntity>> OIL_ERUPTION_ENTITY = BLOCK_ENTITIES.register("oil_eruption_entity",
-            () -> BlockEntityType.Builder.of(OilEruptionBlockEntity::new, OIL_ERUPTION_BLOCK.get()).build(null));
+            () -> BlockEntityType.Builder.of(OilEruptionBlockEntity::new, OIL_ERUPTION_BLOCK.get(), CENTRAL_RIG.get()).build(null));
 
     public static final RegistryObject<BlockEntityType<org.acivllas.morskoyboy.block.entity.SupplyDropBlockEntity>> SUPPLY_DROP_ENTITY = BLOCK_ENTITIES.register("supply_drop_entity",
             () -> BlockEntityType.Builder.of(org.acivllas.morskoyboy.block.entity.SupplyDropBlockEntity::new, SUPPLY_DROP.get()).build(null));
@@ -194,7 +199,7 @@ public class MorskoyBoy {
     // ==========================================
     // СЕТЕВОЙ КАНАЛ
     // ==========================================
-    private static final String PROTOCOL_VERSION = "2";
+    private static final String PROTOCOL_VERSION = "3";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(MODID, "main"),
             () -> PROTOCOL_VERSION,
@@ -217,6 +222,9 @@ public class MorskoyBoy {
         IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
 
         modEventBus.addListener(this::configureBucketDispenser);
+        net.minecraftforge.fml.ModLoadingContext.get().registerConfig(net.minecraftforge.fml.config.ModConfig.Type.SERVER,
+                org.acivllas.morskoyboy.config.BlockDrops.SPEC, "morskoyboy-block-drops.toml");
+        org.acivllas.morskoyboy.config.MiningLoot.TYPES.register(modEventBus);
         BLOCKS.register(modEventBus);
         ITEMS.register(modEventBus);
         BLOCK_ENTITIES.register(modEventBus);
@@ -237,6 +245,8 @@ public class MorskoyBoy {
         MinecraftForge.EVENT_BUS.register(this);
 
         // Регистрация сетевых пакетов
+        CHANNEL.registerMessage(99, OilMapPacket.class, OilMapPacket::encode, OilMapPacket::decode, OilMapPacket::handle,
+                java.util.Optional.of(net.minecraftforge.network.NetworkDirection.PLAY_TO_CLIENT));
         int packetId = 100;
         CHANNEL.registerMessage(packetId++, ClientboundSyncConfigsPacket.class, ClientboundSyncConfigsPacket::encode, ClientboundSyncConfigsPacket::decode, ClientboundSyncConfigsPacket::handle);
         CHANNEL.registerMessage(packetId++, ServerboundBuyKitsPacket.class, ServerboundBuyKitsPacket::encode, ServerboundBuyKitsPacket::decode, ServerboundBuyKitsPacket::handle);

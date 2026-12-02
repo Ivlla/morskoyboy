@@ -1,0 +1,7 @@
+{
+  "parent": "morskoyboy:block/oil_eruption_block",
+  "textures": {
+    "steel": "minecraft:block/gold_block",
+    "pipe": "minecraft:block/redstone_block"
+  }
+}

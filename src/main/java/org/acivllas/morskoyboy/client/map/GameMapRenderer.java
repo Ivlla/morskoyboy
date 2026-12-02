@@ -80,6 +80,29 @@ public class GameMapRenderer {
         pose.popPose();
 
         // 3. Отрисовка союзных игроков и себя
+        var oil = MapClientData.oil;
+        if (oil != null && oil.dimension().equals(player.level().dimension().location())) {
+            for (var m : oil.markers()) {
+                int x = (int) (mapX + mapSize / 2.0 + (m.pos().getX() + 0.5 - camX) / scale);
+                int y = (int) (mapY + mapSize / 2.0 + (m.pos().getZ() + 0.5 - camZ) / scale);
+                if (!isPointInside(x, y)) continue;
+                String owner = m.owner().isEmpty() ? "Нейтральная" : m.owner();
+                int color = switch (m.owner()) {
+                    case "red" -> 0xffff6666;
+                    case "blue" -> 0xff6699ff;
+                    case "purple" -> 0xffce84ff;
+                    case "yellow" -> 0xffffdc55;
+                    default -> 0xffdddddd;
+                };
+                gui.fill(x - 3, y - 3, x + 4, y + 4, color);
+                String label = (m.central() ? "Центр" : "Вышка") + " · " + owner;
+                gui.drawCenteredString(mc.font, label, x, y - 14, color);
+                String status = !m.active() ? "Отключена" : m.contested() ? "Захват оспаривается"
+                        : m.seconds() == 0 ? "" : "Захват: " + m.challenger() + " " + m.seconds() + "/"
+                        + org.acivllas.morskoyboy.data.OilFields.CAPTURE_SECONDS;
+                if (!status.isEmpty()) gui.drawCenteredString(mc.font, status, x, y + 5, 0xffffbb55);
+            }
+        }
         renderPlayers(gui, mc, player, camX, camZ, scale);
 
         gui.disableScissor();

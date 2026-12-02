@@ -8,6 +8,8 @@ import java.util.concurrent.ConcurrentHashMap;
 public class MapClientData {
     public static final Map<UUID, MapPlayerDTO> MAP_PLAYERS = new ConcurrentHashMap<>();
 
+    public static org.acivllas.morskoyboy.network.map.OilMapPacket oil;
+
     public static boolean isMapOpen = false;
     public static float mapTransition = 0.0f;
 

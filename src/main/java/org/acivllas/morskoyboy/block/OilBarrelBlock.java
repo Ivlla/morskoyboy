@@ -52,7 +52,7 @@ public class OilBarrelBlock extends BaseEntityBlock {
     @Override
     public void playerDestroy(Level level, Player player, BlockPos pos, BlockState state, @Nullable BlockEntity blockEntity, ItemStack tool) {
         super.playerDestroy(level, player, pos, state, blockEntity, tool);
-        if (!level.isClientSide && !player.isCreative()) {
+        if (!level.isClientSide && !player.isCreative() && org.acivllas.morskoyboy.config.BlockDrops.allows(state)) {
             ItemStack dropStack = new ItemStack(MorskoyBoy.OIL_BARREL_ITEM.get());
             popResource(level, pos, dropStack);
         }

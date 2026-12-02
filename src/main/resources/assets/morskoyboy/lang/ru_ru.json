@@ -2,5 +2,8 @@
   "block.morskoyboy.admin_config_block": "Пульт администратора",
   "block.morskoyboy.oil_barrel": "Бочка с нефтью",
   "item.morskoyboy.oil_barrel": "Бочка с нефтью",
-  "block.morskoyboy.enemy_detector": "Детектор противника"
+  "block.morskoyboy.enemy_detector": "Детектор противника",
+  "block.morskoyboy.oil_eruption_block": "Малая нефтевышка",
+  "block.morskoyboy.central_oil_rig": "Центральная нефтевышка",
+  "item.morskoyboy.rig_fuse": "Предохранитель"
 }

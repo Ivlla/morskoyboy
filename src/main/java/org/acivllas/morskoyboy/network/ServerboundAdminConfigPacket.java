@@ -172,7 +172,7 @@ public class ServerboundAdminConfigPacket {
     }
 
     private static void saveEvents(ServerboundAdminConfigPacket p) {
-        if (p.price > 0) WorldEventConfig.settings.eruptionIntervalMinutes = clamp(p.price, 1, 10080);
+        if (p.price > 0) WorldEventConfig.settings.eruptionIntervalMinutes = clamp(p.price, 3, 10080);
         if (p.value2 > 0) WorldEventConfig.settings.supplyDropIntervalMinutes = clamp(p.value2, 1, 10080);
         if (p.value3 > 0) WorldEventConfig.settings.supplySmokeSeconds = clamp(p.value3, 1, 3600);
         if (p.value4 > 0) WorldEventConfig.settings.supplyChestLifetimeMinutes = clamp(p.value4, 1, 1440);
