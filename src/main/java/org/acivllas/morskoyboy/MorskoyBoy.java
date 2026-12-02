@@ -1,6 +1,7 @@
 package org.acivllas.morskoyboy;
 
 import org.acivllas.morskoyboy.network.map.OilMapPacket;
+import org.acivllas.morskoyboy.network.map.OilSettingsPacket;
 import org.acivllas.morskoyboy.block.*;
 import org.acivllas.morskoyboy.block.entity.*;
 import org.acivllas.morskoyboy.client.TerminalScreen;
@@ -203,7 +204,7 @@ public class MorskoyBoy {
     // ==========================================
     // СЕТЕВОЙ КАНАЛ
     // ==========================================
-    private static final String PROTOCOL_VERSION = "4";
+    private static final String PROTOCOL_VERSION = "5";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(MODID, "main"),
             () -> PROTOCOL_VERSION,
@@ -250,6 +251,10 @@ public class MorskoyBoy {
 
         // Регистрация сетевых пакетов
         CHANNEL.registerMessage(99, OilMapPacket.class, OilMapPacket::encode, OilMapPacket::decode, OilMapPacket::handle,
+                java.util.Optional.of(net.minecraftforge.network.NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(97, OilSettingsPacket.class, OilSettingsPacket::encode, OilSettingsPacket::decode, OilSettingsPacket::handle,
+                java.util.Optional.of(net.minecraftforge.network.NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(98, OilSettingsPacket.Open.class, OilSettingsPacket.Open::encode, OilSettingsPacket.Open::decode, OilSettingsPacket.Open::handle,
                 java.util.Optional.of(net.minecraftforge.network.NetworkDirection.PLAY_TO_CLIENT));
         int packetId = 100;
         CHANNEL.registerMessage(packetId++, ClientboundSyncConfigsPacket.class, ClientboundSyncConfigsPacket::encode, ClientboundSyncConfigsPacket::decode, ClientboundSyncConfigsPacket::handle);

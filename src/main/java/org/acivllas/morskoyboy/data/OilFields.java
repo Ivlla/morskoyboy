@@ -15,10 +15,11 @@ import java.util.Map;
 import java.util.Set;
 
 public final class OilFields extends SavedData {
-    public static final int CAPTURE_RADIUS = 8;
+    public static final int DEFAULT_RADIUS = 64, MAX_RADIUS = 512;
+    public static final double MIN_RATE = 0.1, MAX_RATE = 60;
     private static final int FUSE_TICKS = 5 * 60 * 20;
     public static final int CAPTURE_SECONDS = 15;
-    private static final int QUICK_REFILL = 2400, SMALL_REFILL = 6000, CAPACITY = 4;
+    private static final int CAPACITY = 4;
     private final Map<BlockPos, Field> fields = new HashMap<>();
 
     public static final class Field {
@@ -27,15 +28,19 @@ public final class OilFields extends SavedData {
         public String owner = "", challenger = "";
         public int progress, stock;
         public boolean contested;
-        private long poweredUntil, nextBarrel;
+        public int radius = DEFAULT_RADIUS;
+        public double barrelsPerMinute;
+        private long poweredUntil;
+        private double nextBarrel;
 
         Field(BlockPos pos, boolean central, long now) {
             this.pos = pos.immutable();
             this.central = central;
+            barrelsPerMinute = central ? 0.5 : 0.2;
             nextBarrel = now + interval();
         }
 
-        private int interval() { return central ? QUICK_REFILL : SMALL_REFILL; }
+        private double interval() { return 1200.0 / barrelsPerMinute; }
         public boolean active(long now) { return !central || now < poweredUntil; }
 
         private void clearCapture() {
@@ -84,11 +89,26 @@ public final class OilFields extends SavedData {
         if (fields.remove(pos) != null) setDirty();
     }
 
+    public static boolean validSettings(int radius, double rate) {
+        return radius >= 1 && radius <= MAX_RADIUS && rate >= MIN_RATE && rate <= MAX_RATE;
+    }
+
+    public void configure(Field field, int radius, double rate, long now) {
+        if (!validSettings(radius, rate)) return;
+        field.radius = radius;
+        if (rate != field.barrelsPerMinute) {
+            double remaining = Math.min(1, Math.max(0, (field.nextBarrel - now) / field.interval()));
+            field.barrelsPerMinute = rate;
+            field.nextBarrel = now + remaining * field.interval();
+        }
+        setDirty();
+    }
+
     public void power(Field field, long now) {
         field.owner = "";
         field.clearCapture();
         field.stock = 0;
-        field.nextBarrel = now + QUICK_REFILL;
+        field.nextBarrel = now + field.interval();
         field.poweredUntil = now + FUSE_TICKS;
         setDirty();
     }
@@ -113,7 +133,7 @@ public final class OilFields extends SavedData {
             }
 
             if (now >= field.nextBarrel) {
-                long periods = 1 + (now - field.nextBarrel) / field.interval();
+                long periods = 1 + (long) ((now - field.nextBarrel) / field.interval());
                 field.stock = (int) Math.min(CAPACITY, field.stock + periods);
                 field.nextBarrel += periods * field.interval();
                 setDirty();
@@ -123,7 +143,7 @@ public final class OilFields extends SavedData {
                 double dx = p.getX() - (field.pos.getX() + 0.5);
                 double dz = p.getZ() - (field.pos.getZ() + 0.5);
                 if (p.isAlive() && !p.isSpectator() && p.getTeam() != null
-                        && dx * dx + dz * dz <= CAPTURE_RADIUS * CAPTURE_RADIUS) {
+                        && dx * dx + dz * dz <= field.radius * field.radius) {
                     teams.add(p.getTeam().getName());
                 }
             }
@@ -142,7 +162,9 @@ public final class OilFields extends SavedData {
             entry.putBoolean("central", field.central);
             entry.putString("owner", field.owner);
             entry.putLong("power", field.poweredUntil);
-            entry.putLong("next", field.nextBarrel);
+            entry.putInt("radius", field.radius);
+            entry.putDouble("rate", field.barrelsPerMinute);
+            entry.putDouble("next", field.nextBarrel);
             entry.putInt("stock", field.stock);
             list.add(entry);
         }
@@ -157,7 +179,11 @@ public final class OilFields extends SavedData {
             Field field = new Field(BlockPos.of(entry.getLong("pos")), entry.getBoolean("central"), 0);
             field.owner = entry.getString("owner");
             field.poweredUntil = entry.getLong("power");
-            field.nextBarrel = entry.getLong("next");
+            if (validSettings(entry.getInt("radius"), entry.getDouble("rate"))) {
+                field.radius = entry.getInt("radius");
+                field.barrelsPerMinute = entry.getDouble("rate");
+            }
+            field.nextBarrel = entry.getDouble("next");
             field.stock = entry.getInt("stock");
             data.fields.put(field.pos, field);
         }

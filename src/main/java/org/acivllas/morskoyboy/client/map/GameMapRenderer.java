@@ -89,18 +89,20 @@ public class GameMapRenderer {
             for (var m : oil.markers()) {
                 float cx = (float) (mapX + mapSize / 2.0 + (m.pos().getX() + 0.5 - camX) / scale);
                 float cy = (float) (mapY + mapSize / 2.0 + (m.pos().getZ() + 0.5 - camZ) / scale);
-                float radius = (float) (OilFields.CAPTURE_RADIUS / scale);
+                float radius = (float) (m.radius() / scale);
                 if (cx + radius < mapX || cy + radius < mapY ||
                         cx - radius > mapX + mapSize || cy - radius > mapY + mapSize) continue;
 
                 String owner = m.owner().isEmpty() ? "Нейтральная" : m.owner();
-                boolean flash = !m.challenger().isEmpty() && player.level().getGameTime() % 20 < 10;
-                int color = teamColor(player, flash ? m.challenger() : m.owner());
+                boolean capturing = !m.challenger().isEmpty();
+                float opacity = capturing ? 0.7f + 0.3f * (float) Math.cos(
+                        ((player.level().getGameTime() % 20) + partialTick) * Math.PI / 10) : 1f;
+                int color = teamColor(player, capturing ? m.challenger() : m.owner());
                 pose.pushPose();
                 pose.translate(cx, cy, 1);
                 pose.scale(radius / 64f, radius / 64f, 1);
                 RenderSystem.setShaderColor(((color >> 16) & 255) / 255f,
-                        ((color >> 8) & 255) / 255f, (color & 255) / 255f, 1f);
+                        ((color >> 8) & 255) / 255f, (color & 255) / 255f, opacity);
                 gui.blit(OIL_ZONE, -64, -64, 0, 0, 128, 128, 128, 128);
                 RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
                 pose.popPose();
