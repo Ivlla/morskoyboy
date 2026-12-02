@@ -93,7 +93,6 @@ public class GameMapRenderer {
                 if (cx + radius < mapX || cy + radius < mapY ||
                         cx - radius > mapX + mapSize || cy - radius > mapY + mapSize) continue;
 
-                String owner = m.owner().isEmpty() ? "Нейтральная" : m.owner();
                 boolean capturing = !m.challenger().isEmpty();
                 float opacity = capturing ? 0.7f + 0.3f * (float) Math.cos(
                         ((player.level().getGameTime() % 20) + partialTick) * Math.PI / 10) : 1f;
@@ -101,6 +100,10 @@ public class GameMapRenderer {
                 pose.pushPose();
                 pose.translate(cx, cy, 1);
                 pose.scale(radius / 64f, radius / 64f, 1);
+                // Text drawn for the previous marker can change the blend state.
+                gui.flush();
+                RenderSystem.enableBlend();
+                RenderSystem.defaultBlendFunc();
                 RenderSystem.setShaderColor(((color >> 16) & 255) / 255f,
                         ((color >> 8) & 255) / 255f, (color & 255) / 255f, opacity);
                 gui.blit(OIL_ZONE, -64, -64, 0, 0, 128, 128, 128, 128);
@@ -111,20 +114,43 @@ public class GameMapRenderer {
                 // При отдалении камеры подписи уменьшаются вместе с масштабом карты,
                 // чтобы не перекрывать острова и соседние вышки.
                 float labelScale = net.minecraft.util.Mth.clamp(8.0f / (float) scale, 0.35f, 0.8f);
+                boolean owned = !m.owner().isEmpty();
+                String owner = owned ? ownerLabel(player, m.owner()) : "Нейтральная";
                 String label = (m.central() ? "Центральная" : "Боковая") + " · " + owner;
-                if (m.stock() >= 0) label += " · Баррелей: " + m.stock();
-                drawScaledCenteredString(gui, mc, label, x, Math.round(cy - radius) - 8, color, labelScale);
+                int labelColor = owned ? 0xffeef3f6 : color;
+                drawScaledCenteredString(gui, mc, label, x, Math.round(cy - radius) - 8, labelColor, labelScale);
 
                 String status = !m.active() ? "Отключена" : m.contested() ? "Захват оспаривается"
-                        : m.seconds() == 0 ? "" : "Захват: " + m.challenger() + " " + m.seconds() + "/"
-                        + OilFields.CAPTURE_SECONDS;
-                if (!status.isEmpty()) drawScaledCenteredString(gui, mc, status, x, Math.round(cy + radius) + 2, 0xffffbb55,
-                        Math.max(0.3f, labelScale * 0.85f));
+                        : m.seconds() == 0 ? "" : "Захват: " + ownerLabel(player, m.challenger()) + " "
+                        + m.seconds() + "/" + OilFields.CAPTURE_SECONDS;
+                float detailScale = Math.max(0.3f, labelScale * 0.85f);
+                int detailY = Math.round(cy + radius) + 2;
+                if (!status.isEmpty()) {
+                    drawScaledCenteredString(gui, mc, status, x, detailY, 0xffffbb55, detailScale);
+                    detailY += Math.round(mc.font.lineHeight * detailScale) + 2;
+                }
+                if (m.stock() >= 0) {
+                    drawScaledCenteredString(gui, mc, "Баррелей: " + m.stock(), x, detailY, 0xffe0e8ec, detailScale);
+                }
             }
         }
         renderPlayers(gui, mc, player, camX, camZ, scale);
 
         gui.disableScissor();
+    }
+
+    private static String ownerLabel(LocalPlayer player, String name) {
+        var team = player.level().getScoreboard().getPlayerTeam(name);
+        if (team != null && !team.getDisplayName().getString().equalsIgnoreCase(name)) {
+            return team.getDisplayName().getString();
+        }
+        return switch (name.toLowerCase(java.util.Locale.ROOT)) {
+            case "red" -> "Красные";
+            case "blue" -> "Синие";
+            case "purple" -> "Фиолетовые";
+            case "yellow" -> "Жёлтые";
+            default -> name;
+        };
     }
 
     private static int teamColor(LocalPlayer player, String name) {
