@@ -68,12 +68,14 @@ public class MapServerEvents {
                 || level.getGameTime() % 20 != 0) return;
         OilFields fields = OilFields.get(level);
         fields.tick(level);
+        var speakers = fields.all().stream().filter(f -> f.central && f.rigId() > 0)
+                .flatMap(f -> fields.speakersFor(f.rigId()).stream().map(pos -> new OilMapPacket.Speaker(pos, f.rigId()))).toList();
         for (ServerPlayer viewer : level.players()) {
             String team = viewer.getTeam() == null ? "" : viewer.getTeam().getName();
             var markers = fields.all().stream()
                     .map(f -> new OilMapPacket.Marker(f, level.getGameTime(), team)).toList();
             MorskoyBoy.CHANNEL.send(PacketDistributor.PLAYER.with(() -> viewer),
-                    new OilMapPacket(level.dimension().location(), markers));
+                    new OilMapPacket(level.dimension().location(), markers, speakers));
         }
     }
 

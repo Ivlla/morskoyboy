@@ -41,7 +41,7 @@ public final class OilRigSound extends AbstractTickableSoundInstance {
             if (!marker.central() || !marker.active() || marker.fuseSecondsLeft() > 291) continue;
             for (var speaker : packet.speakers()) {
                 if (speaker.rigId() == marker.rigId()
-                        && speaker.pos().closerToCenterThan(client.player.position(), 16)) audible.add(speaker.pos());
+                        && speaker.pos().closerToCenterThan(client.player.position(), 96)) audible.add(speaker.pos());
             }
         }
         playing.entrySet().removeIf(entry -> {

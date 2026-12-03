@@ -11,6 +11,13 @@ public class OilSpeakerBlock extends OilPointBlock {
     public OilSpeakerBlock(Properties properties) { super(properties); }
 
     @Override
+    public void onRemove(BlockState state, net.minecraft.world.level.Level level, BlockPos pos, BlockState next, boolean moving) {
+        if (!state.is(next.getBlock()) && level instanceof net.minecraft.server.level.ServerLevel server)
+            org.acivllas.morskoyboy.data.OilFields.get(server).removeSpeaker(pos);
+        super.onRemove(state, level, pos, next, moving);
+    }
+
+    @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new OilStationEntity(pos, state);
     }

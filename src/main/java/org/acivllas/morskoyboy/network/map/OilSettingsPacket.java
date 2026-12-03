@@ -53,6 +53,7 @@ public record OilSettingsPacket(ResourceLocation dimension, BlockPos pos, boolea
                             new Open(msg.dimension, msg.pos, 0, 0, station.rigId(), true));
                 } else if (msg.station) {
                     station.setRigId(msg.rigId);
+                    if (state.is(MorskoyBoy.OIL_SPEAKER.get())) OilFields.get(level).assignSpeaker(msg.pos, msg.rigId);
                     player.displayClientMessage(Component.literal("ID вышки сохранён"), true);
                 }
                 return;

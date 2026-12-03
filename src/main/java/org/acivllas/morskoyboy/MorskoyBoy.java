@@ -60,7 +60,7 @@ public class MorskoyBoy {
     // ЗВУКИ
     // ==========================================
     public static final RegistryObject<SoundEvent> OIL_RIG_START = SOUND_EVENTS.register("oil_rig_start",
-            () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(MODID, "oil_rig_start")));
+            () -> SoundEvent.createFixedRangeEvent(new ResourceLocation(MODID, "oil_rig_start"), 96.0F));
     public static final RegistryObject<SoundEvent> OIL_RIG_RUNNING = SOUND_EVENTS.register("oil_rig_running",
             () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(MODID, "oil_rig_running")));
     public static final RegistryObject<SoundEvent> TERMINAL_BOOT = SOUND_EVENTS.register("terminal_boot",
@@ -137,6 +137,8 @@ public class MorskoyBoy {
             () -> new OilStationBlock(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).strength(-1, 3600000).noOcclusion()));
     public static final RegistryObject<Block> OIL_COLLECTOR = BLOCKS.register("oil_collector",
             () -> new OilStationBlock(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).strength(-1, 3600000).noOcclusion()));
+    public static final RegistryObject<Block> OIL_SPEAKER = BLOCKS.register("oil_speaker",
+            () -> new OilSpeakerBlock(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).strength(-1, 3600000)));
     public static final RegistryObject<Item> RIG_FUSE = ITEMS.register("rig_fuse", () -> new Item(new Item.Properties()));
 
     public static final RegistryObject<Block> ADMIN_CONFIG_BLOCK = BLOCKS.register("admin_config_block",
@@ -189,7 +191,7 @@ public class MorskoyBoy {
             () -> BlockEntityType.Builder.of(TerminalBlockEntity::new, TERMINAL_BLOCK.get()).build(null));
 
     public static final RegistryObject<BlockEntityType<OilStationEntity>> OIL_STATION_ENTITY = BLOCK_ENTITIES.register("oil_station",
-            () -> BlockEntityType.Builder.of(OilStationEntity::new, FUSE_SOCKET.get(), OIL_COLLECTOR.get()).build(null));
+            () -> BlockEntityType.Builder.of(OilStationEntity::new, FUSE_SOCKET.get(), OIL_COLLECTOR.get(), OIL_SPEAKER.get()).build(null));
 
     public static final RegistryObject<BlockEntityType<OilEruptionBlockEntity>> OIL_ERUPTION_ENTITY = BLOCK_ENTITIES.register("oil_eruption_entity",
             () -> BlockEntityType.Builder.of(OilEruptionBlockEntity::new, OIL_ERUPTION_BLOCK.get(), CENTRAL_RIG.get(), SIDE_OIL_RIG.get()).build(null));
@@ -215,7 +217,7 @@ public class MorskoyBoy {
     // ==========================================
     // СЕТЕВОЙ КАНАЛ
     // ==========================================
-    private static final String PROTOCOL_VERSION = "7";
+    private static final String PROTOCOL_VERSION = "8";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(MODID, "main"),
             () -> PROTOCOL_VERSION,
