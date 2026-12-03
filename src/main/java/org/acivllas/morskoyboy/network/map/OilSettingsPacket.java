@@ -47,7 +47,8 @@ public record OilSettingsPacket(ResourceLocation dimension, BlockPos pos, boolea
                     || !level.hasChunkAt(msg.pos)) return;
             var state = level.getBlockState(msg.pos);
             if (msg.save && msg.rigId < 0) return;
-            if (level.getBlockEntity(msg.pos) instanceof OilStationEntity station) {
+            BlockPos stationPos = org.acivllas.morskoyboy.block.FuseSocketBlock.isUpper(state) ? msg.pos.below() : msg.pos;
+            if (level.getBlockEntity(stationPos) instanceof OilStationEntity station) {
                 if (!msg.save) {
                     MorskoyBoy.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
                             new Open(msg.dimension, msg.pos, 0, 0, station.rigId(), true));

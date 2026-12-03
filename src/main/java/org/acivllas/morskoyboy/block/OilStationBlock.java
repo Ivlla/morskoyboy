@@ -27,6 +27,7 @@ public class OilStationBlock extends OilPointBlock {
 
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        if (FuseSocketBlock.isUpper(state)) pos = pos.below();
         boolean socket = state.is(MorskoyBoy.FUSE_SOCKET.get());
         var item = socket ? MorskoyBoy.RIG_FUSE.get() : MorskoyBoy.OIL_BARREL_ITEM.get();
         var held = player.getItemInHand(hand);
@@ -45,10 +46,19 @@ public class OilStationBlock extends OilPointBlock {
                 else if (!held.is(item)) message = "Вставьте предохранитель";
                 else {
                     fields.power(field, now);
-                    var speakers = fields.speakersFor(field.rigId());
-                    if (speakers.isEmpty()) speakers = java.util.List.of(pos);
-                    for (BlockPos speaker : speakers)
-                        level.playSound(null, speaker, MorskoyBoy.OIL_RIG_START.get(), SoundSource.BLOCKS, 1, 1);
+                    var sources = new java.util.ArrayList<>(fields.speakersFor(field.rigId()));
+                    sources.add(field.pos);
+                    sources.add(pos);
+                    for (var listener : server.players()) {
+                        BlockPos nearest = java.util.Collections.min(sources, java.util.Comparator.comparingDouble(
+                                source -> source.distToCenterSqr(listener.position())));
+                        if (nearest.closerToCenterThan(listener.position(), 96)) {
+                            listener.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(
+                                    MorskoyBoy.OIL_RIG_START.getHolder().orElseThrow(), SoundSource.BLOCKS,
+                                    nearest.getX() + 0.5, nearest.getY() + 0.5, nearest.getZ() + 0.5,
+                                    1, 1, server.random.nextLong()));
+                        }
+                    }
                     if (!player.isCreative()) held.shrink(1);
                     message = "Центральная вышка запущена на 5 минут";
                 }

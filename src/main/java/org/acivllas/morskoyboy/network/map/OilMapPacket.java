@@ -13,7 +13,8 @@ import org.acivllas.morskoyboy.data.OilFields;
 import java.util.List;
 import java.util.function.Supplier;
 
-public record OilMapPacket(ResourceLocation dimension, List<Marker> markers, List<Speaker> speakers) {\n    public record Speaker(BlockPos pos, int rigId) {}
+public record OilMapPacket(ResourceLocation dimension, List<Marker> markers, List<Speaker> speakers) {
+    public record Speaker(BlockPos pos, int rigId) {}
     public record Marker(BlockPos pos, boolean central, boolean active, String owner,
                          String challenger, int seconds, boolean contested, int stock, int radius, int fuseSecondsLeft, int rigId) {
         public Marker(OilFields.Field f, long now, String viewerTeam) {
@@ -35,13 +36,19 @@ public record OilMapPacket(ResourceLocation dimension, List<Marker> markers, Lis
             b.writeVarInt(m.stock);
             b.writeVarInt(m.radius);
             b.writeVarInt(m.fuseSecondsLeft);
+            b.writeVarInt(m.rigId);
+        });
+        buf.writeCollection(packet.speakers, (b, s) -> {
+            b.writeBlockPos(s.pos);
+            b.writeVarInt(s.rigId);
         });
     }
 
     public static OilMapPacket decode(FriendlyByteBuf buf) {
         return new OilMapPacket(buf.readResourceLocation(), buf.readList(b -> new Marker(
                 b.readBlockPos(), b.readBoolean(), b.readBoolean(), b.readUtf(),
-                b.readUtf(), b.readVarInt(), b.readBoolean(), b.readVarInt(), b.readVarInt(), b.readVarInt())));
+                b.readUtf(), b.readVarInt(), b.readBoolean(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt())),
+                buf.readList(b -> new Speaker(b.readBlockPos(), b.readVarInt())));
     }
 
     public static void handle(OilMapPacket packet, Supplier<NetworkEvent.Context> context) {

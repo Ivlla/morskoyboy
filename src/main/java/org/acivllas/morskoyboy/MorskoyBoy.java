@@ -134,7 +134,7 @@ public class MorskoyBoy {
     public static final RegistryObject<Block> SIDE_OIL_RIG = BLOCKS.register("side_oil_rig",
             () -> new OilEruptionBlock(BlockBehaviour.Properties.copy(Blocks.STONE).strength(-1, 3600000)));
     public static final RegistryObject<Block> FUSE_SOCKET = BLOCKS.register("fuse_socket",
-            () -> new OilStationBlock(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).strength(-1, 3600000).noOcclusion()));
+            () -> new FuseSocketBlock(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).strength(-1, 3600000).noOcclusion()));
     public static final RegistryObject<Block> OIL_COLLECTOR = BLOCKS.register("oil_collector",
             () -> new OilStationBlock(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).strength(-1, 3600000).noOcclusion()));
     public static final RegistryObject<Block> OIL_SPEAKER = BLOCKS.register("oil_speaker",
@@ -217,7 +217,7 @@ public class MorskoyBoy {
     // ==========================================
     // СЕТЕВОЙ КАНАЛ
     // ==========================================
-    private static final String PROTOCOL_VERSION = "8";
+    private static final String PROTOCOL_VERSION = "9";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(MODID, "main"),
             () -> PROTOCOL_VERSION,
@@ -372,8 +372,6 @@ public class MorskoyBoy {
         @SubscribeEvent
         public static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
             event.registerLayerDefinition(OilBarrelModel.LAYER_LOCATION, OilBarrelModel::createBodyLayer);
-            event.registerLayerDefinition(OilReceiverModel.LAYER_LOCATION, OilReceiverModel::createBodyLayer);
-            event.registerLayerDefinition(OilReceiverActiveModel.LAYER_LOCATION, OilReceiverActiveModel::createBodyLayer);
             event.registerLayerDefinition(ShelveModel.LAYER_LOCATION, ShelveModel::createBodyLayer);
             event.registerLayerDefinition(OreReceiverModel.LAYER_LOCATION, OreReceiverModel::createBodyLayer);
             event.registerLayerDefinition(OreReceiverActiveModel.LAYER_LOCATION, OreReceiverActiveModel::createBodyLayer);
@@ -384,7 +382,6 @@ public class MorskoyBoy {
         @SubscribeEvent
         public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
             //event.registerBlockEntityRenderer(MorskoyBoy.OIL_BARREL_ENTITY.get(), OilBarrelRenderer::new);
-            event.registerBlockEntityRenderer(MorskoyBoy.OIL_RECEIVER_ENTITY.get(), OilReceiverRenderer::new);
             event.registerBlockEntityRenderer(MorskoyBoy.SHELVE_ENTITY.get(), ShelveRenderer::new);
             event.registerBlockEntityRenderer(MorskoyBoy.ORE_RECEIVER_ENTITY.get(), OreReceiverRenderer::new);
             event.registerBlockEntityRenderer(MorskoyBoy.TEAM_FLAG_ENTITY.get(), TeamFlagRenderer::new);
