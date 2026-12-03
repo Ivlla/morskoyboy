@@ -22,6 +22,7 @@ public final class OilRigSound extends AbstractTickableSoundInstance {
         super(MorskoyBoy.OIL_RIG_RUNNING.get(), SoundSource.BLOCKS, SoundInstance.createUnseededRandom());
         this.level = level;
         x = pos.getX() + 0.5; y = pos.getY() + 0.5; z = pos.getZ() + 0.5;
+        volume = 0.5F;
         looping = true;
     }
 

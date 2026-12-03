@@ -1,18 +1,33 @@
 {
   "variants": {
-    "facing=north": {
+    "facing=north,half=lower": {
       "model": "morskoyboy:block/fuse_socket"
     },
-    "facing=east": {
+    "facing=east,half=lower": {
       "model": "morskoyboy:block/fuse_socket",
       "y": 90
     },
-    "facing=south": {
+    "facing=south,half=lower": {
       "model": "morskoyboy:block/fuse_socket",
       "y": 180
     },
-    "facing=west": {
+    "facing=west,half=lower": {
       "model": "morskoyboy:block/fuse_socket",
+      "y": 270
+    },
+    "facing=north,half=upper": {
+      "model": "morskoyboy:block/fuse_socket_upper"
+    },
+    "facing=east,half=upper": {
+      "model": "morskoyboy:block/fuse_socket_upper",
+      "y": 90
+    },
+    "facing=south,half=upper": {
+      "model": "morskoyboy:block/fuse_socket_upper",
+      "y": 180
+    },
+    "facing=west,half=upper": {
+      "model": "morskoyboy:block/fuse_socket_upper",
       "y": 270
     }
   }

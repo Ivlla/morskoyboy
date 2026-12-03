@@ -13,6 +13,13 @@ public class OilStationEntity extends BlockEntity {
         super(MorskoyBoy.OIL_STATION_ENTITY.get(), pos, state);
     }
 
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        if (level != null && !level.isClientSide && getBlockState().getBlock() instanceof org.acivllas.morskoyboy.block.FuseSocketBlock socket)
+            level.scheduleTick(worldPosition, socket, 1);
+    }
+
     public int rigId() { return rigId; }
 
     public void setRigId(int id) {

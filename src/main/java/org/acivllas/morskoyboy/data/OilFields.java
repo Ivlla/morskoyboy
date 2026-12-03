@@ -235,6 +235,10 @@ public final class OilFields extends SavedData {
             field.stock = entry.getInt("stock");
             data.fields.put(field.pos, field);
         }
+        for (Tag item : tag.getList("speakers", Tag.TAG_COMPOUND)) {
+            CompoundTag entry = (CompoundTag) item;
+            data.speakers.put(BlockPos.of(entry.getLong("pos")), entry.getInt("rigId"));
+        }
         return data;
     }
 }
