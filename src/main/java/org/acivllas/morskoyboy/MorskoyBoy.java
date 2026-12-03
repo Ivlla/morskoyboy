@@ -129,6 +129,10 @@ public class MorskoyBoy {
     // Боковая нефтяная вышка: отдельная точка захвата, работает независимо от центральной.
     public static final RegistryObject<Block> SIDE_OIL_RIG = BLOCKS.register("side_oil_rig",
             () -> new OilEruptionBlock(BlockBehaviour.Properties.copy(Blocks.STONE).strength(-1, 3600000)));
+    public static final RegistryObject<Block> FUSE_SOCKET = BLOCKS.register("fuse_socket",
+            () -> new OilStationBlock(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).strength(-1, 3600000).noOcclusion()));
+    public static final RegistryObject<Block> OIL_COLLECTOR = BLOCKS.register("oil_collector",
+            () -> new OilStationBlock(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).strength(-1, 3600000).noOcclusion()));
     public static final RegistryObject<Item> RIG_FUSE = ITEMS.register("rig_fuse", () -> new Item(new Item.Properties()));
 
     public static final RegistryObject<Block> ADMIN_CONFIG_BLOCK = BLOCKS.register("admin_config_block",
@@ -180,6 +184,9 @@ public class MorskoyBoy {
     public static final RegistryObject<BlockEntityType<TerminalBlockEntity>> TERMINAL_BLOCK_ENTITY = BLOCK_ENTITIES.register("terminal_block_entity",
             () -> BlockEntityType.Builder.of(TerminalBlockEntity::new, TERMINAL_BLOCK.get()).build(null));
 
+    public static final RegistryObject<BlockEntityType<OilStationEntity>> OIL_STATION_ENTITY = BLOCK_ENTITIES.register("oil_station",
+            () -> BlockEntityType.Builder.of(OilStationEntity::new, FUSE_SOCKET.get(), OIL_COLLECTOR.get()).build(null));
+
     public static final RegistryObject<BlockEntityType<OilEruptionBlockEntity>> OIL_ERUPTION_ENTITY = BLOCK_ENTITIES.register("oil_eruption_entity",
             () -> BlockEntityType.Builder.of(OilEruptionBlockEntity::new, OIL_ERUPTION_BLOCK.get(), CENTRAL_RIG.get(), SIDE_OIL_RIG.get()).build(null));
 
@@ -204,7 +211,7 @@ public class MorskoyBoy {
     // ==========================================
     // СЕТЕВОЙ КАНАЛ
     // ==========================================
-    private static final String PROTOCOL_VERSION = "6";
+    private static final String PROTOCOL_VERSION = "7";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(MODID, "main"),
             () -> PROTOCOL_VERSION,

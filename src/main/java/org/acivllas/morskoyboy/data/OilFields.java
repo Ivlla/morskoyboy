@@ -27,6 +27,9 @@ public final class OilFields extends SavedData {
         public final boolean central;
         public String owner = "", challenger = "";
         public int progress, stock;
+        private int rigId;
+
+        public int rigId() { return rigId; }
         public boolean contested;
         public int radius = DEFAULT_RADIUS;
         public double barrelsPerMinute;
@@ -89,6 +92,22 @@ public final class OilFields extends SavedData {
     }
 
     public Collection<Field> all() { return fields.values(); }
+
+    public Field findById(int id) {
+        if (id <= 0) return null;
+        for (Field field : fields.values()) {
+            if (field.rigId == id) return field;
+        }
+        return null;
+    }
+
+    public boolean assignId(Field field, int id) {
+        Field existing = findById(id);
+        if (id < 0 || (existing != null && existing != field)) return false;
+        field.rigId = id;
+        setDirty();
+        return true;
+    }
 
     public void remove(BlockPos pos) {
         if (fields.remove(pos) != null) setDirty();
@@ -164,6 +183,7 @@ public final class OilFields extends SavedData {
         for (Field field : fields.values()) {
             CompoundTag entry = new CompoundTag();
             entry.putLong("pos", field.pos.asLong());
+            entry.putInt("rigId", field.rigId);
             entry.putBoolean("central", field.central);
             entry.putString("owner", field.owner);
             entry.putLong("power", field.poweredUntil);
@@ -182,6 +202,7 @@ public final class OilFields extends SavedData {
         for (Tag item : tag.getList("fields", Tag.TAG_COMPOUND)) {
             CompoundTag entry = (CompoundTag) item;
             Field field = new Field(BlockPos.of(entry.getLong("pos")), entry.getBoolean("central"), 0);
+            field.rigId = entry.getInt("rigId");
             field.owner = entry.getString("owner");
             field.poweredUntil = entry.getLong("power");
             if (validSettings(entry.getInt("radius"), entry.getDouble("rate"))) {
