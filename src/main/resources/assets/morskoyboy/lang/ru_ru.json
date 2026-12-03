@@ -1,4 +1,7 @@
 {
+  "block.morskoyboy.rig_valve": "Вентиль",
+  "block.morskoyboy.rig_engine": "Двигатель",
+  "block.morskoyboy.rig_panel": "Электрощиток",
   "block.morskoyboy.fuse_socket": "Гнездо предохранителя",
   "block.morskoyboy.oil_collector": "Нефтераздаточная колонка",
   "block.morskoyboy.admin_config_block": "Пульт администратора",

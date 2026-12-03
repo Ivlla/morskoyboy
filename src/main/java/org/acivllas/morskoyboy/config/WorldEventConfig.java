@@ -16,6 +16,8 @@ public final class WorldEventConfig {
     public static Settings settings = new Settings();
 
     public static final class Settings {
+        public int minFaultSeconds = 45, maxFaultSeconds = 120;
+        public double oneFaultSpeed = 0.70, twoFaultSpeed = 0.40;
         public int oilBarrelPrice = 1000;
         public int eruptionIntervalMinutes = 30;
         public int supplyDropIntervalMinutes = 15;
@@ -52,6 +54,10 @@ public final class WorldEventConfig {
             exception.printStackTrace();
             settings = new Settings();
         }
+        settings.minFaultSeconds = Math.max(1, Math.min(86400, settings.minFaultSeconds));
+        settings.maxFaultSeconds = Math.max(settings.minFaultSeconds, Math.min(86400, settings.maxFaultSeconds));
+        settings.oneFaultSpeed = Math.max(0.10, Math.min(0.99, settings.oneFaultSpeed));
+        settings.twoFaultSpeed = Math.max(0.05, Math.min(settings.oneFaultSpeed - 0.01, settings.twoFaultSpeed));
         settings.oilBarrelPrice = Math.max(0, Math.min(1_000_000_000, settings.oilBarrelPrice));
         settings.eruptionIntervalMinutes = Math.max(3, settings.eruptionIntervalMinutes);
         settings.supplyDropIntervalMinutes = Math.max(1, settings.supplyDropIntervalMinutes);

@@ -133,13 +133,20 @@ public class MorskoyBoy {
     // Боковая нефтяная вышка: отдельная точка захвата, работает независимо от центральной.
     public static final RegistryObject<Block> SIDE_OIL_RIG = BLOCKS.register("side_oil_rig",
             () -> new OilEruptionBlock(BlockBehaviour.Properties.copy(Blocks.STONE).strength(-1, 3600000)));
+    private static RegistryObject<Block> repairBlock(String name, org.acivllas.morskoyboy.data.RigSystem system) {
+        return BLOCKS.register(name, () -> new RepairStationBlock(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK)
+                .strength(-1, 3600000), system));
+    }
+    public static final RegistryObject<Block> PANEL = repairBlock("rig_panel", org.acivllas.morskoyboy.data.RigSystem.PANEL);
+    public static final RegistryObject<Block> ENGINE = repairBlock("rig_engine", org.acivllas.morskoyboy.data.RigSystem.ENGINE);
+    public static final RegistryObject<Block> VALVE = repairBlock("rig_valve", org.acivllas.morskoyboy.data.RigSystem.VALVE);
     public static final RegistryObject<Block> FUSE_SOCKET = BLOCKS.register("fuse_socket",
             () -> new FuseSocketBlock(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).strength(-1, 3600000).noOcclusion()));
     public static final RegistryObject<Block> OIL_COLLECTOR = BLOCKS.register("oil_collector",
             () -> new OilStationBlock(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).strength(-1, 3600000).noOcclusion()));
     public static final RegistryObject<Block> OIL_SPEAKER = BLOCKS.register("oil_speaker",
             () -> new OilSpeakerBlock(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).strength(-1, 3600000)));
-    public static final RegistryObject<Item> RIG_FUSE = ITEMS.register("rig_fuse", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> RIG_FUSE = ITEMS.register("rig_fuse", () -> new Item(new Item.Properties().durability(org.acivllas.morskoyboy.data.OilFields.FUSE_TICKS)));
 
     public static final RegistryObject<Block> ADMIN_CONFIG_BLOCK = BLOCKS.register("admin_config_block",
             () -> new org.acivllas.morskoyboy.block.AdminConfigBlock(BlockBehaviour.Properties.copy(Blocks.COMMAND_BLOCK).strength(-1.0F, 3600000.0F)));
@@ -191,7 +198,7 @@ public class MorskoyBoy {
             () -> BlockEntityType.Builder.of(TerminalBlockEntity::new, TERMINAL_BLOCK.get()).build(null));
 
     public static final RegistryObject<BlockEntityType<OilStationEntity>> OIL_STATION_ENTITY = BLOCK_ENTITIES.register("oil_station",
-            () -> BlockEntityType.Builder.of(OilStationEntity::new, FUSE_SOCKET.get(), OIL_COLLECTOR.get(), OIL_SPEAKER.get()).build(null));
+            () -> BlockEntityType.Builder.of(OilStationEntity::new, PANEL.get(), ENGINE.get(), VALVE.get(), FUSE_SOCKET.get(), OIL_COLLECTOR.get(), OIL_SPEAKER.get()).build(null));
 
     public static final RegistryObject<BlockEntityType<OilEruptionBlockEntity>> OIL_ERUPTION_ENTITY = BLOCK_ENTITIES.register("oil_eruption_entity",
             () -> BlockEntityType.Builder.of(OilEruptionBlockEntity::new, OIL_ERUPTION_BLOCK.get(), CENTRAL_RIG.get(), SIDE_OIL_RIG.get()).build(null));
@@ -208,6 +215,9 @@ public class MorskoyBoy {
     public static final RegistryObject<MenuType<org.acivllas.morskoyboy.menu.ShelveMenu>> SHELVE_MENU = MENUS.register("shelve_menu",
             () -> IForgeMenuType.create((windowId, inv, data) -> new org.acivllas.morskoyboy.menu.ShelveMenu(windowId, inv, data.readBlockPos())));
 
+    public static final RegistryObject<MenuType<org.acivllas.morskoyboy.menu.RigMenu>> RIG_MENU = MENUS.register("rig_menu",
+            () -> IForgeMenuType.create(org.acivllas.morskoyboy.menu.RigMenu::new));
+
     public static final RegistryObject<MenuType<TerminalMenu>> TERMINAL_MENU = MENUS.register("terminal_menu",
             () -> IForgeMenuType.create((windowId, inv, data) -> new TerminalMenu(windowId, inv, data.readBlockPos())));
 
@@ -217,7 +227,7 @@ public class MorskoyBoy {
     // ==========================================
     // СЕТЕВОЙ КАНАЛ
     // ==========================================
-    private static final String PROTOCOL_VERSION = "9";
+    private static final String PROTOCOL_VERSION = "10";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(MODID, "main"),
             () -> PROTOCOL_VERSION,
@@ -350,6 +360,7 @@ public class MorskoyBoy {
         @SubscribeEvent
         public static void onClientSetup(FMLClientSetupEvent event) {
             event.enqueueWork(() -> {
+                MenuScreens.register(RIG_MENU.get(), org.acivllas.morskoyboy.client.RigScreen::new);
                 MenuScreens.register(MorskoyBoy.TERMINAL_MENU.get(), TerminalScreen::new);
                 MenuScreens.register(MorskoyBoy.ADMIN_CONFIG_MENU.get(), org.acivllas.morskoyboy.client.AdminConfigScreen::new);
                 MenuScreens.register(MorskoyBoy.SHELVE_MENU.get(), org.acivllas.morskoyboy.client.ShelveScreen::new);

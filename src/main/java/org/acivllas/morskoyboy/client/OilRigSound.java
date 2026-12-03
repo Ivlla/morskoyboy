@@ -39,7 +39,7 @@ public final class OilRigSound extends AbstractTickableSoundInstance {
         var manager = client.getSoundManager();
         Set<BlockPos> audible = new HashSet<>();
         for (var marker : packet.markers()) {
-            if (!marker.central() || !marker.active() || marker.fuseSecondsLeft() > 291) continue;
+            if (!marker.central() || !marker.runningSound()) continue;
             for (var speaker : packet.speakers()) {
                 if (speaker.rigId() == marker.rigId()
                         && speaker.pos().closerToCenterThan(client.player.position(), 96)) audible.add(speaker.pos());
