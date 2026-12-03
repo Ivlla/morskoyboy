@@ -59,6 +59,10 @@ public class MorskoyBoy {
     // ==========================================
     // ЗВУКИ
     // ==========================================
+    public static final RegistryObject<SoundEvent> OIL_RIG_START = SOUND_EVENTS.register("oil_rig_start",
+            () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(MODID, "oil_rig_start")));
+    public static final RegistryObject<SoundEvent> OIL_RIG_RUNNING = SOUND_EVENTS.register("oil_rig_running",
+            () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(MODID, "oil_rig_running")));
     public static final RegistryObject<SoundEvent> TERMINAL_BOOT = SOUND_EVENTS.register("terminal_boot",
             () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(MODID, "terminal_boot")));
     public static final RegistryObject<SoundEvent> RADIO_START = SOUND_EVENTS.register("radio_start",

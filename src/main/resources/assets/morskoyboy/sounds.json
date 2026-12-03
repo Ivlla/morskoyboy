@@ -1,4 +1,6 @@
 {
+  "oil_rig_start": {"sounds": ["morskoyboy:oil_rig/start"]},
+  "oil_rig_running": {"sounds": [{"name": "morskoyboy:oil_rig/running", "stream": true}]},
   "alarm_sound": {
     "subtitle": "subtitles.morskoyboy.alarm_sound",
     "sounds": [

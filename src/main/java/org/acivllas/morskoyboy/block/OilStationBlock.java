@@ -45,6 +45,7 @@ public class OilStationBlock extends OilPointBlock {
                 else if (!held.is(item)) message = "Вставьте предохранитель";
                 else {
                     fields.power(field, now);
+                    level.playSound(null, field.pos, MorskoyBoy.OIL_RIG_START.get(), SoundSource.BLOCKS, 1, 1);
                     if (!player.isCreative()) held.shrink(1);
                     message = "Центральная вышка запущена на 5 минут";
                 }

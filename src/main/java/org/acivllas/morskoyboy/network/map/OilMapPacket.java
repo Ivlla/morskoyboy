@@ -7,6 +7,7 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.network.NetworkEvent;
 import org.acivllas.morskoyboy.client.map.MapClientData;
+import org.acivllas.morskoyboy.client.OilRigSound;
 import org.acivllas.morskoyboy.data.OilFields;
 
 import java.util.List;
@@ -45,7 +46,10 @@ public record OilMapPacket(ResourceLocation dimension, List<Marker> markers) {
 
     public static void handle(OilMapPacket packet, Supplier<NetworkEvent.Context> context) {
         context.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
-                () -> () -> MapClientData.oil = packet));
+                () -> () -> {
+                    MapClientData.oil = packet;
+                    OilRigSound.update(packet);
+                }));
         context.get().setPacketHandled(true);
     }
 }
