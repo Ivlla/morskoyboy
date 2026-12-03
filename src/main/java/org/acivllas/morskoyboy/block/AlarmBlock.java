@@ -18,6 +18,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.scores.PlayerTeam;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Properties;
+
 public class AlarmBlock extends BaseEntityBlock {
     public AlarmBlock(Properties properties) {
         super(properties);
