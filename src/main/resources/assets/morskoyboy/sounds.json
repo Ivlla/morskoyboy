@@ -1,4 +1,21 @@
 {
+  "oil_rig_start": {
+    "sounds": [
+      {
+        "name": "morskoyboy:oil_rig/start",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "oil_rig_running": {
+    "sounds": [
+      {
+        "name": "morskoyboy:oil_rig/running",
+        "stream": true,
+        "attenuation_distance": 96
+      }
+    ]
+  },
   "alarm_sound": {
     "subtitle": "subtitles.morskoyboy.alarm_sound",
     "sounds": [

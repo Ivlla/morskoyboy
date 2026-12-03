@@ -1,5 +1,7 @@
 package org.acivllas.morskoyboy;
 
+import org.acivllas.morskoyboy.network.map.OilMapPacket;
+import org.acivllas.morskoyboy.network.map.OilSettingsPacket;
 import org.acivllas.morskoyboy.block.*;
 import org.acivllas.morskoyboy.block.entity.*;
 import org.acivllas.morskoyboy.client.TerminalScreen;
@@ -57,6 +59,10 @@ public class MorskoyBoy {
     // ==========================================
     // ЗВУКИ
     // ==========================================
+    public static final RegistryObject<SoundEvent> OIL_RIG_START = SOUND_EVENTS.register("oil_rig_start",
+            () -> SoundEvent.createFixedRangeEvent(new ResourceLocation(MODID, "oil_rig_start"), 96.0F));
+    public static final RegistryObject<SoundEvent> OIL_RIG_RUNNING = SOUND_EVENTS.register("oil_rig_running",
+            () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(MODID, "oil_rig_running")));
     public static final RegistryObject<SoundEvent> TERMINAL_BOOT = SOUND_EVENTS.register("terminal_boot",
             () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(MODID, "terminal_boot")));
     public static final RegistryObject<SoundEvent> RADIO_START = SOUND_EVENTS.register("radio_start",
@@ -121,6 +127,20 @@ public class MorskoyBoy {
     public static final RegistryObject<Block> OIL_ERUPTION_BLOCK = BLOCKS.register("oil_eruption_block",
             () -> new org.acivllas.morskoyboy.block.OilEruptionBlock(BlockBehaviour.Properties.copy(Blocks.STONE).strength(-1.0F, 3600000.0F)));
 
+    public static final RegistryObject<Block> CENTRAL_RIG = BLOCKS.register("central_oil_rig",
+            () -> new OilEruptionBlock(BlockBehaviour.Properties.copy(Blocks.STONE).strength(-1, 3600000)));
+
+    // Боковая нефтяная вышка: отдельная точка захвата, работает независимо от центральной.
+    public static final RegistryObject<Block> SIDE_OIL_RIG = BLOCKS.register("side_oil_rig",
+            () -> new OilEruptionBlock(BlockBehaviour.Properties.copy(Blocks.STONE).strength(-1, 3600000)));
+    public static final RegistryObject<Block> FUSE_SOCKET = BLOCKS.register("fuse_socket",
+            () -> new FuseSocketBlock(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).strength(-1, 3600000).noOcclusion()));
+    public static final RegistryObject<Block> OIL_COLLECTOR = BLOCKS.register("oil_collector",
+            () -> new OilStationBlock(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).strength(-1, 3600000).noOcclusion()));
+    public static final RegistryObject<Block> OIL_SPEAKER = BLOCKS.register("oil_speaker",
+            () -> new OilSpeakerBlock(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).strength(-1, 3600000)));
+    public static final RegistryObject<Item> RIG_FUSE = ITEMS.register("rig_fuse", () -> new Item(new Item.Properties()));
+
     public static final RegistryObject<Block> ADMIN_CONFIG_BLOCK = BLOCKS.register("admin_config_block",
             () -> new org.acivllas.morskoyboy.block.AdminConfigBlock(BlockBehaviour.Properties.copy(Blocks.COMMAND_BLOCK).strength(-1.0F, 3600000.0F)));
 
@@ -170,8 +190,11 @@ public class MorskoyBoy {
     public static final RegistryObject<BlockEntityType<TerminalBlockEntity>> TERMINAL_BLOCK_ENTITY = BLOCK_ENTITIES.register("terminal_block_entity",
             () -> BlockEntityType.Builder.of(TerminalBlockEntity::new, TERMINAL_BLOCK.get()).build(null));
 
+    public static final RegistryObject<BlockEntityType<OilStationEntity>> OIL_STATION_ENTITY = BLOCK_ENTITIES.register("oil_station",
+            () -> BlockEntityType.Builder.of(OilStationEntity::new, FUSE_SOCKET.get(), OIL_COLLECTOR.get(), OIL_SPEAKER.get()).build(null));
+
     public static final RegistryObject<BlockEntityType<OilEruptionBlockEntity>> OIL_ERUPTION_ENTITY = BLOCK_ENTITIES.register("oil_eruption_entity",
-            () -> BlockEntityType.Builder.of(OilEruptionBlockEntity::new, OIL_ERUPTION_BLOCK.get()).build(null));
+            () -> BlockEntityType.Builder.of(OilEruptionBlockEntity::new, OIL_ERUPTION_BLOCK.get(), CENTRAL_RIG.get(), SIDE_OIL_RIG.get()).build(null));
 
     public static final RegistryObject<BlockEntityType<org.acivllas.morskoyboy.block.entity.SupplyDropBlockEntity>> SUPPLY_DROP_ENTITY = BLOCK_ENTITIES.register("supply_drop_entity",
             () -> BlockEntityType.Builder.of(org.acivllas.morskoyboy.block.entity.SupplyDropBlockEntity::new, SUPPLY_DROP.get()).build(null));
@@ -194,7 +217,7 @@ public class MorskoyBoy {
     // ==========================================
     // СЕТЕВОЙ КАНАЛ
     // ==========================================
-    private static final String PROTOCOL_VERSION = "2";
+    private static final String PROTOCOL_VERSION = "9";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(MODID, "main"),
             () -> PROTOCOL_VERSION,
@@ -217,6 +240,9 @@ public class MorskoyBoy {
         IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
 
         modEventBus.addListener(this::configureBucketDispenser);
+        net.minecraftforge.fml.ModLoadingContext.get().registerConfig(net.minecraftforge.fml.config.ModConfig.Type.SERVER,
+                org.acivllas.morskoyboy.config.BlockDrops.SPEC, "morskoyboy-block-drops.toml");
+        org.acivllas.morskoyboy.config.MiningLoot.TYPES.register(modEventBus);
         BLOCKS.register(modEventBus);
         ITEMS.register(modEventBus);
         BLOCK_ENTITIES.register(modEventBus);
@@ -237,6 +263,12 @@ public class MorskoyBoy {
         MinecraftForge.EVENT_BUS.register(this);
 
         // Регистрация сетевых пакетов
+        CHANNEL.registerMessage(99, OilMapPacket.class, OilMapPacket::encode, OilMapPacket::decode, OilMapPacket::handle,
+                java.util.Optional.of(net.minecraftforge.network.NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(97, OilSettingsPacket.class, OilSettingsPacket::encode, OilSettingsPacket::decode, OilSettingsPacket::handle,
+                java.util.Optional.of(net.minecraftforge.network.NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(98, OilSettingsPacket.Open.class, OilSettingsPacket.Open::encode, OilSettingsPacket.Open::decode, OilSettingsPacket.Open::handle,
+                java.util.Optional.of(net.minecraftforge.network.NetworkDirection.PLAY_TO_CLIENT));
         int packetId = 100;
         CHANNEL.registerMessage(packetId++, ClientboundSyncConfigsPacket.class, ClientboundSyncConfigsPacket::encode, ClientboundSyncConfigsPacket::decode, ClientboundSyncConfigsPacket::handle);
         CHANNEL.registerMessage(packetId++, ServerboundBuyKitsPacket.class, ServerboundBuyKitsPacket::encode, ServerboundBuyKitsPacket::decode, ServerboundBuyKitsPacket::handle);
@@ -340,8 +372,6 @@ public class MorskoyBoy {
         @SubscribeEvent
         public static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
             event.registerLayerDefinition(OilBarrelModel.LAYER_LOCATION, OilBarrelModel::createBodyLayer);
-            event.registerLayerDefinition(OilReceiverModel.LAYER_LOCATION, OilReceiverModel::createBodyLayer);
-            event.registerLayerDefinition(OilReceiverActiveModel.LAYER_LOCATION, OilReceiverActiveModel::createBodyLayer);
             event.registerLayerDefinition(ShelveModel.LAYER_LOCATION, ShelveModel::createBodyLayer);
             event.registerLayerDefinition(OreReceiverModel.LAYER_LOCATION, OreReceiverModel::createBodyLayer);
             event.registerLayerDefinition(OreReceiverActiveModel.LAYER_LOCATION, OreReceiverActiveModel::createBodyLayer);
@@ -352,7 +382,6 @@ public class MorskoyBoy {
         @SubscribeEvent
         public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
             //event.registerBlockEntityRenderer(MorskoyBoy.OIL_BARREL_ENTITY.get(), OilBarrelRenderer::new);
-            event.registerBlockEntityRenderer(MorskoyBoy.OIL_RECEIVER_ENTITY.get(), OilReceiverRenderer::new);
             event.registerBlockEntityRenderer(MorskoyBoy.SHELVE_ENTITY.get(), ShelveRenderer::new);
             event.registerBlockEntityRenderer(MorskoyBoy.ORE_RECEIVER_ENTITY.get(), OreReceiverRenderer::new);
             event.registerBlockEntityRenderer(MorskoyBoy.TEAM_FLAG_ENTITY.get(), TeamFlagRenderer::new);

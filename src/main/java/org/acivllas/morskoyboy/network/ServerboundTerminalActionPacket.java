@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.function.Supplier;
 
 public class ServerboundTerminalActionPacket {
+    public static final int MAX_BET = 1000;
     private final int actionType;
     private final int value;
     private final BlockPos pos;
@@ -172,7 +173,7 @@ public class ServerboundTerminalActionPacket {
             // Казино
             else if (msg.actionType == 2) {
                 int bet = msg.value;
-                if (balanceData.getBalance(teamName) >= bet && bet > 0) {
+                if (balanceData.getBalance(teamName) >= bet && bet > 0 && bet <= MAX_BET) {
                     balanceData.addBalance(teamName, -bet);
 
                     int[] slots = new int[3];
@@ -181,19 +182,19 @@ public class ServerboundTerminalActionPacket {
 
                     int winAmount = 0;
 
-                    if (r < 0.02) {
+                    if (r < 0.01) {
                         slots[0] = 0; slots[1] = 0; slots[2] = 0;
                         winAmount = bet * 5;
-                    } else if (r < 0.06) {
+                    } else if (r < 0.03) {
                         slots[0] = 1; slots[1] = 1; slots[2] = 1;
                         winAmount = bet * 4;
-                    } else if (r < 0.14) {
+                    } else if (r < 0.08) {
                         slots[0] = 2; slots[1] = 2; slots[2] = 2;
                         winAmount = bet * 3;
-                    } else if (r < 0.26) {
+                    } else if (r < 0.18) {
                         slots[0] = 3; slots[1] = 3; slots[2] = 3;
                         winAmount = bet * 2;
-                    } else if (r < 0.46) {
+                    } else if (r < 0.30) {
                         slots[0] = 4; slots[1] = 4; slots[2] = 4;
                         winAmount = bet * 1;
                     } else {
@@ -208,7 +209,7 @@ public class ServerboundTerminalActionPacket {
                     }
 
                     if (winAmount > 0) {
-                        balanceData.addBalance(teamName, winAmount);
+                        balanceData.setBalance(teamName, (int) Math.min(Integer.MAX_VALUE, (long) balanceData.getBalance(teamName) + winAmount));
                     }
 
                     balanceData.syncToTeam(player.serverLevel(), teamName);

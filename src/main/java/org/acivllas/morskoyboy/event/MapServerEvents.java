@@ -14,6 +14,9 @@ import org.acivllas.morskoyboy.network.map.ClientboundSyncMapConfigPacket;
 import org.acivllas.morskoyboy.network.map.ClientboundSyncMapPlayersPacket;
 import org.acivllas.morskoyboy.network.map.MapPlayerDTO;
 
+import org.acivllas.morskoyboy.network.map.OilMapPacket;
+import org.acivllas.morskoyboy.data.OilFields;
+import net.minecraft.server.level.ServerLevel;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -57,6 +60,23 @@ public class MapServerEvents {
 
         ClientboundSyncMapPlayersPacket packet = new ClientboundSyncMapPlayersPacket(dtoList);
         MorskoyBoy.CHANNEL.send(PacketDistributor.ALL.noArg(), packet);
+    }
+
+    @SubscribeEvent
+    public static void oilTick(TickEvent.LevelTickEvent event) {
+        if (event.phase != TickEvent.Phase.END || !(event.level instanceof ServerLevel level)
+                || level.getGameTime() % 20 != 0) return;
+        OilFields fields = OilFields.get(level);
+        fields.tick(level);
+        var speakers = fields.all().stream().filter(f -> f.central && f.rigId() > 0)
+                .flatMap(f -> fields.speakersFor(f.rigId()).stream().map(pos -> new OilMapPacket.Speaker(pos, f.rigId()))).toList();
+        for (ServerPlayer viewer : level.players()) {
+            String team = viewer.getTeam() == null ? "" : viewer.getTeam().getName();
+            var markers = fields.all().stream()
+                    .map(f -> new OilMapPacket.Marker(f, level.getGameTime(), team)).toList();
+            MorskoyBoy.CHANNEL.send(PacketDistributor.PLAYER.with(() -> viewer),
+                    new OilMapPacket(level.dimension().location(), markers, speakers));
+        }
     }
 
     @SubscribeEvent

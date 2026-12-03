@@ -289,7 +289,7 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
             this.betInput.setFilter(s -> s.matches("\\d*"));
             this.addRenderableWidget(this.betInput);
 
-            addRenderableWidget(Button.builder(Component.literal("Играть"), b -> startSpinning())
+            addRenderableWidget(Button.builder(Component.literal("Играть (до $" + ServerboundTerminalActionPacket.MAX_BET + ")"), b -> startSpinning())
                     .bounds(this.leftPos + 43, this.topPos + 140, 170, 20).build());
         }
 
@@ -316,7 +316,7 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
             }
         }
 
-        if (bet <= 0 || bet > cachedBalance) {
+        if (bet <= 0 || bet > ServerboundTerminalActionPacket.MAX_BET || bet > cachedBalance) {
             return;
         }
 

@@ -30,7 +30,7 @@ public class AdminConfigScreen extends AbstractContainerScreen<AdminConfigMenu> 
     private static final int PAGE_SIZE = 3;
     private final List<Button> entryButtons = new ArrayList<>();
     private final EditBox[] eventFields = new EditBox[4];
-    private final String[] eventLabels = {"Извержение, мин", "Снабжение, мин", "Дым, сек", "Сундук, мин"};
+    private final String[] eventLabels = {"Предохранитель, мин", "Снабжение, мин", "Дым, сек", "Сундук, мин"};
     private EditBox idBox, nameBox, priceBox, cooldownBox;
     private Button previous, next, newButton, deleteButton, teamButton, categoryButton;
     private int page, revision;

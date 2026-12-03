@@ -1,0 +1,6 @@
+{
+  "parent": "morskoyboy:block/oil_eruption_block",
+  "textures": {
+    "north": "morskoyboy:block/terminal_amber"
+  }
+}

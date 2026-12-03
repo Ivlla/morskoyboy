@@ -1,3 +1,10 @@
 {
-  "block.morskoyboy.enemy_detector": "Enemy Detector"
+  "block.morskoyboy.fuse_socket": "Rig Fuse Socket",
+  "block.morskoyboy.oil_collector": "Oil Collector",
+  "block.morskoyboy.enemy_detector": "Enemy Detector",
+  "block.morskoyboy.oil_eruption_block": "Small Oil Rig",
+  "block.morskoyboy.central_oil_rig": "Central Oil Rig",
+  "item.morskoyboy.rig_fuse": "Rig Fuse",
+  "block.morskoyboy.side_oil_rig": "Side Oil Rig",
+  "block.morskoyboy.oil_speaker": "Oil Rig Speaker"
 }

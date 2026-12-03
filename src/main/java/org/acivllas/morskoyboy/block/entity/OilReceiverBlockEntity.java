@@ -15,6 +15,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.scores.PlayerTeam;
 
 public class OilReceiverBlockEntity extends BlockEntity {
@@ -50,7 +51,7 @@ public class OilReceiverBlockEntity extends BlockEntity {
         this.setChanged();
 
         if (level != null) {
-            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+            level.setBlockAndUpdate(worldPosition, getBlockState().setValue(BlockStateProperties.LIT, true));
             level.playSound(null, worldPosition, SoundEvents.LAVA_EXTINGUISH, SoundSource.BLOCKS, 1.0F, 1.0F);
         }
         return true;
@@ -60,13 +61,15 @@ public class OilReceiverBlockEntity extends BlockEntity {
         if (level.isClientSide) return;
 
         if (entity.isProcessing) {
+            if (!state.getValue(BlockStateProperties.LIT))
+                level.setBlockAndUpdate(pos, state.setValue(BlockStateProperties.LIT, true));
             entity.processingTicks++;
             if (entity.processingTicks >= REQUIRED_TIME) {
                 entity.isProcessing = false;
                 entity.processingTicks = 0;
                 entity.setChanged();
 
-                level.sendBlockUpdated(pos, state, state, 3);
+                level.setBlockAndUpdate(pos, state.setValue(BlockStateProperties.LIT, false));
                 level.playSound(null, pos, SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, 1.0F, 1.0F);
 
                 if (!entity.attachedTeam.isEmpty()) {
