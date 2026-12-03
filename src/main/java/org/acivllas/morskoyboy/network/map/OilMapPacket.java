@@ -13,12 +13,12 @@ import org.acivllas.morskoyboy.data.OilFields;
 import java.util.List;
 import java.util.function.Supplier;
 
-public record OilMapPacket(ResourceLocation dimension, List<Marker> markers) {
+public record OilMapPacket(ResourceLocation dimension, List<Marker> markers, List<Speaker> speakers) {\n    public record Speaker(BlockPos pos, int rigId) {}
     public record Marker(BlockPos pos, boolean central, boolean active, String owner,
-                         String challenger, int seconds, boolean contested, int stock, int radius, int fuseSecondsLeft) {
+                         String challenger, int seconds, boolean contested, int stock, int radius, int fuseSecondsLeft, int rigId) {
         public Marker(OilFields.Field f, long now, String viewerTeam) {
             this(f.pos, f.central, f.active(now), f.owner, f.challenger, f.progress, f.contested,
-                    !f.owner.isEmpty() && f.owner.equals(viewerTeam) ? f.stock : -1, f.radius, f.fuseSecondsLeft(now));
+                    !f.owner.isEmpty() && f.owner.equals(viewerTeam) ? f.stock : -1, f.radius, f.fuseSecondsLeft(now), f.rigId());
         }
     }
 
