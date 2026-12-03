@@ -8,7 +8,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundSource;
 import org.acivllas.morskoyboy.MorskoyBoy;
 import org.acivllas.morskoyboy.network.map.OilMapPacket;
-
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -22,9 +21,7 @@ public final class OilRigSound extends AbstractTickableSoundInstance {
     private OilRigSound(ClientLevel level, BlockPos pos) {
         super(MorskoyBoy.OIL_RIG_RUNNING.get(), SoundSource.BLOCKS, SoundInstance.createUnseededRandom());
         this.level = level;
-        x = pos.getX() + 0.5;
-        y = pos.getY() + 0.5;
-        z = pos.getZ() + 0.5;
+        x = pos.getX() + 0.5; y = pos.getY() + 0.5; z = pos.getZ() + 0.5;
         looping = true;
     }
 
@@ -38,14 +35,13 @@ public final class OilRigSound extends AbstractTickableSoundInstance {
         var client = Minecraft.getInstance();
         if (client.level == null || client.player == null ||
                 !client.level.dimension().location().equals(packet.dimension())) return;
-
         var manager = client.getSoundManager();
         Set<BlockPos> audible = new HashSet<>();
-        // Let the 8.4-second siren finish before starting the machinery.
         for (var marker : packet.markers()) {
-            if (marker.central() && marker.active() && marker.fuseSecondsLeft() <= 291 &&
-                    marker.pos().closerToCenterThan(client.player.position(), 16)) {
-                audible.add(marker.pos());
+            if (!marker.central() || !marker.active() || marker.fuseSecondsLeft() > 291) continue;
+            for (var speaker : packet.speakers()) {
+                if (speaker.rigId() == marker.rigId()
+                        && speaker.pos().closerToCenterThan(client.player.position(), 16)) audible.add(speaker.pos());
             }
         }
         playing.entrySet().removeIf(entry -> {
@@ -54,17 +50,14 @@ public final class OilRigSound extends AbstractTickableSoundInstance {
             manager.stop(sound);
             return true;
         });
-        for (BlockPos pos : audible) {
-            playing.computeIfAbsent(pos, key -> {
-                var sound = new OilRigSound(client.level, key);
-                manager.play(sound);
-                return sound;
-            });
-        }
+        for (BlockPos pos : audible) playing.computeIfAbsent(pos, key -> {
+            var sound = new OilRigSound(client.level, key);
+            manager.play(sound);
+            return sound;
+        });
     }
 
-    @Override
-    public void tick() {
+    @Override public void tick() {
         if (Minecraft.getInstance().level != level) stop();
     }
 }
