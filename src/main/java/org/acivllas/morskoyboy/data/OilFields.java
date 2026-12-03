@@ -21,6 +21,7 @@ public final class OilFields extends SavedData {
     public static final int CAPTURE_SECONDS = 15;
     private static final int CAPACITY = 4;
     private final Map<BlockPos, Field> fields = new HashMap<>();
+    private final Map<BlockPos, Integer> speakers = new HashMap<>();
 
     public static final class Field {
         public final BlockPos pos;
@@ -92,6 +93,18 @@ public final class OilFields extends SavedData {
     }
 
     public Collection<Field> all() { return fields.values(); }
+
+    public void assignSpeaker(BlockPos pos, int rigId) {
+        if (rigId <= 0) speakers.remove(pos);
+        else speakers.put(pos.immutable(), rigId);
+        setDirty();
+    }
+
+    public void removeSpeaker(BlockPos pos) { if (speakers.remove(pos) != null) setDirty(); }
+
+    public List<BlockPos> speakersFor(int rigId) {
+        return speakers.entrySet().stream().filter(e -> e.getValue() == rigId).map(Map.Entry::getKey).toList();
+    }
 
     public Field findById(int id) {
         if (id <= 0) return null;
@@ -194,6 +207,14 @@ public final class OilFields extends SavedData {
             list.add(entry);
         }
         tag.put("fields", list);
+        ListTag speakerList = new ListTag();
+        for (var entry : speakers.entrySet()) {
+            CompoundTag speaker = new CompoundTag();
+            speaker.putLong("pos", entry.getKey().asLong());
+            speaker.putInt("rigId", entry.getValue());
+            speakerList.add(speaker);
+        }
+        tag.put("speakers", speakerList);
         return tag;
     }
 
