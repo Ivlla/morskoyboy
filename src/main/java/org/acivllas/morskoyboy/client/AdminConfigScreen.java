@@ -13,6 +13,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.registries.ForgeRegistries;
 import org.acivllas.morskoyboy.MorskoyBoy;
 import org.acivllas.morskoyboy.config.ModConfigManager;
+import org.acivllas.morskoyboy.config.ConfigItems;
 import org.acivllas.morskoyboy.menu.AdminConfigMenu;
 import org.acivllas.morskoyboy.network.ServerboundAdminConfigPacket;
 
@@ -232,80 +233,66 @@ public class AdminConfigScreen extends AbstractContainerScreen<AdminConfigMenu> 
             var value = ModConfigManager.marketProducts.get(index);
             selectedId = value.id; selectedName = value.name; price = value.price; category = value.category == null ? "general" : value.category; selectedTeam = value.team == null ? "all" : value.team; clearGrid();
             var blockKey = net.minecraft.resources.ResourceLocation.tryParse(value.blockId);
-            if (blockKey != null) { var block = ForgeRegistries.BLOCKS.getValue(blockKey); if (block != null) menu.getConfigInventory().setItem(0, new ItemStack(block)); }
+            if (blockKey != null && ForgeRegistries.BLOCKS.containsKey(blockKey)) {
+                ItemStack stack = new ItemStack(ForgeRegistries.BLOCKS.getValue(blockKey));
+                if (value.itemNbt != null && !value.itemNbt.isBlank())
+                    stack.setTag(ConfigItems.parseTag(value.itemNbt));
+                else if (value.nbt != null && !value.nbt.isBlank())
+                    stack.getOrCreateTag().put("BlockEntityTag", ConfigItems.parseTag(value.nbt));
+                menu.getConfigInventory().setItem(0, stack);
+            }
         } else if (section.equals("kit") && index < ModConfigManager.kitDefinitions.size()) {
             var value = ModConfigManager.kitDefinitions.get(index);
             selectedId = value.id; selectedName = value.name; price = value.price; category = value.category == null ? "general" : value.category; cooldown = value.cooldownSeconds; selectedTeam = value.team == null ? "all" : value.team;
             clearGrid();
-            for (var item : value.items) putItem(item.item, item.count, 0);
+            for (var item : value.items) putItem(item, 0);
         } else if (section.equals("ore") && index < AdminConfigClientData.oreIds.size()) {
             selectedId = AdminConfigClientData.oreIds.get(index); price = AdminConfigClientData.orePrices.get(index);
-            clearGrid(); putItem(selectedId, 1, 0);
+            clearGrid(); putItem(new ModConfigManager.KitItem(selectedId, 1), 0);
         } else if (section.equals("ore") && index == AdminConfigClientData.oreIds.size()) {
             selectedId = "morskoyboy:oil_barrel"; price = AdminConfigClientData.oilPrice;
-            clearGrid(); putItem(selectedId, 1, 0);
+            clearGrid(); putItem(new ModConfigManager.KitItem(selectedId, 1), 0);
         } else if (section.equals("role")) {
             selectedId = AdminConfigClientData.roles.get(index);
             selectedTeam = AdminConfigClientData.roleTeams.get(index); clearGrid();
             if (index < AdminConfigClientData.roleArmor.size()) {
-                String armor = AdminConfigClientData.roleArmor.get(index);
-                if (!armor.isBlank()) {
-                    String[] pieces = armor.split(",");
-                    for (int slot = 0; slot < Math.min(4, pieces.length); slot++) putExactItem(pieces[slot], slot);
-                }
+                var armor = ConfigItems.decode(AdminConfigClientData.roleArmor.get(index));
+                for (int i = 0; i < Math.min(4, armor.size()); i++) putItem(armor.get(i), i);
             }
-            if (index < AdminConfigClientData.roleItems.size()) {
-                String items = AdminConfigClientData.roleItems.get(index);
-                int slot = 4;
-                if (!items.isBlank()) for (String token : items.split(",")) {
-                    String[] pieces = token.split(":");
-                    if (pieces.length >= 3) putItem(pieces[0] + ":" + pieces[1], Integer.parseInt(pieces[2]), slot++);
-                }
-            }
+            if (index < AdminConfigClientData.roleItems.size())
+                for (var item : ConfigItems.decode(AdminConfigClientData.roleItems.get(index))) putItem(item, 4);
         }
         showForm();
     }
 
     private void loadSupplyLoot() {
-        int slot = 0;
-        if (AdminConfigClientData.supplyLoot == null || AdminConfigClientData.supplyLoot.isBlank()) return;
-        for (String token : AdminConfigClientData.supplyLoot.split(",")) {
-            String[] parts = token.split(":");
-            if (parts.length >= 3) putItem(parts[0] + ":" + parts[1], Integer.parseInt(parts[2]), slot++);
-        }
+        for (var item : ConfigItems.decode(AdminConfigClientData.supplyLoot)) putItem(item, 0);
     }
 
     private void clearGrid() { for (int i = 0; i < 27; i++) menu.getConfigInventory().setItem(i, ItemStack.EMPTY); }
-    private void putExactItem(String id, int slot) {
-        var key = net.minecraft.resources.ResourceLocation.tryParse(id);
-        if (key == null) return;
-        var item = ForgeRegistries.ITEMS.getValue(key);
-        if (item != null && slot >= 0 && slot < 27) menu.getConfigInventory().setItem(slot, new ItemStack(item));
-    }
-    private void putItem(String id, int count, int start) {
-        var key = net.minecraft.resources.ResourceLocation.tryParse(id);
-        if (key == null) return;
-        var item = ForgeRegistries.ITEMS.getValue(key);
-        if (item == null) return;
-        int left = count;
+    private void putItem(ModConfigManager.KitItem entry, int start) {
+        var key = net.minecraft.resources.ResourceLocation.tryParse(entry.item);
+        if (key == null || !ForgeRegistries.ITEMS.containsKey(key)) return;
+        ItemStack template = new ItemStack(ForgeRegistries.ITEMS.getValue(key));
+        if (template.isEmpty()) return;
+        ConfigItems.applyTag(template, entry.nbt);
+        int left = entry.count;
         for (int i = start; i < 27 && left > 0; i++) {
             if (!menu.getConfigInventory().getItem(i).isEmpty()) continue;
-            int amount = Math.min(item.getMaxStackSize(), left);
-            menu.getConfigInventory().setItem(i, new ItemStack(item, amount));
+            int amount = Math.min(template.getMaxStackSize(), left);
+            menu.getConfigInventory().setItem(i, template.copyWithCount(amount));
             left -= amount;
         }
     }
 
-    private String serializeGrid(int start) {
-        List<String> parts = new ArrayList<>();
-        for (int i = start; i < 27; i++) {
+    private String serializeGrid(int start, int end, boolean keepEmptySlots) {
+        List<ModConfigManager.KitItem> items = new ArrayList<>();
+        for (int i = start; i < end; i++) {
             ItemStack stack = menu.getConfigInventory().getItem(i);
-            if (!stack.isEmpty()) {
-                var id = ForgeRegistries.ITEMS.getKey(stack.getItem());
-                if (id != null) parts.add(id + ":" + stack.getCount());
-            }
+            if (!stack.isEmpty()) items.add(ConfigItems.fromStack(stack));
+            else if (keepEmptySlots) items.add(new ModConfigManager.KitItem("minecraft:air", 1));
         }
-        return String.join(",", parts);
+        return ConfigItems.encode(items);
     }
 
     private void save() {
@@ -315,9 +302,9 @@ public class AdminConfigScreen extends AbstractContainerScreen<AdminConfigMenu> 
             if (priceBox.visible) price = number(priceBox, 0, 1_000_000_000, "Цена");
             if (cooldownBox.visible) cooldown = number(cooldownBox, 0, 31_536_000, "КД");
             if (is("events")) {
-                String loot = serializeGrid(0);
+                String loot = serializeGrid(0, 27, false);
                 MorskoyBoy.CHANNEL.sendToServer(new ServerboundAdminConfigPacket("events", "", "",
-                        number(eventFields[0], 1, 10080, eventLabels[0]), "", "", loot.isEmpty() ? "none" : loot,
+                        number(eventFields[0], 1, 10080, eventLabels[0]), "", "", loot,
                         number(eventFields[1], 1, 10080, eventLabels[1]), number(eventFields[2], 1, 3600, eventLabels[2]),
                         number(eventFields[3], 1, 1440, eventLabels[3])));
                 return;
@@ -325,17 +312,16 @@ public class AdminConfigScreen extends AbstractContainerScreen<AdminConfigMenu> 
         } catch (IllegalArgumentException ex) { tell(ex.getMessage()); return; }
         String name = id;
         String extra = "";
-        String entries = serializeGrid(section.equals("role") ? 4 : 0);
+        String entries = is("ore") ? "" : serializeGrid(is("role") ? 4 : 0, is("market") ? 1 : 27, false);
         if (section.equals("market")) {
             ItemStack stack = menu.getConfigInventory().getItem(0);
             if (stack.isEmpty() || !(stack.getItem() instanceof BlockItem blockItem)) {
                 tell("Положи продаваемый блок в первый слот сетки."); return;
             }
-            extra = ForgeRegistries.BLOCKS.getKey(blockItem.getBlock()).toString();
             if (id.isBlank()) id = ForgeRegistries.BLOCKS.getKey(blockItem.getBlock()).getPath();
             name = selectedName.isBlank() ? stack.getHoverName().getString() : selectedName;
         } else if (section.equals("kit")) {
-            if (entries.isEmpty()) { tell("Добавь предметы в набор."); return; }
+            if (entries.equals("[]")) { tell("Добавь предметы в набор."); return; }
             if (id.isBlank()) { tell("Введи ID набора."); return; }
             name = selectedName.isBlank() ? id : selectedName;
         } else if (section.equals("ore")) {
@@ -347,7 +333,7 @@ public class AdminConfigScreen extends AbstractContainerScreen<AdminConfigMenu> 
             }
         } else if (section.equals("role")) {
             if (id.isBlank()) { tell("Введи ID роли."); return; }
-            extra = serializeArmor();
+            extra = serializeGrid(0, 4, true);
             name = selectedTeam;
         }
         if (selectedId.isEmpty()) {
@@ -355,7 +341,7 @@ public class AdminConfigScreen extends AbstractContainerScreen<AdminConfigMenu> 
             pendingId = id;
             pendingTeam = selectedTeam;
         }
-        if (section.equals("market")) entries = selectedTeam;
+        if (section.equals("market")) extra = selectedTeam;
         if (section.equals("kit")) extra = selectedTeam;
         MorskoyBoy.CHANNEL.sendToServer(new ServerboundAdminConfigPacket(selectedId.isEmpty() ? "create_" + section : section, id, name, price, category,
                 extra, entries, cooldown, 0, 0));
@@ -367,15 +353,6 @@ public class AdminConfigScreen extends AbstractContainerScreen<AdminConfigMenu> 
             if (value >= min && value <= max) return value;
         } catch (NumberFormatException ignored) {}
         throw new IllegalArgumentException(label + ": введи целое число от " + min + " до " + max);
-    }
-
-    private String serializeArmor() {
-        List<String> ids = new ArrayList<>();
-        for (int i = 0; i < 4; i++) {
-            ItemStack stack = menu.getConfigInventory().getItem(i);
-            if (!stack.isEmpty()) ids.add(ForgeRegistries.ITEMS.getKey(stack.getItem()).toString());
-        }
-        return String.join(",", ids);
     }
 
     private void delete() {

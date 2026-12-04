@@ -28,6 +28,7 @@ public class ModConfigManager {
         public String category;
         public String icon;
         public String blockId;
+        public String itemNbt;
         public String nbt;
         public String team;
 

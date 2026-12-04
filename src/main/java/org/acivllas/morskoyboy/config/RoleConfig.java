@@ -16,21 +16,16 @@ public class RoleConfig {
     public static List<RoleKitDefinition> roleKits = new ArrayList<>();
     public static List<CaptainKitDefinition> captainKits = new ArrayList<>();
 
-    public static class RoleItem {
-        public String item;
-        public int count;
-
-        public RoleItem() {} // Для корректного парсинга GSON
-
-        public RoleItem(String item, int count) {
-            this.item = item;
-            this.count = count;
-        }
+    public static class RoleItem extends ModConfigManager.KitItem {
+        public RoleItem() { super("", 1); }
+        public RoleItem(String item, int count) { super(item, count); }
+        public RoleItem(ModConfigManager.KitItem entry) { super(entry.item, entry.count, entry.nbt); }
     }
 
     public static class RoleKitDefinition {
         public String role;
         public String team;
+        public List<String> armorTags = new ArrayList<>();
         public List<String> armor = new ArrayList<>();
         public List<RoleItem> items = new ArrayList<>();
 
@@ -46,6 +41,7 @@ public class RoleConfig {
 
     public static class CaptainKitDefinition {
         public String team;
+        public List<String> armorTags = new ArrayList<>();
         public List<String> armor = new ArrayList<>();
         public List<RoleItem> items = new ArrayList<>();
 

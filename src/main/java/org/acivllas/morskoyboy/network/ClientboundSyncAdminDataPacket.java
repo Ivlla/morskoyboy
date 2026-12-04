@@ -1,5 +1,6 @@
 package org.acivllas.morskoyboy.network;
 
+import org.acivllas.morskoyboy.config.ConfigItems;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraftforge.network.NetworkEvent;
 import org.acivllas.morskoyboy.client.AdminConfigClientData;
@@ -15,18 +16,18 @@ public class ClientboundSyncAdminDataPacket {
         b.writeInt(RoleConfig.roleKits.size() + RoleConfig.captainKits.size());
         for (var v : RoleConfig.roleKits) {
             b.writeUtf(v.role); b.writeUtf(v.team);
-            b.writeUtf(v.armor == null ? "" : String.join(",", v.armor));
-            b.writeUtf(v.items == null ? "" : v.items.stream().map(i -> i.item + ":" + i.count).collect(java.util.stream.Collectors.joining(",")));
+            b.writeUtf(ConfigItems.encodeArmor(v.armor, v.armorTags));
+            b.writeUtf(ConfigItems.encode(v.items));
         }
         for (var v : RoleConfig.captainKits) {
             b.writeUtf("captain"); b.writeUtf(v.team);
-            b.writeUtf(v.armor == null ? "" : String.join(",", v.armor));
-            b.writeUtf(v.items == null ? "" : v.items.stream().map(i -> i.item + ":" + i.count).collect(java.util.stream.Collectors.joining(",")));
+            b.writeUtf(ConfigItems.encodeArmor(v.armor, v.armorTags));
+            b.writeUtf(ConfigItems.encode(v.items));
         }
         var w = WorldEventConfig.settings;
         b.writeInt(w.eruptionIntervalMinutes); b.writeInt(w.supplyDropIntervalMinutes);
         b.writeInt(w.supplySmokeSeconds); b.writeInt(w.supplyChestLifetimeMinutes); b.writeInt(w.oilBarrelPrice);
-        b.writeUtf(w.supplyLoot == null ? "" : w.supplyLoot.stream().map(i -> i.item + ":" + i.count).collect(java.util.stream.Collectors.joining(",")), 4096);
+        b.writeUtf(ConfigItems.encode(w.supplyLoot));
     }
     public static ClientboundSyncAdminDataPacket decode(FriendlyByteBuf b) {
         int count=b.readInt(); java.util.List<String> ids=new java.util.ArrayList<>(); java.util.List<Integer> prices=new java.util.ArrayList<>();
@@ -34,7 +35,7 @@ public class ClientboundSyncAdminDataPacket {
         int roles=b.readInt(); java.util.List<String> roleIds=new java.util.ArrayList<>(), teams=new java.util.ArrayList<>();
         java.util.List<String> armor=new java.util.ArrayList<>(), items=new java.util.ArrayList<>();
         for(int i=0;i<roles;i++){roleIds.add(b.readUtf());teams.add(b.readUtf());armor.add(b.readUtf());items.add(b.readUtf());}
-        return new ClientboundSyncAdminDataPacket(ids,prices,roleIds,teams,armor,items,b.readInt(),b.readInt(),b.readInt(),b.readInt(),b.readInt(),b.readUtf(4096));
+        return new ClientboundSyncAdminDataPacket(ids,prices,roleIds,teams,armor,items,b.readInt(),b.readInt(),b.readInt(),b.readInt(),b.readInt(),b.readUtf());
     }
     private final java.util.List<String> ids, roles, teams, armor, items;
     private final java.util.List<Integer> prices;

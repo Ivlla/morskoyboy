@@ -4,7 +4,8 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.Item;
+import net.minecraft.world.item.BlockItem;
+import org.acivllas.morskoyboy.config.ConfigItems;
 import net.minecraftforge.network.NetworkEvent;
 import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -13,7 +14,6 @@ import org.acivllas.morskoyboy.config.ModConfigManager;
 import org.acivllas.morskoyboy.config.RoleConfig;
 import org.acivllas.morskoyboy.config.WorldEventConfig;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 
@@ -30,13 +30,13 @@ public class ServerboundAdminConfigPacket {
 
     public static void encode(ServerboundAdminConfigPacket p, FriendlyByteBuf b) {
         b.writeUtf(p.section, 32); b.writeUtf(p.id, 128); b.writeUtf(p.name, 128);
-        b.writeInt(p.price); b.writeUtf(p.category, 64); b.writeUtf(p.extra, 256);
-        b.writeUtf(p.entries, 2048); b.writeInt(p.value2); b.writeInt(p.value3); b.writeInt(p.value4);
+        b.writeInt(p.price); b.writeUtf(p.category, 64); b.writeUtf(p.extra);
+        b.writeUtf(p.entries); b.writeInt(p.value2); b.writeInt(p.value3); b.writeInt(p.value4);
     }
 
     public static ServerboundAdminConfigPacket decode(FriendlyByteBuf b) {
         return new ServerboundAdminConfigPacket(b.readUtf(32), b.readUtf(128), b.readUtf(128), b.readInt(),
-                b.readUtf(64), b.readUtf(256), b.readUtf(2048), b.readInt(), b.readInt(), b.readInt());
+                b.readUtf(64), b.readUtf(), b.readUtf(), b.readInt(), b.readInt(), b.readInt());
     }
 
     public static void handle(ServerboundAdminConfigPacket p, Supplier<NetworkEvent.Context> context) {
@@ -89,14 +89,29 @@ public class ServerboundAdminConfigPacket {
     private static void saveMarket(ServerboundAdminConfigPacket p) {
         requireText(p.id, "ID"); requireText(p.name, "Название");
         if (p.price < 0 || p.price > 1_000_000_000) throw new IllegalArgumentException("Некорректная цена");
-        ResourceLocation itemId = ResourceLocation.tryParse(p.extra);
-        if (itemId == null) throw new IllegalArgumentException("В поле «Предмет/блок» укажи registry ID");
-        if (ForgeRegistries.BLOCKS.getValue(itemId) == null) throw new IllegalArgumentException("Такой блок не найден");
+        var items = parseItems(p.entries, 1);
+        if (items.isEmpty()) throw new IllegalArgumentException("Выбери блок");
+        var entry = items.get(0);
+        if (!(ForgeRegistries.ITEMS.getValue(new ResourceLocation(entry.item)) instanceof BlockItem blockItem))
+            throw new IllegalArgumentException("Выбери блок");
+        String blockId = ForgeRegistries.BLOCKS.getKey(blockItem.getBlock()).toString();
+        var tag = ConfigItems.parseTag(entry.nbt);
+        String blockNbt = tag != null && tag.contains("BlockEntityTag", 10)
+                ? tag.getCompound("BlockEntityTag").toString() : "";
         ModConfigManager.MarketProduct product = ModConfigManager.marketProducts.stream()
                 .filter(v -> v.id.equals(p.id)).findFirst().orElse(null);
-        if (product == null) ModConfigManager.marketProducts.add(new ModConfigManager.MarketProduct(
-                p.id, p.name, p.price, p.category, "", p.extra, "", validTeam(p.entries)));
-        else { product.name=p.name; product.price=p.price; product.category=p.category; product.blockId=p.extra; product.team=validTeam(p.entries); }
+        if (product == null) {
+            product = new ModConfigManager.MarketProduct(p.id, p.name, p.price, p.category, "", blockId, blockNbt, validTeam(p.extra));
+            ModConfigManager.marketProducts.add(product);
+        } else {
+            product.name = p.name;
+            product.price = p.price;
+            product.category = p.category;
+            product.blockId = blockId;
+            product.nbt = blockNbt;
+            product.team = validTeam(p.extra);
+        }
+        product.itemNbt = entry.nbt;
         ModConfigManager.saveMarketConfig();
     }
 
@@ -104,7 +119,7 @@ public class ServerboundAdminConfigPacket {
         requireText(p.id, "ID набора"); requireText(p.name, "Название");
         if (p.price < 0 || p.price > 1_000_000_000 || p.value2 < 0 || p.value2 > 31_536_000)
             throw new IllegalArgumentException("Проверь цену и перезарядку");
-        List<ModConfigManager.KitItem> items = parseItems(p.entries);
+        List<ModConfigManager.KitItem> items = parseItems(p.entries, 32);
         ModConfigManager.KitDefinition kit = ModConfigManager.kitDefinitions.stream()
                 .filter(v -> v.id.equals(p.id)).findFirst().orElse(null);
         if (kit == null) ModConfigManager.kitDefinitions.add(new ModConfigManager.KitDefinition(
@@ -113,20 +128,17 @@ public class ServerboundAdminConfigPacket {
         ModConfigManager.saveNaborConfig();
     }
 
-    private static List<ModConfigManager.KitItem> parseItems(String text) {
-        List<ModConfigManager.KitItem> result = new ArrayList<>();
-        if (text == null || text.isBlank()) return result;
-        for (String token : text.split(",")) {
-            String[] parts = token.trim().split(":");
-            if (parts.length < 3) throw new IllegalArgumentException("Предметы задаются как namespace:item:count");
-            String itemId = parts[0] + ":" + parts[1];
-            int count = Integer.parseInt(parts[2]);
-            if (ResourceLocation.tryParse(itemId) == null || ForgeRegistries.ITEMS.getValue(new ResourceLocation(itemId)) == null)
-                throw new IllegalArgumentException("Предмет не найден: " + itemId);
-            if (count < 1 || count > 2304) throw new IllegalArgumentException("Количество предмета должно быть 1–2304");
-            result.add(new ModConfigManager.KitItem(itemId, count, ""));
+    private static List<ModConfigManager.KitItem> parseItems(String text, int limit) {
+        List<ModConfigManager.KitItem> result = ConfigItems.decode(text);
+        if (result == null || result.size() > limit) throw new IllegalArgumentException("Слишком много предметов");
+        for (var entry : result) {
+            ResourceLocation key = entry == null || entry.item == null ? null : ResourceLocation.tryParse(entry.item);
+            if (key == null || !ForgeRegistries.ITEMS.containsKey(key))
+                throw new IllegalArgumentException("Неизвестный предмет");
+            if (entry.count < 1 || entry.count > 2304)
+                throw new IllegalArgumentException("Количество предмета должно быть 1–2304");
+            ConfigItems.parseTag(entry.nbt);
         }
-        if (result.size() > 32) throw new IllegalArgumentException("В наборе максимум 32 позиции");
         return result;
     }
 
@@ -135,64 +147,39 @@ public class ServerboundAdminConfigPacket {
         String team = p.name == null || p.name.isBlank() ? "all" : p.name.toLowerCase();
         if (!team.equals("all") && !team.equals("red") && !team.equals("blue"))
             throw new IllegalArgumentException("Команда должна быть all, red или blue");
-        List< RoleConfig.RoleItem > items = new ArrayList<>();
-        if (p.entries != null && !p.entries.isBlank()) {
-            for (String token : p.entries.split(",")) {
-                String[] parts = token.trim().split(":");
-                if (parts.length < 3) throw new IllegalArgumentException("Предметы: namespace:item:count");
-                String itemId = parts[0] + ":" + parts[1];
-                int count = Integer.parseInt(parts[2]);
-                ResourceLocation key = ResourceLocation.tryParse(itemId);
-                if (key == null || ForgeRegistries.ITEMS.getValue(key) == null || count < 1 || count > 2304)
-                    throw new IllegalArgumentException("Проверь предмет или количество: " + token);
-                items.add(new RoleConfig.RoleItem(itemId, count));
-            }
-        }
-        List<String> armor = new ArrayList<>();
-        if (p.extra != null && !p.extra.isBlank()) {
-            for (String value : p.extra.split(",")) {
-                ResourceLocation key = ResourceLocation.tryParse(value.trim());
-                if (key == null || ForgeRegistries.ITEMS.getValue(key) == null)
-                    throw new IllegalArgumentException("Предмет брони не найден: " + value);
-                armor.add(value.trim());
-            }
-        }
+        List<RoleConfig.RoleItem> items = parseItems(p.entries, 32).stream().map(RoleConfig.RoleItem::new).toList();
+        var pieces = parseItems(p.extra, 4);
+        List<String> armor = pieces.stream().map(entry -> entry.item).toList();
+        List<String> armorTags = pieces.stream().map(entry -> entry.nbt).toList();
         if (p.id.equalsIgnoreCase("captain")) {
             RoleConfig.CaptainKitDefinition current = RoleConfig.captainKits.stream()
                     .filter(v -> team.equalsIgnoreCase(v.team)).findFirst().orElse(null);
-            if (current == null) RoleConfig.captainKits.add(new RoleConfig.CaptainKitDefinition(team, armor, items));
+            if (current == null) {
+                current = new RoleConfig.CaptainKitDefinition(team, armor, items);
+                RoleConfig.captainKits.add(current);
+            }
             else { current.armor = armor; current.items = items; }
+            current.armorTags = armorTags;
         } else {
             RoleConfig.RoleKitDefinition current = RoleConfig.roleKits.stream()
                     .filter(v -> p.id.equalsIgnoreCase(v.role) && team.equalsIgnoreCase(v.team)).findFirst().orElse(null);
-            if (current == null) RoleConfig.roleKits.add(new RoleConfig.RoleKitDefinition(p.id.toLowerCase(), team, armor, items));
+            if (current == null) {
+                current = new RoleConfig.RoleKitDefinition(p.id.toLowerCase(), team, armor, items);
+                RoleConfig.roleKits.add(current);
+            }
             else { current.armor = armor; current.items = items; }
+            current.armorTags = armorTags;
         }
         RoleConfig.save();
     }
 
     private static void saveEvents(ServerboundAdminConfigPacket p) {
+        var loot = parseItems(p.entries, 32).stream().map(WorldEventConfig.LootEntry::new).toList();
         if (p.price > 0) WorldEventConfig.settings.eruptionIntervalMinutes = clamp(p.price, 1, 10080);
         if (p.value2 > 0) WorldEventConfig.settings.supplyDropIntervalMinutes = clamp(p.value2, 1, 10080);
         if (p.value3 > 0) WorldEventConfig.settings.supplySmokeSeconds = clamp(p.value3, 1, 3600);
         if (p.value4 > 0) WorldEventConfig.settings.supplyChestLifetimeMinutes = clamp(p.value4, 1, 1440);
-        if ("none".equalsIgnoreCase(p.entries)) {
-            WorldEventConfig.settings.supplyLoot = new ArrayList<>();
-        } else if (p.entries != null && !p.entries.isBlank()) {
-            List<WorldEventConfig.LootEntry> loot = new ArrayList<>();
-            for (String token : p.entries.split(",")) {
-                String[] parts = token.trim().split(":");
-                if (parts.length < 3) throw new IllegalArgumentException("Лут: namespace:item:count");
-                String itemId = parts[0] + ":" + parts[1];
-                int count = Integer.parseInt(parts[2]);
-                ResourceLocation key = ResourceLocation.tryParse(itemId);
-                if (key == null || ForgeRegistries.ITEMS.getValue(key) == null || count < 1 || count > 2304)
-                    throw new IllegalArgumentException("Проверь предмет снабжения: " + token);
-                loot.add(new WorldEventConfig.LootEntry(itemId, count));
-            }
-            if (loot.size() > 32) throw new IllegalArgumentException("Максимум 32 позиции снабжения");
-            WorldEventConfig.settings.supplyLoot = loot;
-        }
+        WorldEventConfig.settings.supplyLoot = loot;
         WorldEventConfig.saveFromGame();
     }
 

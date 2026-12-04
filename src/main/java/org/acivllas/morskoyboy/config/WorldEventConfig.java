@@ -29,11 +29,10 @@ public final class WorldEventConfig {
         ));
     }
 
-    public static final class LootEntry {
-        public String item;
-        public int count;
-        public LootEntry() {}
-        public LootEntry(String item, int count) { this.item = item; this.count = count; }
+    public static final class LootEntry extends ModConfigManager.KitItem {
+        public LootEntry() { super("", 1); }
+        public LootEntry(String item, int count) { super(item, count); }
+        public LootEntry(ModConfigManager.KitItem entry) { super(entry.item, entry.count, entry.nbt); }
     }
 
     private WorldEventConfig() {}

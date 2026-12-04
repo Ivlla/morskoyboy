@@ -1,5 +1,6 @@
 package org.acivllas.morskoyboy.block.entity;
 
+import org.acivllas.morskoyboy.config.ConfigItems;
 import org.joml.Vector3f;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -67,8 +68,12 @@ public class SupplyDropBlockEntity extends BlockEntity {
                 ResourceLocation id = ResourceLocation.tryParse(entry.item == null ? "" : entry.item);
                 if (id == null) continue;
                 var item = ForgeRegistries.ITEMS.getValue(id);
-                if (item != null && item != net.minecraft.world.item.Items.AIR && entry.count > 0)
-                    chest.setItem(i, new ItemStack(item, Math.min(entry.count, item.getMaxStackSize())));
+                if (item != null && item != net.minecraft.world.item.Items.AIR && entry.count > 0) {
+                    ItemStack stack = new ItemStack(item, entry.count);
+                    ConfigItems.applyTag(stack, entry.nbt);
+                    stack.setCount(Math.min(stack.getCount(), stack.getMaxStackSize()));
+                    chest.setItem(i, stack);
+                }
             }
             chest.setChanged();
         }

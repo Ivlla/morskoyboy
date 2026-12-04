@@ -27,6 +27,7 @@ public class ClientboundSyncConfigsPacket {
             buf.writeUtf(p.icon);
             buf.writeUtf(p.blockId != null ? p.blockId : "");
             buf.writeUtf(p.nbt != null ? p.nbt : "");
+            buf.writeUtf(p.itemNbt != null ? p.itemNbt : "");
             buf.writeUtf(p.team != null ? p.team : "all");
         }
 
@@ -53,7 +54,7 @@ public class ClientboundSyncConfigsPacket {
         int mSize = buf.readInt();
         List<ModConfigManager.MarketProduct> market = new ArrayList<>(mSize);
         for (int i = 0; i < mSize; i++) {
-            market.add(new ModConfigManager.MarketProduct(
+            ModConfigManager.MarketProduct product = new ModConfigManager.MarketProduct(
                     buf.readUtf(),
                     buf.readUtf(),
                     buf.readInt(),
@@ -61,8 +62,11 @@ public class ClientboundSyncConfigsPacket {
                     buf.readUtf(),
                     buf.readUtf(),
                     buf.readUtf(),
-                    buf.readUtf()
-            ));
+                    "all"
+            );
+            product.itemNbt = buf.readUtf();
+            product.team = buf.readUtf();
+            market.add(product);
         }
 
         int kSize = buf.readInt();

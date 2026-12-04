@@ -1,5 +1,6 @@
 package org.acivllas.morskoyboy.util;
 
+import org.acivllas.morskoyboy.config.ConfigItems;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
@@ -46,9 +47,11 @@ public class RoleKitManager {
         List<EquipmentSlot> armorSlots = List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET);
         for (int i = 0; i < Math.min(armorSlots.size(), def.armor.size()); i++) {
             String armorId = def.armor.get(i);
+            if ("minecraft:air".equals(armorId)) continue;
             Item item = BuiltInRegistries.ITEM.get(new ResourceLocation(armorId));
             if (item != null) {
                 ItemStack stack = new ItemStack(item);
+                ConfigItems.applyTag(stack, ConfigItems.armorTag(def.armorTags, i));
                 markAsRoleItem(stack);
                 player.setItemSlot(armorSlots.get(i), stack);
             }
@@ -58,6 +61,7 @@ public class RoleKitManager {
             Item item = BuiltInRegistries.ITEM.get(new ResourceLocation(ri.item));
             if (item != null) {
                 ItemStack stack = new ItemStack(item, ri.count);
+                ConfigItems.applyTag(stack, ri.nbt);
                 markAsRoleItem(stack);
                 if (!player.getInventory().add(stack)) {
                     player.drop(stack, false);
@@ -102,9 +106,11 @@ public class RoleKitManager {
         List<EquipmentSlot> armorSlots = List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET);
         for (int i = 0; i < Math.min(armorSlots.size(), def.armor.size()); i++) {
             String armorId = def.armor.get(i);
+            if ("minecraft:air".equals(armorId)) continue;
             Item item = BuiltInRegistries.ITEM.get(new ResourceLocation(armorId));
             if (item != null) {
                 ItemStack stack = new ItemStack(item);
+                ConfigItems.applyTag(stack, ConfigItems.armorTag(def.armorTags, i));
                 markAsRoleItem(stack);
                 player.setItemSlot(armorSlots.get(i), stack);
             }
@@ -114,6 +120,7 @@ public class RoleKitManager {
             Item item = BuiltInRegistries.ITEM.get(new ResourceLocation(ri.item));
             if (item != null) {
                 ItemStack stack = new ItemStack(item, ri.count);
+                ConfigItems.applyTag(stack, ri.nbt);
                 markAsRoleItem(stack);
                 if (!player.getInventory().add(stack)) {
                     player.drop(stack, false);
