@@ -3,8 +3,8 @@
   <component name="ProjectModuleManager">
     <modules>
       <module fileurl="file://$PROJECT_DIR$/.idea/modules/morskoyboy.iml" filepath="$PROJECT_DIR$/.idea/modules/morskoyboy.iml" />
-      <module fileurl="file://$PROJECT_DIR$/.idea/modules/morskoyboy.main.iml" filepath="$PROJECT_DIR$/.idea/modules/morskoyboy.main.iml" />
-      <module fileurl="file://$PROJECT_DIR$/.idea/modules/morskoyboy.test.iml" filepath="$PROJECT_DIR$/.idea/modules/morskoyboy.test.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/org.acivllas.morskoyboy.morskoyboy.main.iml" filepath="$PROJECT_DIR$/.idea/modules/org.acivllas.morskoyboy.morskoyboy.main.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/org.acivllas.morskoyboy.morskoyboy.test.iml" filepath="$PROJECT_DIR$/.idea/modules/org.acivllas.morskoyboy.morskoyboy.test.iml" />
     </modules>
   </component>
 </project>
