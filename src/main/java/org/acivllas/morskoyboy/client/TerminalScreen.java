@@ -10,6 +10,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
+import org.acivllas.morskoyboy.data.InvestmentPlan;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
@@ -83,6 +84,9 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
     private CasinoSpinSound spinSoundInstance;
 
     private EditBox betInput;
+    private static final int INVESTMENTS_TAB = 5;
+    private static final ResourceLocation INVESTMENT_ICON = new ResourceLocation(MorskoyBoy.MODID, "textures/gui/app_investments.png");
+    private static final ResourceLocation INVESTMENT_BG = new ResourceLocation(MorskoyBoy.MODID, "textures/gui/investments_bg.png");
     private EditBox bankInput;
     private int bankPage = 0;
 
@@ -290,6 +294,25 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
                 this.setFocused(this.bankInput);
             }
         }
+        else if (activeTab == INVESTMENTS_TAB) {
+            EditBox amount = addRenderableWidget(new EditBox(font, leftPos + 28, topPos + 49, 200, 18, Component.literal("Сумма вклада")));
+            amount.setMaxLength(10);
+            amount.setFilter(s -> s.matches("[0-9]*"));
+            int y = topPos + 78;
+            for (InvestmentPlan plan : InvestmentPlan.values()) {
+                String label = plan.title + " · " + plan.minutes + " мин · +" + plan.interest + "%";
+                addRenderableWidget(Button.builder(Component.literal(label), button -> {
+                    long value = amount.getValue().isEmpty() ? 0 : Long.parseLong(amount.getValue());
+                    if (value <= 0 || value > cachedBalance || plan.payout((int) value) > Integer.MAX_VALUE) {
+                        minecraft.player.displayClientMessage(Component.literal("Проверьте сумму и баланс команды"), true);
+                        return;
+                    }
+                    MorskoyBoy.CHANNEL.sendToServer(new ServerboundTerminalActionPacket(plan.action, (int) value, menu.getPos()));
+                    amount.setValue("");
+                }).bounds(leftPos + 28, y, 200, 21).build());
+                y += 28;
+            }
+        }
         else if (activeTab == 2) {
             addRenderableWidget(Button.builder(Component.literal("Слоты"), b -> switchCasino(false))
                     .bounds(this.leftPos + 43, this.topPos + 25, 82, 20).build()).active = !isSpinning && roulette;
@@ -466,6 +489,10 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
             }
             if (isMouseOverIcon(34, 90, 32, 32, mouseX, mouseY)) {
                 setTab(3);
+                return true;
+            }
+            if (isMouseOverIcon(194, 90, 32, 32, mouseX, mouseY)) {
+                setTab(INVESTMENTS_TAB);
                 return true;
             }
             if (isMouseOverIcon(114, 90, 32, 32, mouseX, mouseY)) {
@@ -799,7 +826,12 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
     protected void renderBg(GuiGraphics graphics, float partialTicks, int mouseX, int mouseY) {
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
 
-        if (activeTab == 4) {
+        if (activeTab == INVESTMENTS_TAB) {
+            ResourceLocation bg = minecraft.getResourceManager().getResource(INVESTMENT_BG).isPresent() ? INVESTMENT_BG : OS_BG;
+            graphics.blit(bg, leftPos, topPos, 0, 0, imageWidth, imageHeight, imageWidth, imageHeight);
+            graphics.drawCenteredString(font, "Инвестиции", leftPos + 128, topPos + 16, 0xFFFFFF);
+            graphics.drawString(font, "Сумма вклада, $", leftPos + 28, topPos + 35, 0xFFFFFF);
+        } else if (activeTab == 4) {
             RenderSystem.setShaderTexture(0, NABORY_BG);
             graphics.blit(NABORY_BG, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, this.imageWidth, this.imageHeight);
         } else if (activeTab == 0) {
@@ -866,6 +898,8 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
             graphics.blit(ICON_SHOP, this.leftPos + 114, this.topPos + 30, 0, 0, 32, 32, 32, 32);
             graphics.blit(ICON_CASINO, this.leftPos + 194, this.topPos + 30, 0, 0, 32, 32, 32, 32);
             graphics.blit(ICON_CREW, this.leftPos + 34, this.topPos + 90, 0, 0, 32, 32, 32, 32);
+            ResourceLocation icon = minecraft.getResourceManager().getResource(INVESTMENT_ICON).isPresent() ? INVESTMENT_ICON : ICON_DEPOSIT;
+            graphics.blit(icon, leftPos + 194, topPos + 90, 0, 0, 32, 32, 32, 32);
             graphics.blit(ICON_NABORY, this.leftPos + 114, this.topPos + 90, 0, 0, 32, 32, 32, 32);
         }
 
@@ -1081,6 +1115,7 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
             graphics.drawString(this.font, "Маркет", 112, 67, 0xFFFFFF);
             graphics.drawString(this.font, "Казино", 192, 67, 0xFFFFFF);
             graphics.drawString(this.font, "Экипаж", 33, 127, 0xFFFFFF);
+            graphics.drawCenteredString(font, "Инвестиции", 210, 127, 0xFFFFFF);
             graphics.drawString(this.font, "Наборы", 112, 127, 0xFFFFFF);
             return;
         }

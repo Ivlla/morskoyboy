@@ -4,6 +4,11 @@ import org.acivllas.morskoyboy.MorskoyBoy;
 import org.acivllas.morskoyboy.network.ClientboundTeamBalancePacket;
 
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.ListIterator;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
@@ -16,6 +21,31 @@ import java.util.Map;
 
 public class TeamBalancesData extends SavedData {
     private final Map<String, Integer> balances = new HashMap<>();
+
+    private record Deposit(String team, long due, int payout) {}
+    private final List<Deposit> deposits = new ArrayList<>();
+
+    public boolean invest(String team, int amount, InvestmentPlan plan, long now) {
+        long payout = plan.payout(amount);
+        if (amount <= 0 || amount > getBalance(team) || payout > Integer.MAX_VALUE) return false;
+        deposits.add(new Deposit(team, now + plan.minutes * 60_000L, (int) payout));
+        addBalance(team, -amount);
+        return true;
+    }
+
+    public void payMatureDeposits(ServerLevel level, long now) {
+        ListIterator<Deposit> entries = deposits.listIterator();
+        while (entries.hasNext()) {
+            Deposit deposit = entries.next();
+            if (deposit.due > now) continue;
+            int payment = Math.min(deposit.payout, Integer.MAX_VALUE - getBalance(deposit.team));
+            if (payment == 0) continue;
+            if (payment == deposit.payout) entries.remove();
+            else entries.set(new Deposit(deposit.team, deposit.due, deposit.payout - payment));
+            addBalance(deposit.team, payment);
+            syncToTeam(level, deposit.team);
+        }
+    }
 
     public TeamBalancesData() {
         balances.put("blue", 0);
@@ -43,7 +73,7 @@ public class TeamBalancesData extends SavedData {
         int balance = this.getBalance(teamLower);
         ClientboundTeamBalancePacket packet = new ClientboundTeamBalancePacket(balance);
 
-        level.players().forEach(player -> {
+        level.getServer().getPlayerList().getPlayers().forEach(player -> {
             PlayerTeam playerTeam = player.getScoreboard().getPlayersTeam(player.getScoreboardName());
             if (playerTeam != null && playerTeam.getName().toLowerCase().equals(teamLower)) {
                 MorskoyBoy.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
@@ -54,6 +84,15 @@ public class TeamBalancesData extends SavedData {
     @Override
     public CompoundTag save(CompoundTag tag) {
         balances.forEach((team, balance) -> tag.putInt(team, balance));
+        ListTag saved = new ListTag();
+        for (Deposit deposit : deposits) {
+            CompoundTag entry = new CompoundTag();
+            entry.putString("team", deposit.team);
+            entry.putLong("due", deposit.due);
+            entry.putInt("payout", deposit.payout);
+            saved.add(entry);
+        }
+        tag.put("Investments", saved);
         return tag;
     }
 
@@ -63,6 +102,10 @@ public class TeamBalancesData extends SavedData {
             if (tag.contains(team)) {
                 data.balances.put(team, tag.getInt(team));
             }
+        }
+        for (Tag item : tag.getList("Investments", Tag.TAG_COMPOUND)) {
+            CompoundTag entry = (CompoundTag) item;
+            data.deposits.add(new Deposit(entry.getString("team"), entry.getLong("due"), entry.getInt("payout")));
         }
         return data;
     }

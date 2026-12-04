@@ -1,6 +1,9 @@
 package org.acivllas.morskoyboy.network;
 
 import org.acivllas.morskoyboy.data.TeamBalancesData;
+import org.acivllas.morskoyboy.data.InvestmentPlan;
+import org.acivllas.morskoyboy.menu.TerminalMenu;
+import net.minecraft.network.chat.Component;
 import org.acivllas.morskoyboy.data.TeamRolesData;
 import org.acivllas.morskoyboy.delivery.DeliveryManager;
 import org.acivllas.morskoyboy.MorskoyBoy;
@@ -105,6 +108,20 @@ public class ServerboundTerminalActionPacket {
             // Добавлена передача роли в метод проверки командира
             if (!playerUuid.equals(rolesData.getCaptain(teamName)) && !rolesData.isCommander(teamName, role, playerUuid)) {
                 msg.rejectBet(player);
+                return;
+            }
+
+            InvestmentPlan plan = InvestmentPlan.fromAction(msg.actionType);
+            if (plan != null) {
+                if (!(player.containerMenu instanceof TerminalMenu menu) || !menu.getPos().equals(msg.pos)
+                        || !menu.stillValid(player)) return;
+                if (balanceData.invest(teamName, msg.value, plan, System.currentTimeMillis())) {
+                    balanceData.syncToTeam(player.serverLevel(), teamName);
+                    player.sendSystemMessage(Component.literal("Вклад открыт. Через " + plan.minutes
+                            + " мин команда получит $" + plan.payout(msg.value)));
+                } else {
+                    player.sendSystemMessage(Component.literal("Проверьте сумму вклада и доступный бюджет команды."));
+                }
                 return;
             }
 
