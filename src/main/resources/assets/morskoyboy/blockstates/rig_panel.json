@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,broken=false": {
+      "model": "morskoyboy:block/rig_panel"
+    },
+    "facing=east,broken=false": {
+      "model": "morskoyboy:block/rig_panel",
+      "y": 90
+    },
+    "facing=south,broken=false": {
+      "model": "morskoyboy:block/rig_panel",
+      "y": 180
+    },
+    "facing=west,broken=false": {
+      "model": "morskoyboy:block/rig_panel",
+      "y": 270
+    },
+    "facing=north,broken=true": {
+      "model": "morskoyboy:block/rig_panel_broken"
+    },
+    "facing=east,broken=true": {
+      "model": "morskoyboy:block/rig_panel_broken",
+      "y": 90
+    },
+    "facing=south,broken=true": {
+      "model": "morskoyboy:block/rig_panel_broken",
+      "y": 180
+    },
+    "facing=west,broken=true": {
+      "model": "morskoyboy:block/rig_panel_broken",
+      "y": 270
+    }
+  }
+}

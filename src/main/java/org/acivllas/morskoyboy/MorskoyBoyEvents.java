@@ -248,6 +248,9 @@ public class MorskoyBoyEvents {
 
             OreRespawnData respawnData = OreRespawnData.get(serverLevel);
             long gameTime = serverLevel.getGameTime();
+            if (gameTime % 20L == 0) {
+                TeamBalancesData.get(serverLevel).payMatureDeposits(serverLevel, System.currentTimeMillis());
+            }
             Iterator<OreRespawnData.RespawnEntry> iterator = respawnData.getScheduledRespawns().iterator();
             boolean changed = false;
 

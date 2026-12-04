@@ -1,6 +1,9 @@
 package org.acivllas.morskoyboy.network;
 
 import org.acivllas.morskoyboy.data.TeamBalancesData;
+import org.acivllas.morskoyboy.data.InvestmentPlan;
+import org.acivllas.morskoyboy.menu.TerminalMenu;
+import net.minecraft.network.chat.Component;
 import org.acivllas.morskoyboy.data.TeamRolesData;
 import org.acivllas.morskoyboy.delivery.DeliveryManager;
 import org.acivllas.morskoyboy.MorskoyBoy;
@@ -17,6 +20,22 @@ import java.util.function.Supplier;
 
 public class ServerboundTerminalActionPacket {
     public static final int MAX_BET = 1000;
+    public static final int PLAY_SLOTS = 2;
+    public static final int FIRST_ROULETTE_NUMBER = 11;
+
+    private boolean isCasinoAction() {
+        return actionType == PLAY_SLOTS || (actionType >= FIRST_ROULETTE_NUMBER && actionType < FIRST_ROULETTE_NUMBER + RouletteWheel.BET_COUNT);
+    }
+
+    private static void sendCasinoResult(ServerPlayer player, int first, int second, int third, int payout) {
+        MorskoyBoy.CHANNEL.send(net.minecraftforge.network.PacketDistributor.PLAYER.with(() -> player),
+                new ClientboundCasinoResultPacket(first, second, third, payout));
+    }
+
+    private void rejectBet(ServerPlayer player) {
+        if (isCasinoAction()) sendCasinoResult(player, 0, 0, 0, -1);
+    }
+
     private final int actionType;
     private final int value;
     private final BlockPos pos;
@@ -74,7 +93,10 @@ public class ServerboundTerminalActionPacket {
             if (player == null) return;
 
             PlayerTeam team = player.getScoreboard().getPlayersTeam(player.getScoreboardName());
-            if (team == null) return;
+            if (team == null) {
+                msg.rejectBet(player);
+                return;
+            }
 
             String teamName = team.getName().toLowerCase();
             TeamBalancesData balanceData = TeamBalancesData.get(player.level());
@@ -85,6 +107,21 @@ public class ServerboundTerminalActionPacket {
 
             // Добавлена передача роли в метод проверки командира
             if (!playerUuid.equals(rolesData.getCaptain(teamName)) && !rolesData.isCommander(teamName, role, playerUuid)) {
+                msg.rejectBet(player);
+                return;
+            }
+
+            InvestmentPlan plan = InvestmentPlan.fromAction(msg.actionType);
+            if (plan != null) {
+                if (!(player.containerMenu instanceof TerminalMenu menu) || !menu.getPos().equals(msg.pos)
+                        || !menu.stillValid(player)) return;
+                if (balanceData.invest(teamName, msg.value, plan, System.currentTimeMillis())) {
+                    balanceData.syncToTeam(player.serverLevel(), teamName);
+                    player.sendSystemMessage(Component.literal("Вклад открыт. Через " + plan.minutes
+                            + " мин команда получит $" + plan.payout(msg.value)));
+                } else {
+                    player.sendSystemMessage(Component.literal("Проверьте сумму вклада и доступный бюджет команды."));
+                }
                 return;
             }
 
@@ -170,53 +207,26 @@ public class ServerboundTerminalActionPacket {
                     deliveryManager.addDelivery(teamName, sbwEntityRegistryName, 1200, 0);
                 }
             }
+            // Older clients submit dozen or color bets using actions 5–10.
+            else if (msg.actionType >= 5 && msg.actionType <= 10) {
+                sendCasinoResult(player, 0, 0, 0, -1);
+            }
             // Казино
-            else if (msg.actionType == 2) {
+            else if (msg.isCasinoAction()) {
                 int bet = msg.value;
-                if (balanceData.getBalance(teamName) >= bet && bet > 0 && bet <= MAX_BET) {
-                    balanceData.addBalance(teamName, -bet);
-
-                    int[] slots = new int[3];
-                    net.minecraft.util.RandomSource rand = player.getRandom();
-                    double r = rand.nextDouble();
-
-                    int winAmount = 0;
-
-                    if (r < 0.01) {
-                        slots[0] = 0; slots[1] = 0; slots[2] = 0;
-                        winAmount = bet * 5;
-                    } else if (r < 0.03) {
-                        slots[0] = 1; slots[1] = 1; slots[2] = 1;
-                        winAmount = bet * 4;
-                    } else if (r < 0.08) {
-                        slots[0] = 2; slots[1] = 2; slots[2] = 2;
-                        winAmount = bet * 3;
-                    } else if (r < 0.18) {
-                        slots[0] = 3; slots[1] = 3; slots[2] = 3;
-                        winAmount = bet * 2;
-                    } else if (r < 0.30) {
-                        slots[0] = 4; slots[1] = 4; slots[2] = 4;
-                        winAmount = bet * 1;
-                    } else {
-                        slots[0] = rand.nextInt(5);
-                        slots[1] = rand.nextInt(5);
-                        slots[2] = rand.nextInt(5);
-
-                        while (slots[0] == slots[1] && slots[1] == slots[2]) {
-                            slots[2] = rand.nextInt(5);
-                        }
-                        winAmount = 0;
-                    }
-
-                    if (winAmount > 0) {
-                        balanceData.setBalance(teamName, (int) Math.min(Integer.MAX_VALUE, (long) balanceData.getBalance(teamName) + winAmount));
-                    }
-
-                    balanceData.syncToTeam(player.serverLevel(), teamName);
-
-                    MorskoyBoy.CHANNEL.send(net.minecraftforge.network.PacketDistributor.PLAYER.with(() -> player),
-                            new org.acivllas.morskoyboy.network.ClientboundCasinoResultPacket(slots[0], slots[1], slots[2], winAmount));
+                int balance = balanceData.getBalance(teamName);
+                if (bet <= 0 || bet > MAX_BET || bet > balance) {
+                    msg.rejectBet(player);
+                    return;
                 }
+
+                CasinoRound round = msg.actionType == PLAY_SLOTS
+                        ? CasinoRound.slots(player.getRandom()::nextInt)
+                        : CasinoRound.roulette(player.getRandom()::nextInt, RouletteWheel.betNumber(msg.actionType - FIRST_ROULETTE_NUMBER));
+                int payout = (int) (round.multiplier() * bet);
+                balanceData.setBalance(teamName, (int) Math.min(Integer.MAX_VALUE, (long) balance - bet + payout));
+                balanceData.syncToTeam(player.serverLevel(), teamName);
+                sendCasinoResult(player, round.first(), round.second(), round.third(), payout);
             }
             // Вывод наличных
             else if (msg.actionType == 4) {

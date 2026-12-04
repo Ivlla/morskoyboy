@@ -1,105 +1,124 @@
-[01дек.2026 17:45:33.111] [main/INFO] [cpw.mods.modlauncher.Launcher/MODLAUNCHER]: ModLauncher running: args [--username, Dev2, --launchTarget, forgeclientuserdev, --version, MOD_DEV, --assetIndex, 5, --assetsDir, C:\Users\shali\.gradle\caches\forge_gradle\assets, --gameDir, ., --fml.forgeVersion, 47.4.10, --fml.mcVersion, 1.20.1, --fml.forgeGroup, net.minecraftforge, --fml.mcpVersion, 20230612.114412, --mixin.config, morskoyboy.mixins.json]
-[01дек.2026 17:45:33.122] [main/INFO] [cpw.mods.modlauncher.Launcher/MODLAUNCHER]: ModLauncher 10.0.9+10.0.9+main.dcd20f30 starting: java version 17.0.19 by Eclipse Adoptium; OS Windows 10 arch amd64 version 10.0
-[01дек.2026 17:45:33.256] [main/INFO] [net.minecraftforge.fml.loading.ImmediateWindowHandler/]: Loading ImmediateWindowProvider fmlearlywindow
-[01дек.2026 17:45:33.790] [main/INFO] [EARLYDISPLAY/]: Trying GL version 4.6
-[01дек.2026 17:45:34.117] [main/INFO] [EARLYDISPLAY/]: Requested GL version 4.6 got version 4.6
-[01дек.2026 17:45:34.304] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.5 Source=union:/C:/Users/shali/.gradle/caches/modules-2/files-2.1/org.spongepowered/mixin/0.8.5/9d1c0c3a304ae6697ecd477218fa61b850bf57fc/mixin-0.8.5.jar%23128!/ Service=ModLauncher Env=CLIENT
-[01дек.2026 17:45:34.413] [pool-2-thread-1/INFO] [EARLYDISPLAY/]: GL info: NVIDIA GeForce RTX 3060/PCIe/SSE2 GL version 4.6.0 NVIDIA 616.56, NVIDIA Corporation
-[01дек.2026 17:45:34.644] [main/WARN] [net.minecraftforge.fml.loading.moddiscovery.ModFileParser/LOADING]: Mod file C:\Users\shali\.gradle\caches\modules-2\files-2.1\net.minecraftforge\javafmllanguage\1.20.1-47.4.10\ccc533c7dd67e0983217197d7549c8b49e7ab453\javafmllanguage-1.20.1-47.4.10.jar is missing mods.toml file
-[01дек.2026 17:45:34.648] [main/WARN] [net.minecraftforge.fml.loading.moddiscovery.ModFileParser/LOADING]: Mod file C:\Users\shali\.gradle\caches\modules-2\files-2.1\net.minecraftforge\lowcodelanguage\1.20.1-47.4.10\e9a2879fe3612ea34b9728ec2633304a1e67d480\lowcodelanguage-1.20.1-47.4.10.jar is missing mods.toml file
-[01дек.2026 17:45:34.656] [main/WARN] [net.minecraftforge.fml.loading.moddiscovery.ModFileParser/LOADING]: Mod file C:\Users\shali\.gradle\caches\modules-2\files-2.1\net.minecraftforge\mclanguage\1.20.1-47.4.10\ec5cefbbc65c67302b8fac317010faab85fa14b9\mclanguage-1.20.1-47.4.10.jar is missing mods.toml file
-[01дек.2026 17:45:34.662] [main/WARN] [net.minecraftforge.fml.loading.moddiscovery.ModFileParser/LOADING]: Mod file C:\Users\shali\.gradle\caches\modules-2\files-2.1\net.minecraftforge\fmlcore\1.20.1-47.4.10\94dae566be650566ea9115a1414ab76bfcf5a804\fmlcore-1.20.1-47.4.10.jar is missing mods.toml file
-[01дек.2026 17:45:34.987] [main/INFO] [net.minecraftforge.fml.loading.moddiscovery.JarInJarDependencyLocator/]: Found 1 dependencies adding them to mods collection
-[01дек.2026 17:45:38.831] [main/INFO] [mixin/]: Compatibility level set to JAVA_17
-[01дек.2026 17:45:38.840] [main/INFO] [cpw.mods.modlauncher.LaunchServiceHandler/MODLAUNCHER]: Launching target 'forgeclientuserdev' with arguments [--version, MOD_DEV, --gameDir, ., --assetsDir, C:\Users\shali\.gradle\caches\forge_gradle\assets, --username, Dev2, --assetIndex, 5]
-[01дек.2026 17:45:38.983] [main/WARN] [mixin/]: Reference map 'morskoyboy.refmap.json' for morskoyboy.mixins.json could not be read. If this is a development environment you can ignore this message
-[01дек.2026 17:45:39.342] [main/INFO] [mixin/]: Remapping refMap curios.refmap.json using C:\Users\shali\OneDrive\Desktop\MorskoyBoy\build\createSrgToMcp\output.srg
-[01дек.2026 17:45:39.343] [main/INFO] [mixin/]: Remapping refMap geckolib.refmap.json using C:\Users\shali\OneDrive\Desktop\MorskoyBoy\build\createSrgToMcp\output.srg
-[01дек.2026 17:45:39.357] [main/INFO] [mixin/]: Remapping refMap mixins.superbwarfare.refmap.json using C:\Users\shali\OneDrive\Desktop\MorskoyBoy\build\createSrgToMcp\output.srg
-[01дек.2026 17:45:45.159] [Datafixer Bootstrap/INFO] [com.mojang.datafixers.DataFixerBuilder/]: 188 Datafixer optimizations took 159 milliseconds
-[01дек.2026 17:45:46.998] [Render thread/WARN] [net.minecraft.server.packs.VanillaPackResourcesBuilder/]: Assets URL 'union:/C:/Users/shali/.gradle/caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.20.1-47.4.10_mapped_official_1.20.1/forge-1.20.1-47.4.10_mapped_official_1.20.1-recomp.jar%23191!/assets/.mcassetsroot' uses unexpected schema
-[01дек.2026 17:45:46.999] [Render thread/WARN] [net.minecraft.server.packs.VanillaPackResourcesBuilder/]: Assets URL 'union:/C:/Users/shali/.gradle/caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.20.1-47.4.10_mapped_official_1.20.1/forge-1.20.1-47.4.10_mapped_official_1.20.1-recomp.jar%23191!/data/.mcassetsroot' uses unexpected schema
-[01дек.2026 17:45:47.025] [Render thread/INFO] [com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService/]: Environment: authHost='https://authserver.mojang.com', accountsHost='https://api.mojang.com', sessionHost='https://sessionserver.mojang.com', servicesHost='https://api.minecraftservices.com', name='PROD'
-[01дек.2026 17:45:47.032] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Setting user: Dev2
-[01дек.2026 17:45:47.134] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Backend library: LWJGL version 3.3.1 build 7
-[01дек.2026 17:45:47.476] [modloading-worker-0/INFO] [net.minecraftforge.common.ForgeMod/FORGEMOD]: Forge mod loading, version 47.4.10, for MC 1.20.1 with MCP 20230612.114412
-[01дек.2026 17:45:47.476] [modloading-worker-0/INFO] [net.minecraftforge.common.MinecraftForge/FORGE]: MinecraftForge v47.4.10 Initialized
-[01дек.2026 17:45:49.248] [Render thread/INFO] [net.minecraftforge.gametest.ForgeGameTestHooks/]: Enabled Gametest Namespaces: [morskoyboy]
-[01дек.2026 17:45:49.682] [Render thread/INFO] [net.minecraft.server.packs.resources.ReloadableResourceManager/]: Reloading ResourceManager: vanilla, mod_resources
-[01дек.2026 17:45:49.970] [Worker-Main-14/WARN] [voicechat/]: [voicechat/Voicechat] Running in debug mode - Don't leave this enabled in production!
-[01дек.2026 17:45:49.972] [Worker-Main-14/INFO] [voicechat/]: [voicechat/Voicechat] Compatibility version 18
-[01дек.2026 17:45:49.972] [Worker-Main-13/INFO] [net.minecraft.client.gui.font.providers.UnihexProvider/]: Found unifont_all_no_pua-15.0.06.hex, loading
-[01дек.2026 17:45:50.529] [Forge Version Check/INFO] [net.minecraftforge.fml.VersionChecker/]: [voicechat] Starting version check at https://update.maxhenkel.de/forge/voicechat
-[01дек.2026 17:45:50.644] [Worker-Main-14/INFO] [voicechat/]: [voicechat/PluginManager] Loading plugins
-[01дек.2026 17:45:50.669] [Worker-Main-14/INFO] [voicechat/]: [voicechat/PluginManager] Loaded 1 plugin(s)
-[01дек.2026 17:45:50.670] [Worker-Main-14/INFO] [voicechat/]: [voicechat/PluginManager] Initializing plugins
-[01дек.2026 17:45:50.680] [Worker-Main-14/INFO] [voicechat/]: [voicechat/PluginManager] Initialized 1 plugin(s)
-[01дек.2026 17:45:50.682] [Worker-Main-14/INFO] [voicechat/]: [voicechat/PluginManager] Registering events for 'morskoyboy'
-[01дек.2026 17:45:51.219] [Worker-Main-9/INFO] [com.atsuishio.superbwarfare.Mod/]: This Mod used to be made by MCreator!
-[01дек.2026 17:45:51.873] [Worker-Main-7/INFO] [voicechat/]: [voicechat/OpusManager] Loading Opus
-[01дек.2026 17:45:51.897] [Forge Version Check/INFO] [net.minecraftforge.fml.VersionChecker/]: [voicechat] Found status: OUTDATED Current: 1.20.1-2.5.27 Target: 1.20.1-2.6.27
-[01дек.2026 17:45:51.900] [Forge Version Check/INFO] [net.minecraftforge.fml.VersionChecker/]: [forge] Starting version check at https://files.minecraftforge.net/net/minecraftforge/forge/promotions_slim.json
-[01дек.2026 17:45:52.207] [Worker-Main-6/WARN] [net.minecraft.client.resources.model.ModelBakery/]: Exception loading blockstate definition: 'morskoyboy:blockstates/alarm_block.json' missing model for variant: 'morskoyboy:alarm_block#'
-[01дек.2026 17:45:52.208] [Worker-Main-6/WARN] [net.minecraft.client.resources.model.ModelBakery/]: Exception loading blockstate definition: 'morskoyboy:blockstates/oil_receiver.json' missing model for variant: 'morskoyboy:oil_receiver#facing=east'
-[01дек.2026 17:45:52.208] [Worker-Main-6/WARN] [net.minecraft.client.resources.model.ModelBakery/]: Exception loading blockstate definition: 'morskoyboy:blockstates/oil_receiver.json' missing model for variant: 'morskoyboy:oil_receiver#facing=south'
-[01дек.2026 17:45:52.208] [Worker-Main-6/WARN] [net.minecraft.client.resources.model.ModelBakery/]: Exception loading blockstate definition: 'morskoyboy:blockstates/oil_receiver.json' missing model for variant: 'morskoyboy:oil_receiver#facing=north'
-[01дек.2026 17:45:52.208] [Worker-Main-6/WARN] [net.minecraft.client.resources.model.ModelBakery/]: Exception loading blockstate definition: 'morskoyboy:blockstates/oil_receiver.json' missing model for variant: 'morskoyboy:oil_receiver#facing=west'
-[01дек.2026 17:45:52.208] [Worker-Main-6/WARN] [net.minecraft.client.resources.model.ModelBakery/]: Exception loading blockstate definition: 'morskoyboy:blockstates/team_flag.json' missing model for variant: 'morskoyboy:team_flag#'
-[01дек.2026 17:45:52.208] [Worker-Main-6/WARN] [net.minecraft.client.resources.model.ModelBakery/]: Exception loading blockstate definition: 'morskoyboy:blockstates/shelve_block.json' missing model for variant: 'morskoyboy:shelve_block#facing=south'
-[01дек.2026 17:45:52.208] [Worker-Main-6/WARN] [net.minecraft.client.resources.model.ModelBakery/]: Exception loading blockstate definition: 'morskoyboy:blockstates/shelve_block.json' missing model for variant: 'morskoyboy:shelve_block#facing=east'
-[01дек.2026 17:45:52.208] [Worker-Main-6/WARN] [net.minecraft.client.resources.model.ModelBakery/]: Exception loading blockstate definition: 'morskoyboy:blockstates/shelve_block.json' missing model for variant: 'morskoyboy:shelve_block#facing=north'
-[01дек.2026 17:45:52.208] [Worker-Main-6/WARN] [net.minecraft.client.resources.model.ModelBakery/]: Exception loading blockstate definition: 'morskoyboy:blockstates/shelve_block.json' missing model for variant: 'morskoyboy:shelve_block#facing=west'
-[01дек.2026 17:45:52.208] [Worker-Main-6/WARN] [net.minecraft.client.resources.model.ModelBakery/]: Exception loading blockstate definition: 'morskoyboy:blockstates/ore_receiver.json' missing model for variant: 'morskoyboy:ore_receiver#facing=north'
-[01дек.2026 17:45:52.208] [Worker-Main-6/WARN] [net.minecraft.client.resources.model.ModelBakery/]: Exception loading blockstate definition: 'morskoyboy:blockstates/ore_receiver.json' missing model for variant: 'morskoyboy:ore_receiver#facing=east'
-[01дек.2026 17:45:52.208] [Worker-Main-6/WARN] [net.minecraft.client.resources.model.ModelBakery/]: Exception loading blockstate definition: 'morskoyboy:blockstates/ore_receiver.json' missing model for variant: 'morskoyboy:ore_receiver#facing=west'
-[01дек.2026 17:45:52.208] [Worker-Main-6/WARN] [net.minecraft.client.resources.model.ModelBakery/]: Exception loading blockstate definition: 'morskoyboy:blockstates/ore_receiver.json' missing model for variant: 'morskoyboy:ore_receiver#facing=south'
-[01дек.2026 17:45:52.209] [Worker-Main-6/WARN] [net.minecraft.client.resources.model.ModelBakery/]: Exception loading blockstate definition: 'morskoyboy:blockstates/morskoyboystarttriger.json' missing model for variant: 'morskoyboy:morskoyboystarttriger#'
-[01дек.2026 17:45:52.209] [Worker-Main-6/WARN] [net.minecraft.client.resources.model.ModelBakery/]: Exception loading blockstate definition: 'morskoyboy:blockstates/terminal_block.json' missing model for variant: 'morskoyboy:terminal_block#facing=west'
-[01дек.2026 17:45:52.209] [Worker-Main-6/WARN] [net.minecraft.client.resources.model.ModelBakery/]: Exception loading blockstate definition: 'morskoyboy:blockstates/terminal_block.json' missing model for variant: 'morskoyboy:terminal_block#facing=east'
-[01дек.2026 17:45:52.209] [Worker-Main-6/WARN] [net.minecraft.client.resources.model.ModelBakery/]: Exception loading blockstate definition: 'morskoyboy:blockstates/terminal_block.json' missing model for variant: 'morskoyboy:terminal_block#facing=south'
-[01дек.2026 17:45:52.209] [Worker-Main-6/WARN] [net.minecraft.client.resources.model.ModelBakery/]: Exception loading blockstate definition: 'morskoyboy:blockstates/terminal_block.json' missing model for variant: 'morskoyboy:terminal_block#facing=north'
-[01дек.2026 17:45:52.222] [Worker-Main-6/WARN] [net.minecraft.client.resources.model.ModelBakery/]: Unable to load model: 'morskoyboy:alarm_block#inventory' referenced from: morskoyboy:alarm_block#inventory: java.io.FileNotFoundException: morskoyboy:models/item/alarm_block.json
-[01дек.2026 17:45:52.223] [Worker-Main-6/WARN] [net.minecraft.client.resources.model.ModelBakery/]: Unable to load model: 'morskoyboy:oil_receiver#inventory' referenced from: morskoyboy:oil_receiver#inventory: java.io.FileNotFoundException: morskoyboy:models/item/oil_receiver.json
-[01дек.2026 17:45:52.223] [Worker-Main-6/WARN] [net.minecraft.client.resources.model.ModelBakery/]: Unable to load model: 'morskoyboy:team_flag#inventory' referenced from: morskoyboy:team_flag#inventory: java.io.FileNotFoundException: morskoyboy:models/item/team_flag.json
-[01дек.2026 17:45:52.223] [Worker-Main-6/WARN] [net.minecraft.client.resources.model.ModelBakery/]: Unable to load model: 'morskoyboy:shelve_block#inventory' referenced from: morskoyboy:shelve_block#inventory: java.io.FileNotFoundException: morskoyboy:models/item/shelve_block.json
-[01дек.2026 17:45:52.223] [Worker-Main-6/WARN] [net.minecraft.client.resources.model.ModelBakery/]: Unable to load model: 'morskoyboy:ore_receiver#inventory' referenced from: morskoyboy:ore_receiver#inventory: java.io.FileNotFoundException: morskoyboy:models/item/ore_receiver.json
-[01дек.2026 17:45:52.223] [Worker-Main-6/WARN] [net.minecraft.client.resources.model.ModelBakery/]: Unable to load model: 'morskoyboy:morskoyboystarttriger#inventory' referenced from: morskoyboy:morskoyboystarttriger#inventory: java.io.FileNotFoundException: morskoyboy:models/item/morskoyboystarttriger.json
-[01дек.2026 17:45:52.223] [Worker-Main-6/WARN] [net.minecraft.client.resources.model.ModelBakery/]: Unable to load model: 'morskoyboy:terminal_block#inventory' referenced from: morskoyboy:terminal_block#inventory: java.io.FileNotFoundException: morskoyboy:models/item/terminal_block.json
-[01дек.2026 17:45:52.401] [Forge Version Check/INFO] [net.minecraftforge.fml.VersionChecker/]: [forge] Found status: OUTDATED Current: 47.4.10 Target: 47.4.28
-[01дек.2026 17:45:53.131] [Worker-Main-6/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing textures in model morskoyboy:walkie_talkie#inventory:
+[04дек.2026 12:43:32.465] [main/INFO] [cpw.mods.modlauncher.Launcher/MODLAUNCHER]: ModLauncher running: args [--username, Dev3, --launchTarget, forgeclientuserdev, --version, MOD_DEV, --assetIndex, 5, --assetsDir, C:\Users\shali\.gradle\caches\forge_gradle\assets, --gameDir, ., --fml.forgeVersion, 47.4.10, --fml.mcVersion, 1.20.1, --fml.forgeGroup, net.minecraftforge, --fml.mcpVersion, 20230612.114412, --mixin.config, morskoyboy.mixins.json]
+[04дек.2026 12:43:32.472] [main/INFO] [cpw.mods.modlauncher.Launcher/MODLAUNCHER]: ModLauncher 10.0.9+10.0.9+main.dcd20f30 starting: java version 17.0.19 by Eclipse Adoptium; OS Windows 10 arch amd64 version 10.0
+[04дек.2026 12:43:32.678] [main/INFO] [net.minecraftforge.fml.loading.ImmediateWindowHandler/]: Loading ImmediateWindowProvider fmlearlywindow
+[04дек.2026 12:43:32.844] [main/INFO] [EARLYDISPLAY/]: Trying GL version 4.6
+[04дек.2026 12:43:33.169] [main/INFO] [EARLYDISPLAY/]: Requested GL version 4.6 got version 4.6
+[04дек.2026 12:43:33.340] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.5 Source=union:/C:/Users/shali/.gradle/caches/modules-2/files-2.1/org.spongepowered/mixin/0.8.5/9d1c0c3a304ae6697ecd477218fa61b850bf57fc/mixin-0.8.5.jar%23128!/ Service=ModLauncher Env=CLIENT
+[04дек.2026 12:43:33.455] [pool-2-thread-1/INFO] [EARLYDISPLAY/]: GL info: NVIDIA GeForce RTX 3060/PCIe/SSE2 GL version 4.6.0 NVIDIA 616.56, NVIDIA Corporation
+[04дек.2026 12:43:34.902] [main/WARN] [net.minecraftforge.fml.loading.moddiscovery.ModFileParser/LOADING]: Mod file C:\Users\shali\.gradle\caches\modules-2\files-2.1\net.minecraftforge\javafmllanguage\1.20.1-47.4.10\ccc533c7dd67e0983217197d7549c8b49e7ab453\javafmllanguage-1.20.1-47.4.10.jar is missing mods.toml file
+[04дек.2026 12:43:34.905] [main/WARN] [net.minecraftforge.fml.loading.moddiscovery.ModFileParser/LOADING]: Mod file C:\Users\shali\.gradle\caches\modules-2\files-2.1\net.minecraftforge\lowcodelanguage\1.20.1-47.4.10\e9a2879fe3612ea34b9728ec2633304a1e67d480\lowcodelanguage-1.20.1-47.4.10.jar is missing mods.toml file
+[04дек.2026 12:43:34.911] [main/WARN] [net.minecraftforge.fml.loading.moddiscovery.ModFileParser/LOADING]: Mod file C:\Users\shali\.gradle\caches\modules-2\files-2.1\net.minecraftforge\mclanguage\1.20.1-47.4.10\ec5cefbbc65c67302b8fac317010faab85fa14b9\mclanguage-1.20.1-47.4.10.jar is missing mods.toml file
+[04дек.2026 12:43:34.916] [main/WARN] [net.minecraftforge.fml.loading.moddiscovery.ModFileParser/LOADING]: Mod file C:\Users\shali\.gradle\caches\modules-2\files-2.1\net.minecraftforge\fmlcore\1.20.1-47.4.10\94dae566be650566ea9115a1414ab76bfcf5a804\fmlcore-1.20.1-47.4.10.jar is missing mods.toml file
+[04дек.2026 12:43:35.157] [main/INFO] [net.minecraftforge.fml.loading.moddiscovery.JarInJarDependencyLocator/]: Found 1 dependencies adding them to mods collection
+[04дек.2026 12:43:38.817] [main/INFO] [mixin/]: Compatibility level set to JAVA_17
+[04дек.2026 12:43:38.831] [main/INFO] [cpw.mods.modlauncher.LaunchServiceHandler/MODLAUNCHER]: Launching target 'forgeclientuserdev' with arguments [--version, MOD_DEV, --gameDir, ., --assetsDir, C:\Users\shali\.gradle\caches\forge_gradle\assets, --username, Dev3, --assetIndex, 5]
+[04дек.2026 12:43:38.994] [main/WARN] [mixin/]: Reference map 'morskoyboy.refmap.json' for morskoyboy.mixins.json could not be read. If this is a development environment you can ignore this message
+[04дек.2026 12:43:39.924] [main/INFO] [mixin/]: Remapping refMap curios.refmap.json using D:\MorskoyBoy\build\createSrgToMcp\output.srg
+[04дек.2026 12:43:39.925] [main/INFO] [mixin/]: Remapping refMap geckolib.refmap.json using D:\MorskoyBoy\build\createSrgToMcp\output.srg
+[04дек.2026 12:43:39.936] [main/INFO] [mixin/]: Remapping refMap mixins.superbwarfare.refmap.json using D:\MorskoyBoy\build\createSrgToMcp\output.srg
+[04дек.2026 12:43:45.210] [Datafixer Bootstrap/INFO] [com.mojang.datafixers.DataFixerBuilder/]: 188 Datafixer optimizations took 129 milliseconds
+[04дек.2026 12:43:47.100] [Render thread/WARN] [net.minecraft.server.packs.VanillaPackResourcesBuilder/]: Assets URL 'union:/D:/MorskoyBoy/build/fg_cache/net/minecraftforge/forge/1.20.1-47.4.10_mapped_official_1.20.1/forge-1.20.1-47.4.10_mapped_official_1.20.1.jar%23191!/assets/.mcassetsroot' uses unexpected schema
+[04дек.2026 12:43:47.101] [Render thread/WARN] [net.minecraft.server.packs.VanillaPackResourcesBuilder/]: Assets URL 'union:/D:/MorskoyBoy/build/fg_cache/net/minecraftforge/forge/1.20.1-47.4.10_mapped_official_1.20.1/forge-1.20.1-47.4.10_mapped_official_1.20.1.jar%23191!/data/.mcassetsroot' uses unexpected schema
+[04дек.2026 12:43:47.131] [Render thread/INFO] [com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService/]: Environment: authHost='https://authserver.mojang.com', accountsHost='https://api.mojang.com', sessionHost='https://sessionserver.mojang.com', servicesHost='https://api.minecraftservices.com', name='PROD'
+[04дек.2026 12:43:47.140] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Setting user: Dev3
+[04дек.2026 12:43:47.266] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Backend library: LWJGL version 3.3.1 build 7
+[04дек.2026 12:43:47.681] [modloading-worker-0/INFO] [net.minecraftforge.common.ForgeMod/FORGEMOD]: Forge mod loading, version 47.4.10, for MC 1.20.1 with MCP 20230612.114412
+[04дек.2026 12:43:47.681] [modloading-worker-0/INFO] [net.minecraftforge.common.MinecraftForge/FORGE]: MinecraftForge v47.4.10 Initialized
+[04дек.2026 12:43:49.529] [Render thread/INFO] [net.minecraftforge.gametest.ForgeGameTestHooks/]: Enabled Gametest Namespaces: [morskoyboy]
+[04дек.2026 12:43:49.934] [Render thread/INFO] [net.minecraft.server.packs.resources.ReloadableResourceManager/]: Reloading ResourceManager: vanilla, mod_resources
+[04дек.2026 12:43:50.156] [Worker-Main-7/INFO] [net.minecraft.client.gui.font.providers.UnihexProvider/]: Found unifont_all_no_pua-15.0.06.hex, loading
+[04дек.2026 12:43:50.235] [Worker-Main-8/WARN] [voicechat/]: [voicechat/Voicechat] Running in debug mode - Don't leave this enabled in production!
+[04дек.2026 12:43:50.237] [Worker-Main-8/INFO] [voicechat/]: [voicechat/Voicechat] Compatibility version 18
+[04дек.2026 12:43:50.661] [Forge Version Check/INFO] [net.minecraftforge.fml.VersionChecker/]: [voicechat] Starting version check at https://update.maxhenkel.de/forge/voicechat
+[04дек.2026 12:43:50.761] [Worker-Main-8/INFO] [voicechat/]: [voicechat/PluginManager] Loading plugins
+[04дек.2026 12:43:50.830] [Worker-Main-8/INFO] [voicechat/]: [voicechat/PluginManager] Loaded 1 plugin(s)
+[04дек.2026 12:43:50.830] [Worker-Main-8/INFO] [voicechat/]: [voicechat/PluginManager] Initializing plugins
+[04дек.2026 12:43:50.907] [Worker-Main-8/INFO] [voicechat/]: [voicechat/PluginManager] Initialized 1 plugin(s)
+[04дек.2026 12:43:50.914] [Worker-Main-8/INFO] [voicechat/]: [voicechat/PluginManager] Registering events for 'morskoyboy'
+[04дек.2026 12:43:51.159] [Worker-Main-11/INFO] [com.atsuishio.superbwarfare.Mod/]: This Mod used to be made by MCreator!
+[04дек.2026 12:43:51.488] [Forge Version Check/INFO] [net.minecraftforge.fml.VersionChecker/]: [voicechat] Found status: OUTDATED Current: 1.20.1-2.5.27 Target: 1.20.1-2.6.27
+[04дек.2026 12:43:51.494] [Forge Version Check/INFO] [net.minecraftforge.fml.VersionChecker/]: [forge] Starting version check at https://files.minecraftforge.net/net/minecraftforge/forge/promotions_slim.json
+[04дек.2026 12:43:51.506] [Worker-Main-2/INFO] [voicechat/]: [voicechat/OpusManager] Loading Opus
+[04дек.2026 12:43:51.680] [Worker-Main-4/WARN] [net.minecraft.client.resources.model.ModelBakery/]: Exception loading blockstate definition: 'morskoyboy:blockstates/alarm_block.json' missing model for variant: 'morskoyboy:alarm_block#'
+[04дек.2026 12:43:51.681] [Worker-Main-4/WARN] [net.minecraft.client.resources.model.ModelBakery/]: Exception loading blockstate definition: 'morskoyboy:blockstates/team_flag.json' missing model for variant: 'morskoyboy:team_flag#'
+[04дек.2026 12:43:51.681] [Worker-Main-4/WARN] [net.minecraft.client.resources.model.ModelBakery/]: Exception loading blockstate definition: 'morskoyboy:blockstates/shelve_block.json' missing model for variant: 'morskoyboy:shelve_block#facing=south'
+[04дек.2026 12:43:51.681] [Worker-Main-4/WARN] [net.minecraft.client.resources.model.ModelBakery/]: Exception loading blockstate definition: 'morskoyboy:blockstates/shelve_block.json' missing model for variant: 'morskoyboy:shelve_block#facing=east'
+[04дек.2026 12:43:51.681] [Worker-Main-4/WARN] [net.minecraft.client.resources.model.ModelBakery/]: Exception loading blockstate definition: 'morskoyboy:blockstates/shelve_block.json' missing model for variant: 'morskoyboy:shelve_block#facing=north'
+[04дек.2026 12:43:51.681] [Worker-Main-4/WARN] [net.minecraft.client.resources.model.ModelBakery/]: Exception loading blockstate definition: 'morskoyboy:blockstates/shelve_block.json' missing model for variant: 'morskoyboy:shelve_block#facing=west'
+[04дек.2026 12:43:51.681] [Worker-Main-4/WARN] [net.minecraft.client.resources.model.ModelBakery/]: Exception loading blockstate definition: 'morskoyboy:blockstates/ore_receiver.json' missing model for variant: 'morskoyboy:ore_receiver#facing=north'
+[04дек.2026 12:43:51.681] [Worker-Main-4/WARN] [net.minecraft.client.resources.model.ModelBakery/]: Exception loading blockstate definition: 'morskoyboy:blockstates/ore_receiver.json' missing model for variant: 'morskoyboy:ore_receiver#facing=east'
+[04дек.2026 12:43:51.681] [Worker-Main-4/WARN] [net.minecraft.client.resources.model.ModelBakery/]: Exception loading blockstate definition: 'morskoyboy:blockstates/ore_receiver.json' missing model for variant: 'morskoyboy:ore_receiver#facing=west'
+[04дек.2026 12:43:51.681] [Worker-Main-4/WARN] [net.minecraft.client.resources.model.ModelBakery/]: Exception loading blockstate definition: 'morskoyboy:blockstates/ore_receiver.json' missing model for variant: 'morskoyboy:ore_receiver#facing=south'
+[04дек.2026 12:43:51.681] [Worker-Main-4/WARN] [net.minecraft.client.resources.model.ModelBakery/]: Exception loading blockstate definition: 'morskoyboy:blockstates/morskoyboystarttriger.json' missing model for variant: 'morskoyboy:morskoyboystarttriger#'
+[04дек.2026 12:43:51.681] [Worker-Main-4/WARN] [net.minecraft.client.resources.model.ModelBakery/]: Exception loading blockstate definition: 'morskoyboy:blockstates/terminal_block.json' missing model for variant: 'morskoyboy:terminal_block#facing=west'
+[04дек.2026 12:43:51.681] [Worker-Main-4/WARN] [net.minecraft.client.resources.model.ModelBakery/]: Exception loading blockstate definition: 'morskoyboy:blockstates/terminal_block.json' missing model for variant: 'morskoyboy:terminal_block#facing=east'
+[04дек.2026 12:43:51.681] [Worker-Main-4/WARN] [net.minecraft.client.resources.model.ModelBakery/]: Exception loading blockstate definition: 'morskoyboy:blockstates/terminal_block.json' missing model for variant: 'morskoyboy:terminal_block#facing=south'
+[04дек.2026 12:43:51.681] [Worker-Main-4/WARN] [net.minecraft.client.resources.model.ModelBakery/]: Exception loading blockstate definition: 'morskoyboy:blockstates/terminal_block.json' missing model for variant: 'morskoyboy:terminal_block#facing=north'
+[04дек.2026 12:43:51.692] [Worker-Main-4/WARN] [net.minecraft.client.resources.model.ModelBakery/]: Unable to load model: 'morskoyboy:alarm_block#inventory' referenced from: morskoyboy:alarm_block#inventory: java.io.FileNotFoundException: morskoyboy:models/item/alarm_block.json
+[04дек.2026 12:43:51.692] [Worker-Main-4/WARN] [net.minecraft.client.resources.model.ModelBakery/]: Unable to load model: 'morskoyboy:team_flag#inventory' referenced from: morskoyboy:team_flag#inventory: java.io.FileNotFoundException: morskoyboy:models/item/team_flag.json
+[04дек.2026 12:43:51.692] [Worker-Main-4/WARN] [net.minecraft.client.resources.model.ModelBakery/]: Unable to load model: 'morskoyboy:shelve_block#inventory' referenced from: morskoyboy:shelve_block#inventory: java.io.FileNotFoundException: morskoyboy:models/item/shelve_block.json
+[04дек.2026 12:43:51.693] [Worker-Main-4/WARN] [net.minecraft.client.resources.model.ModelBakery/]: Unable to load model: 'morskoyboy:ore_receiver#inventory' referenced from: morskoyboy:ore_receiver#inventory: java.io.FileNotFoundException: morskoyboy:models/item/ore_receiver.json
+[04дек.2026 12:43:51.693] [Worker-Main-4/WARN] [net.minecraft.client.resources.model.ModelBakery/]: Unable to load model: 'morskoyboy:morskoyboystarttriger#inventory' referenced from: morskoyboy:morskoyboystarttriger#inventory: java.io.FileNotFoundException: morskoyboy:models/item/morskoyboystarttriger.json
+[04дек.2026 12:43:51.693] [Worker-Main-4/WARN] [net.minecraft.client.resources.model.ModelBakery/]: Unable to load model: 'morskoyboy:terminal_block#inventory' referenced from: morskoyboy:terminal_block#inventory: java.io.FileNotFoundException: morskoyboy:models/item/terminal_block.json
+[04дек.2026 12:43:51.762] [Forge Version Check/INFO] [net.minecraftforge.fml.VersionChecker/]: [forge] Found status: OUTDATED Current: 47.4.10 Target: 47.4.28
+[04дек.2026 12:43:52.419] [Worker-Main-4/WARN] [net.minecraft.client.resources.model.ModelManager/]: Missing textures in model morskoyboy:walkie_talkie#inventory:
     minecraft:textures/atlas/blocks.png:morskoyboy:item/transceiver_glow
-[01дек.2026 17:45:54.489] [Render thread/WARN] [net.minecraft.client.sounds.SoundEngine/]: Missing sound for event: minecraft:item.goat_horn.play
-[01дек.2026 17:45:54.489] [Render thread/WARN] [net.minecraft.client.sounds.SoundEngine/]: Missing sound for event: minecraft:entity.goat.screaming.horn_break
-[01дек.2026 17:45:54.590] [Render thread/INFO] [com.mojang.blaze3d.audio.Library/]: OpenAL initialized on device OpenAL Soft on Динамики (USB PnP Audio Device)
-[01дек.2026 17:45:54.593] [Render thread/INFO] [net.minecraft.client.sounds.SoundEngine/SOUNDS]: Sound engine started
-[01дек.2026 17:45:54.790] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 8192x4096x4 minecraft:textures/atlas/blocks.png-atlas
-[01дек.2026 17:45:54.925] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 256x256x4 minecraft:textures/atlas/signs.png-atlas
-[01дек.2026 17:45:54.926] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x512x4 minecraft:textures/atlas/banner_patterns.png-atlas
-[01дек.2026 17:45:54.927] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x512x4 minecraft:textures/atlas/shield_patterns.png-atlas
-[01дек.2026 17:45:54.928] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 1024x1024x4 minecraft:textures/atlas/armor_trims.png-atlas
-[01дек.2026 17:45:54.933] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 256x256x4 minecraft:textures/atlas/chest.png-atlas
-[01дек.2026 17:45:54.937] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 128x64x4 minecraft:textures/atlas/decorated_pot.png-atlas
-[01дек.2026 17:45:54.937] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x256x4 minecraft:textures/atlas/beds.png-atlas
-[01дек.2026 17:45:54.938] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x256x4 minecraft:textures/atlas/shulker_boxes.png-atlas
-[01дек.2026 17:45:55.353] [Render thread/WARN] [net.minecraft.client.renderer.ShaderInstance/]: Shader rendertype_entity_translucent_emissive could not find sampler named Sampler2 in the specified shader program.
-[01дек.2026 17:45:55.420] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 1024x1024x0 minecraft:textures/atlas/particles.png-atlas
-[01дек.2026 17:45:55.423] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 256x256x0 minecraft:textures/atlas/paintings.png-atlas
-[01дек.2026 17:45:55.424] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 256x128x0 minecraft:textures/atlas/mob_effects.png-atlas
-[01дек.2026 17:45:55.779] [Realms Notification Availability checker #1/INFO] [com.mojang.realmsclient.client.RealmsClient/]: Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: 0
-[01дек.2026 17:46:14.834] [Render thread/INFO] [net.minecraftforge.registries.GameData/REGISTRIES]: Injecting existing registry data into this CLIENT instance
-[01дек.2026 17:46:16.271] [Worker-Main-9/ERROR] [net.minecraftforge.common.ForgeHooks/]: Couldn't parse element loot_tables:superbwarfare:grant_manual
+[04дек.2026 12:43:55.396] [Render thread/WARN] [net.minecraft.client.sounds.SoundEngine/]: Missing sound for event: minecraft:item.goat_horn.play
+[04дек.2026 12:43:55.396] [Render thread/WARN] [net.minecraft.client.sounds.SoundEngine/]: Missing sound for event: minecraft:entity.goat.screaming.horn_break
+[04дек.2026 12:43:55.506] [Render thread/INFO] [com.mojang.blaze3d.audio.Library/]: OpenAL initialized on device OpenAL Soft on Динамики (USB PnP Audio Device)
+[04дек.2026 12:43:55.507] [Render thread/INFO] [net.minecraft.client.sounds.SoundEngine/SOUNDS]: Sound engine started
+[04дек.2026 12:43:55.657] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 8192x4096x4 minecraft:textures/atlas/blocks.png-atlas
+[04дек.2026 12:43:55.741] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 256x256x4 minecraft:textures/atlas/signs.png-atlas
+[04дек.2026 12:43:55.741] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x512x4 minecraft:textures/atlas/shield_patterns.png-atlas
+[04дек.2026 12:43:55.742] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x512x4 minecraft:textures/atlas/banner_patterns.png-atlas
+[04дек.2026 12:43:55.742] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 1024x1024x4 minecraft:textures/atlas/armor_trims.png-atlas
+[04дек.2026 12:43:55.746] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 256x256x4 minecraft:textures/atlas/chest.png-atlas
+[04дек.2026 12:43:55.748] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 128x64x4 minecraft:textures/atlas/decorated_pot.png-atlas
+[04дек.2026 12:43:55.749] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x256x4 minecraft:textures/atlas/beds.png-atlas
+[04дек.2026 12:43:55.749] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x256x4 minecraft:textures/atlas/shulker_boxes.png-atlas
+[04дек.2026 12:43:56.038] [Render thread/WARN] [net.minecraft.client.renderer.ShaderInstance/]: Shader rendertype_entity_translucent_emissive could not find sampler named Sampler2 in the specified shader program.
+[04дек.2026 12:43:56.190] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 1024x1024x0 minecraft:textures/atlas/particles.png-atlas
+[04дек.2026 12:43:56.192] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 256x256x0 minecraft:textures/atlas/paintings.png-atlas
+[04дек.2026 12:43:56.192] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 256x128x0 minecraft:textures/atlas/mob_effects.png-atlas
+[04дек.2026 12:43:56.585] [Realms Notification Availability checker #1/INFO] [com.mojang.realmsclient.client.RealmsClient/]: Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: 0
+[04дек.2026 12:44:48.377] [Worker-Main-1/ERROR] [net.minecraft.world.level.storage.LevelStorageSource/]: Exception reading .\saves\New World (13)\level.dat
+java.io.IOException: Invalid tag id: 110
+	at net.minecraft.nbt.TagType$1.createException(TagType.java:58) ~[forge-1.20.1-47.4.10_mapped_official_1.20.1.jar%23191!/:?]
+	at net.minecraft.nbt.TagType$1.parse(TagType.java:68) ~[forge-1.20.1-47.4.10_mapped_official_1.20.1.jar%23191!/:?]
+	at net.minecraft.nbt.CompoundTag$1.parse(CompoundTag.java:83) ~[forge-1.20.1-47.4.10_mapped_official_1.20.1.jar%23191!/:?]
+	at net.minecraft.nbt.ListTag$1.parse(ListTag.java:74) ~[forge-1.20.1-47.4.10_mapped_official_1.20.1.jar%23191!/:?]
+	at net.minecraft.nbt.CompoundTag$1.parse(CompoundTag.java:83) ~[forge-1.20.1-47.4.10_mapped_official_1.20.1.jar%23191!/:?]
+	at net.minecraft.nbt.CompoundTag$1.parse(CompoundTag.java:83) ~[forge-1.20.1-47.4.10_mapped_official_1.20.1.jar%23191!/:?]
+	at net.minecraft.nbt.CompoundTag$1.parse(CompoundTag.java:83) ~[forge-1.20.1-47.4.10_mapped_official_1.20.1.jar%23191!/:?]
+	at net.minecraft.nbt.CompoundTag$1.parse(CompoundTag.java:83) ~[forge-1.20.1-47.4.10_mapped_official_1.20.1.jar%23191!/:?]
+	at net.minecraft.nbt.NbtIo.parse(NbtIo.java:129) ~[forge-1.20.1-47.4.10_mapped_official_1.20.1.jar%23191!/:?]
+	at net.minecraft.nbt.NbtIo.parseCompressed(NbtIo.java:48) ~[forge-1.20.1-47.4.10_mapped_official_1.20.1.jar%23191!/:?]
+	at net.minecraft.nbt.NbtIo.parseCompressed(NbtIo.java:41) ~[forge-1.20.1-47.4.10_mapped_official_1.20.1.jar%23191!/:?]
+	at net.minecraft.world.level.storage.LevelStorageSource.readLightweightData(LevelStorageSource.java:305) ~[forge-1.20.1-47.4.10_mapped_official_1.20.1.jar%23191!/:?]
+	at net.minecraft.world.level.storage.LevelStorageSource.lambda$levelSummaryReader$5(LevelStorageSource.java:266) ~[forge-1.20.1-47.4.10_mapped_official_1.20.1.jar%23191!/:?]
+	at net.minecraft.world.level.storage.LevelStorageSource.readLevelData(LevelStorageSource.java:202) ~[forge-1.20.1-47.4.10_mapped_official_1.20.1.jar%23191!/:?]
+	at net.minecraft.world.level.storage.LevelStorageSource.lambda$loadLevelSummaries$2(LevelStorageSource.java:171) ~[forge-1.20.1-47.4.10_mapped_official_1.20.1.jar%23191!/:?]
+	at java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1768) ~[?:?]
+	at java.util.concurrent.CompletableFuture$AsyncSupply.exec(CompletableFuture.java:1760) ~[?:?]
+	at java.util.concurrent.ForkJoinTask.doExec(ForkJoinTask.java:373) ~[?:?]
+	at java.util.concurrent.ForkJoinPool$WorkQueue.topLevelExec(ForkJoinPool.java:1182) ~[?:?]
+	at java.util.concurrent.ForkJoinPool.scan(ForkJoinPool.java:1655) ~[?:?]
+	at java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1622) ~[?:?]
+	at java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:165) ~[?:?]
+[04дек.2026 12:44:50.588] [Render thread/INFO] [net.minecraftforge.registries.GameData/REGISTRIES]: Injecting existing registry data into this CLIENT instance
+[04дек.2026 12:44:52.353] [Worker-Main-4/ERROR] [net.minecraftforge.common.ForgeHooks/]: Couldn't parse element loot_tables:superbwarfare:grant_manual
 com.google.gson.JsonSyntaxException: Expected name to be an item, was unknown string 'patchouli:guide_book'
-	at net.minecraft.util.GsonHelper.lambda$convertToItem$0(GsonHelper.java:116) ~[forge-1.20.1-47.4.10_mapped_official_1.20.1-recomp.jar%23191!/:?]
+	at net.minecraft.util.GsonHelper.lambda$convertToItem$0(GsonHelper.java:145) ~[forge-1.20.1-47.4.10_mapped_official_1.20.1.jar%23191!/:?]
 	at java.util.Optional.orElseThrow(Optional.java:403) ~[?:?]
-	at net.minecraft.util.GsonHelper.convertToItem(GsonHelper.java:115) ~[forge-1.20.1-47.4.10_mapped_official_1.20.1-recomp.jar%23191!/:?]
-	at net.minecraft.util.GsonHelper.getAsItem(GsonHelper.java:125) ~[forge-1.20.1-47.4.10_mapped_official_1.20.1-recomp.jar%23191!/:?]
-	at net.minecraft.world.level.storage.loot.entries.LootItem$Serializer.deserialize(LootItem.java:51) ~[forge-1.20.1-47.4.10_mapped_official_1.20.1-recomp.jar%23191!/:?]
-	at net.minecraft.world.level.storage.loot.entries.LootItem$Serializer.deserialize(LootItem.java:39) ~[forge-1.20.1-47.4.10_mapped_official_1.20.1-recomp.jar%23191!/:?]
-	at net.minecraft.world.level.storage.loot.entries.LootPoolSingletonContainer$Serializer.deserializeCustom(LootPoolSingletonContainer.java:138) ~[forge-1.20.1-47.4.10_mapped_official_1.20.1-recomp.jar%23191!/:?]
-	at net.minecraft.world.level.storage.loot.entries.LootPoolSingletonContainer$Serializer.deserializeCustom(LootPoolSingletonContainer.java:118) ~[forge-1.20.1-47.4.10_mapped_official_1.20.1-recomp.jar%23191!/:?]
-	at net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer$Serializer.deserialize(LootPoolEntryContainer.java:83) ~[forge-1.20.1-47.4.10_mapped_official_1.20.1-recomp.jar%23191!/:?]
-	at net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer$Serializer.deserialize(LootPoolEntryContainer.java:72) ~[forge-1.20.1-47.4.10_mapped_official_1.20.1-recomp.jar%23191!/:?]
-	at net.minecraft.world.level.storage.loot.GsonAdapterFactory$JsonAdapter.deserialize(GsonAdapterFactory.java:96) ~[forge-1.20.1-47.4.10_mapped_official_1.20.1-recomp.jar%23191!/:?]
+	at net.minecraft.util.GsonHelper.convertToItem(GsonHelper.java:145) ~[forge-1.20.1-47.4.10_mapped_official_1.20.1.jar%23191!/:?]
+	at net.minecraft.util.GsonHelper.getAsItem(GsonHelper.java:153) ~[forge-1.20.1-47.4.10_mapped_official_1.20.1.jar%23191!/:?]
+	at net.minecraft.world.level.storage.loot.entries.LootItem$Serializer.deserialize(LootItem.java:55) ~[forge-1.20.1-47.4.10_mapped_official_1.20.1.jar%23191!/:?]
+	at net.minecraft.world.level.storage.loot.entries.LootItem$Serializer.deserialize(LootItem.java:40) ~[forge-1.20.1-47.4.10_mapped_official_1.20.1.jar%23191!/:?]
+	at net.minecraft.world.level.storage.loot.entries.LootPoolSingletonContainer$Serializer.deserializeCustom(LootPoolSingletonContainer.java:151) ~[forge-1.20.1-47.4.10_mapped_official_1.20.1.jar%23191!/:?]
+	at net.minecraft.world.level.storage.loot.entries.LootPoolSingletonContainer$Serializer.deserializeCustom(LootPoolSingletonContainer.java:129) ~[forge-1.20.1-47.4.10_mapped_official_1.20.1.jar%23191!/:?]
+	at net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer$Serializer.deserialize(LootPoolEntryContainer.java:86) ~[forge-1.20.1-47.4.10_mapped_official_1.20.1.jar%23191!/:?]
+	at net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer$Serializer.deserialize(LootPoolEntryContainer.java:74) ~[forge-1.20.1-47.4.10_mapped_official_1.20.1.jar%23191!/:?]
+	at net.minecraft.world.level.storage.loot.GsonAdapterFactory$JsonAdapter.deserialize(GsonAdapterFactory.java:102) ~[forge-1.20.1-47.4.10_mapped_official_1.20.1.jar%23191!/:?]
 	at com.google.gson.internal.bind.TreeTypeAdapter.read(TreeTypeAdapter.java:76) ~[gson-2.10.jar%23130!/:?]
 	at com.google.gson.internal.bind.TypeAdapterRuntimeTypeWrapper.read(TypeAdapterRuntimeTypeWrapper.java:40) ~[gson-2.10.jar%23130!/:?]
 	at com.google.gson.internal.bind.ArrayTypeAdapter.read(ArrayTypeAdapter.java:72) ~[gson-2.10.jar%23130!/:?]
@@ -107,10 +126,10 @@ com.google.gson.JsonSyntaxException: Expected name to be an item, was unknown st
 	at com.google.gson.Gson.fromJson(Gson.java:1319) ~[gson-2.10.jar%23130!/:?]
 	at com.google.gson.Gson.fromJson(Gson.java:1290) ~[gson-2.10.jar%23130!/:?]
 	at com.google.gson.internal.bind.TreeTypeAdapter$GsonContextImpl.deserialize(TreeTypeAdapter.java:179) ~[gson-2.10.jar%23130!/:?]
-	at net.minecraft.util.GsonHelper.convertToObject(GsonHelper.java:383) ~[forge-1.20.1-47.4.10_mapped_official_1.20.1-recomp.jar%23191!/:?]
-	at net.minecraft.util.GsonHelper.getAsObject(GsonHelper.java:391) ~[forge-1.20.1-47.4.10_mapped_official_1.20.1-recomp.jar%23191!/:?]
-	at net.minecraft.world.level.storage.loot.LootPool$Serializer.deserialize(LootPool.java:192) ~[forge-1.20.1-47.4.10_mapped_official_1.20.1-recomp.jar%23191!/:?]
-	at net.minecraft.world.level.storage.loot.LootPool$Serializer.deserialize(LootPool.java:189) ~[forge-1.20.1-47.4.10_mapped_official_1.20.1-recomp.jar%23191!/:?]
+	at net.minecraft.util.GsonHelper.convertToObject(GsonHelper.java:463) ~[forge-1.20.1-47.4.10_mapped_official_1.20.1.jar%23191!/:?]
+	at net.minecraft.util.GsonHelper.getAsObject(GsonHelper.java:471) ~[forge-1.20.1-47.4.10_mapped_official_1.20.1.jar%23191!/:?]
+	at net.minecraft.world.level.storage.loot.LootPool$Serializer.deserialize(LootPool.java:192) ~[forge-1.20.1-47.4.10_mapped_official_1.20.1.jar%23191!/:?]
+	at net.minecraft.world.level.storage.loot.LootPool$Serializer.deserialize(LootPool.java:189) ~[forge-1.20.1-47.4.10_mapped_official_1.20.1.jar%23191!/:?]
 	at com.google.gson.internal.bind.TreeTypeAdapter.read(TreeTypeAdapter.java:76) ~[gson-2.10.jar%23130!/:?]
 	at com.google.gson.internal.bind.TypeAdapterRuntimeTypeWrapper.read(TypeAdapterRuntimeTypeWrapper.java:40) ~[gson-2.10.jar%23130!/:?]
 	at com.google.gson.internal.bind.ArrayTypeAdapter.read(ArrayTypeAdapter.java:72) ~[gson-2.10.jar%23130!/:?]
@@ -118,20 +137,20 @@ com.google.gson.JsonSyntaxException: Expected name to be an item, was unknown st
 	at com.google.gson.Gson.fromJson(Gson.java:1319) ~[gson-2.10.jar%23130!/:?]
 	at com.google.gson.Gson.fromJson(Gson.java:1290) ~[gson-2.10.jar%23130!/:?]
 	at com.google.gson.internal.bind.TreeTypeAdapter$GsonContextImpl.deserialize(TreeTypeAdapter.java:179) ~[gson-2.10.jar%23130!/:?]
-	at net.minecraft.util.GsonHelper.convertToObject(GsonHelper.java:383) ~[forge-1.20.1-47.4.10_mapped_official_1.20.1-recomp.jar%23191!/:?]
-	at net.minecraft.util.GsonHelper.getAsObject(GsonHelper.java:400) ~[forge-1.20.1-47.4.10_mapped_official_1.20.1-recomp.jar%23191!/:?]
-	at net.minecraft.world.level.storage.loot.LootTable$Serializer.deserialize(LootTable.java:294) ~[forge-1.20.1-47.4.10_mapped_official_1.20.1-recomp.jar%23191!/:?]
-	at net.minecraft.world.level.storage.loot.LootTable$Serializer.deserialize(LootTable.java:291) ~[forge-1.20.1-47.4.10_mapped_official_1.20.1-recomp.jar%23191!/:?]
+	at net.minecraft.util.GsonHelper.convertToObject(GsonHelper.java:463) ~[forge-1.20.1-47.4.10_mapped_official_1.20.1.jar%23191!/:?]
+	at net.minecraft.util.GsonHelper.getAsObject(GsonHelper.java:481) ~[forge-1.20.1-47.4.10_mapped_official_1.20.1.jar%23191!/:?]
+	at net.minecraft.world.level.storage.loot.LootTable$Serializer.deserialize(LootTable.java:294) ~[forge-1.20.1-47.4.10_mapped_official_1.20.1.jar%23191!/:?]
+	at net.minecraft.world.level.storage.loot.LootTable$Serializer.deserialize(LootTable.java:291) ~[forge-1.20.1-47.4.10_mapped_official_1.20.1.jar%23191!/:?]
 	at com.google.gson.internal.bind.TreeTypeAdapter.read(TreeTypeAdapter.java:76) ~[gson-2.10.jar%23130!/:?]
 	at com.google.gson.Gson.fromJson(Gson.java:1214) ~[gson-2.10.jar%23130!/:?]
 	at com.google.gson.Gson.fromJson(Gson.java:1319) ~[gson-2.10.jar%23130!/:?]
 	at com.google.gson.Gson.fromJson(Gson.java:1261) ~[gson-2.10.jar%23130!/:?]
-	at net.minecraftforge.common.ForgeHooks.loadLootTable(ForgeHooks.java:874) ~[forge-1.20.1-47.4.10_mapped_official_1.20.1-recomp.jar%23190%23197!/:?]
-	at net.minecraftforge.common.ForgeHooks.lambda$getLootTableDeserializer$3(ForgeHooks.java:851) ~[forge-1.20.1-47.4.10_mapped_official_1.20.1-recomp.jar%23190%23197!/:?]
-	at net.minecraft.world.level.storage.loot.LootDataType.deserialize(LootDataType.java:45) ~[forge-1.20.1-47.4.10_mapped_official_1.20.1-recomp.jar%23191!/:?]
-	at net.minecraft.world.level.storage.loot.LootDataManager.lambda$scheduleElementParse$4(LootDataManager.java:56) ~[forge-1.20.1-47.4.10_mapped_official_1.20.1-recomp.jar%23191!/:?]
+	at net.minecraftforge.common.ForgeHooks.loadLootTable(ForgeHooks.java:872) ~[forge-1.20.1-47.4.10_mapped_official_1.20.1.jar%23190%23197!/:?]
+	at net.minecraftforge.common.ForgeHooks.lambda$getLootTableDeserializer$3(ForgeHooks.java:849) ~[forge-1.20.1-47.4.10_mapped_official_1.20.1.jar%23190%23197!/:?]
+	at net.minecraft.world.level.storage.loot.LootDataType.deserialize(LootDataType.java:45) ~[forge-1.20.1-47.4.10_mapped_official_1.20.1.jar%23191!/:?]
+	at net.minecraft.world.level.storage.loot.LootDataManager.lambda$scheduleElementParse$4(LootDataManager.java:56) ~[forge-1.20.1-47.4.10_mapped_official_1.20.1.jar%23191!/:?]
 	at java.util.HashMap.forEach(HashMap.java:1421) ~[?:?]
-	at net.minecraft.world.level.storage.loot.LootDataManager.lambda$scheduleElementParse$5(LootDataManager.java:55) ~[forge-1.20.1-47.4.10_mapped_official_1.20.1-recomp.jar%23191!/:?]
+	at net.minecraft.world.level.storage.loot.LootDataManager.lambda$scheduleElementParse$5(LootDataManager.java:55) ~[forge-1.20.1-47.4.10_mapped_official_1.20.1.jar%23191!/:?]
 	at java.util.concurrent.CompletableFuture$AsyncRun.run(CompletableFuture.java:1804) ~[?:?]
 	at java.util.concurrent.CompletableFuture$AsyncRun.exec(CompletableFuture.java:1796) ~[?:?]
 	at java.util.concurrent.ForkJoinTask.doExec(ForkJoinTask.java:373) ~[?:?]
@@ -139,86 +158,168 @@ com.google.gson.JsonSyntaxException: Expected name to be an item, was unknown st
 	at java.util.concurrent.ForkJoinPool.scan(ForkJoinPool.java:1655) ~[?:?]
 	at java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1622) ~[?:?]
 	at java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:165) ~[?:?]
-[01дек.2026 17:46:16.407] [Render thread/INFO] [net.minecraft.world.item.crafting.RecipeManager/]: Loaded 8 recipes
-[01дек.2026 17:46:16.470] [Render thread/INFO] [net.minecraft.advancements.AdvancementList/]: Loaded 1589 advancements
-[01дек.2026 17:46:16.477] [Render thread/INFO] [top.theillusivec4.curios.Curios/]: Loaded 12 curio slots
-[01дек.2026 17:46:16.481] [Render thread/INFO] [top.theillusivec4.curios.Curios/]: Loaded 1 curio entities
-[01дек.2026 17:46:16.944] [Server thread/INFO] [net.minecraft.client.server.IntegratedServer/]: Starting integrated minecraft server version 1.20.1
-[01дек.2026 17:46:16.945] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Generating keypair
-[01дек.2026 17:46:17.408] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Preparing start region for dimension minecraft:overworld
-[01дек.2026 17:46:19.130] [Render thread/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 0%
-[01дек.2026 17:46:19.130] [Render thread/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 0%
-[01дек.2026 17:46:19.130] [Render thread/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 0%
-[01дек.2026 17:46:19.130] [Render thread/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 0%
-[01дек.2026 17:46:19.441] [Render thread/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 0%
-[01дек.2026 17:46:19.950] [Render thread/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 55%
-[01дек.2026 17:46:20.195] [Server thread/INFO] [net.minecraftforge.server.permission.PermissionAPI/]: Successfully initialized permission handler forge:default_handler
-[01дек.2026 17:46:20.200] [Render thread/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Time elapsed: 2778 ms
-[01дек.2026 17:46:20.214] [Server thread/DEBUG] [voicechat/]: [voicechat/PluginManager] Using default voicechat socket implementation
-[01дек.2026 17:46:20.239] [VoiceChatServerThread/INFO] [voicechat/]: [voicechat/Server] Voice chat server started at port 60073
-[01дек.2026 17:46:20.521] [Server thread/INFO] [net.minecraft.client.server.IntegratedServer/]: Changing view distance to 12, from 10
-[01дек.2026 17:46:20.523] [Server thread/INFO] [net.minecraft.client.server.IntegratedServer/]: Changing simulation distance to 12, from 0
-[01дек.2026 17:46:20.673] [Render thread/WARN] [io.netty.util.internal.SystemPropertyUtil/]: Unable to parse the boolean system property 'java.net.preferIPv6Addresses':system - using the default value: false
-[01дек.2026 17:46:21.336] [Netty Local Client IO #0/INFO] [net.minecraftforge.network.NetworkHooks/]: Connected to a modded server.
-[01дек.2026 17:46:21.424] [Server thread/INFO] [net.minecraft.server.players.PlayerList/]: Dev2[local:E:af97748a] logged in with entity id 86 at (-52.95339889738086, -55.505656185876106, 10.331090347871855)
-[01дек.2026 17:46:21.571] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Dev2 joined the game
-[01дек.2026 17:46:21.697] [Server thread/DEBUG] [voicechat/]: [voicechat/PlayerStateManager] Setting default state of Dev2: {disabled=false, disconnected=true, uuid=21cc3e25-481e-3cfa-8770-c5693a3e93a4, name=Dev2, group=null}
-[01дек.2026 17:46:22.386] [Render thread/INFO] [voicechat/]: [voicechat/ClientManager] Sending secret request to the server
-[01дек.2026 17:46:22.387] [Server thread/INFO] [voicechat/]: [voicechat/ServerVoiceEvents] Received secret request of Dev2 (18)
-[01дек.2026 17:46:22.387] [Server thread/DEBUG] [voicechat/]: [voicechat/PlayerStateManager] Sending initial states to Dev2
-[01дек.2026 17:46:22.387] [Server thread/DEBUG] [voicechat/]: [voicechat/ServerGroupManager] Synchronizing 0 groups with Dev2
-[01дек.2026 17:46:22.387] [Server thread/DEBUG] [voicechat/]: [voicechat/ServerCategoryManager] Synchronizing 0 volume categories with Dev2
-[01дек.2026 17:46:22.388] [Server thread/INFO] [voicechat/]: [voicechat/ServerVoiceEvents] Sent secret to Dev2
-[01дек.2026 17:46:23.039] [Render thread/INFO] [net.minecraft.advancements.AdvancementList/]: Loaded 46 advancements
-[01дек.2026 17:46:23.056] [Render thread/DEBUG] [voicechat/]: [voicechat/ClientPlayerStateManager] Received 1 state(s)
-[01дек.2026 17:46:23.067] [Render thread/INFO] [voicechat/]: [voicechat/ClientManager] Received secret
-[01дек.2026 17:46:23.068] [Render thread/INFO] [voicechat/]: [voicechat/ClientVoicechat] Connecting to voice chat server: '127.0.0.1:60073'
-[01дек.2026 17:46:23.069] [Render thread/DEBUG] [voicechat/]: [voicechat/ClientPluginManager] Using default voicechat client socket implementation
-[01дек.2026 17:46:23.070] [VoiceChatAuthenticationThread/INFO] [voicechat/]: [voicechat/AuthThread] Trying to authenticate voice chat connection
-[01дек.2026 17:46:23.078] [VoiceChatPacketProcessingThread/INFO] [voicechat/]: [voicechat/ProcessThread] Successfully authenticated player 21cc3e25-481e-3cfa-8770-c5693a3e93a4
-[01дек.2026 17:46:23.079] [VoiceChatConnectionThread/INFO] [voicechat/]: [voicechat/ClientVoicechatConnection] Server acknowledged authentication
-[01дек.2026 17:46:24.078] [VoiceChatAuthenticationThread/INFO] [voicechat/]: [voicechat/AuthThread] Trying to validate voice chat connection
-[01дек.2026 17:46:24.100] [VoiceChatPacketProcessingThread/INFO] [voicechat/]: [voicechat/ProcessThread] Successfully validated connection of player 21cc3e25-481e-3cfa-8770-c5693a3e93a4
-[01дек.2026 17:46:24.102] [VoiceChatPacketProcessingThread/DEBUG] [voicechat/]: [voicechat/PlayerStateManager] Set state of Dev2 to connected: {disabled=false, disconnected=false, uuid=21cc3e25-481e-3cfa-8770-c5693a3e93a4, name=Dev2, group=null}
-[01дек.2026 17:46:24.105] [VoiceChatPacketProcessingThread/INFO] [voicechat/]: [voicechat/ProcessThread] Player Dev2 (21cc3e25-481e-3cfa-8770-c5693a3e93a4) successfully connected to voice chat
-[01дек.2026 17:46:24.105] [Render thread/DEBUG] [voicechat/]: [voicechat/ClientPlayerStateManager] Got state for Dev2: {disabled=false, disconnected=false, uuid=21cc3e25-481e-3cfa-8770-c5693a3e93a4, name=Dev2, group=null}
-[01дек.2026 17:46:24.106] [VoiceChatConnectionThread/INFO] [voicechat/]: [voicechat/ClientVoicechatConnection] Server acknowledged connection check
-[01дек.2026 17:46:24.107] [VoiceChatConnectionThread/DEBUG] [voicechat/]: [voicechat/ClientPlayerStateManager] Sent own state to server: disabled=false
-[01дек.2026 17:46:24.107] [Server thread/DEBUG] [voicechat/]: [voicechat/PlayerStateManager] Got state of Dev2: {disabled=false, disconnected=false, uuid=21cc3e25-481e-3cfa-8770-c5693a3e93a4, name=Dev2, group=null}
-[01дек.2026 17:46:24.124] [Render thread/DEBUG] [voicechat/]: [voicechat/ClientPlayerStateManager] Got state for Dev2: {disabled=false, disconnected=false, uuid=21cc3e25-481e-3cfa-8770-c5693a3e93a4, name=Dev2, group=null}
-[01дек.2026 17:46:36.476] [Server thread/WARN] [net.minecraft.server.MinecraftServer/]: Can't keep up! Is the server overloaded? Running 8858ms or 177 ticks behind
-[01дек.2026 17:47:52.299] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev2: Set own game mode to Creative Mode]
-[01дек.2026 17:47:52.310] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Set own game mode to Creative Mode
-[01дек.2026 17:48:06.229] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev2: Gave 1 [block.morskoyboy.oil_eruption_block] to Dev2]
-[01дек.2026 17:48:06.235] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Gave 1 [block.morskoyboy.oil_eruption_block] to Dev2
-[01дек.2026 17:48:14.240] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev2: Gave 1 [block.morskoyboy.oil_barrel] to Dev2]
-[01дек.2026 17:48:14.240] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Gave 1 [block.morskoyboy.oil_barrel] to Dev2
-[01дек.2026 17:48:15.133] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] [Скважина] Вы успешно наполнили бочку нефтью!
-[01дек.2026 17:48:16.880] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] [Скважина] Нефть еще не накопилась! Ожидание: 04:58
-[01дек.2026 17:48:30.000] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Dev2 has made the advancement [Hot Stuff]
-[01дек.2026 17:48:30.008] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Dev2 has made the advancement [Hot Stuff]
-[01дек.2026 17:48:30.036] [Render thread/INFO] [net.minecraft.advancements.AdvancementList/]: Loaded 53 advancements
-[01дек.2026 17:48:38.585] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Stopping!
-[01дек.2026 17:48:38.613] [Render thread/INFO] [voicechat/]: [voicechat/ClientVoicechat] Clearing audio channels
-[01дек.2026 17:48:38.627] [Server thread/INFO] [net.minecraft.server.network.ServerGamePacketListenerImpl/]: Dev2 lost connection: Disconnected
-[01дек.2026 17:48:38.627] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Dev2 left the game
-[01дек.2026 17:48:38.628] [Render thread/INFO] [voicechat/]: [voicechat/ClientVoicechat] Stopping microphone thread
-[01дек.2026 17:48:38.628] [Server thread/DEBUG] [voicechat/]: [voicechat/PlayerStateManager] Removing state of Dev2
-[01дек.2026 17:48:38.631] [Server thread/INFO] [voicechat/]: [voicechat/ServerVoiceEvents] Disconnecting client Dev2
-[01дек.2026 17:48:38.645] [Render thread/DEBUG] [voicechat/]: [voicechat/ALMicrophone] Clearing 511 samples
-[01дек.2026 17:48:38.647] [Server thread/INFO] [net.minecraft.server.network.ServerGamePacketListenerImpl/]: Stopping singleplayer server as player logged out
-[01дек.2026 17:48:38.662] [Render thread/INFO] [voicechat/]: [voicechat/ClientVoicechatConnection] Disconnecting voicechat
-[01дек.2026 17:48:38.663] [Render thread/DEBUG] [voicechat/]: [voicechat/ClientPlayerStateManager] Sent own state to server: disabled=true
-[01дек.2026 17:48:38.691] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Stopping server
-[01дек.2026 17:48:38.691] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving players
-[01дек.2026 17:48:38.691] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving worlds
-[01дек.2026 17:48:39.370] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
-[01дек.2026 17:48:58.116] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
-[01дек.2026 17:48:58.122] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
-[01дек.2026 17:48:58.332] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: ThreadedAnvilChunkStorage (New World (11)): All chunks are saved
-[01дек.2026 17:48:58.332] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
-[01дек.2026 17:48:58.332] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
-[01дек.2026 17:48:58.332] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: ThreadedAnvilChunkStorage: All dimensions are saved
-[01дек.2026 17:48:58.355] [Server thread/DEBUG] [voicechat/]: [voicechat/ClientPlayerStateManager] Sent own state to server: disabled=true
-[01дек.2026 17:48:58.461] [Server thread/DEBUG] [voicechat/]: [voicechat/ClientPlayerStateManager] Sent own state to server: disabled=true
-[01дек.2026 17:48:58.461] [Server thread/DEBUG] [voicechat/]: [voicechat/ClientPlayerStateManager] Sent own state to server: disabled=true
+[04дек.2026 12:44:52.493] [Render thread/INFO] [net.minecraft.world.item.crafting.RecipeManager/]: Loaded 8 recipes
+[04дек.2026 12:44:52.584] [Render thread/INFO] [net.minecraft.advancements.AdvancementList/]: Loaded 1589 advancements
+[04дек.2026 12:44:52.593] [Render thread/INFO] [top.theillusivec4.curios.Curios/]: Loaded 12 curio slots
+[04дек.2026 12:44:52.598] [Render thread/INFO] [top.theillusivec4.curios.Curios/]: Loaded 1 curio entities
+[04дек.2026 12:44:53.083] [Server thread/INFO] [net.minecraft.client.server.IntegratedServer/]: Starting integrated minecraft server version 1.20.1
+[04дек.2026 12:44:53.083] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Generating keypair
+[04дек.2026 12:44:53.492] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Preparing start region for dimension minecraft:overworld
+[04дек.2026 12:44:54.273] [Render thread/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 0%
+[04дек.2026 12:44:54.273] [Render thread/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 0%
+[04дек.2026 12:44:54.513] [Render thread/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 0%
+[04дек.2026 12:44:55.011] [Render thread/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 6%
+[04дек.2026 12:44:55.508] [Render thread/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 33%
+[04дек.2026 12:44:55.821] [Server thread/INFO] [net.minecraftforge.server.permission.PermissionAPI/]: Successfully initialized permission handler forge:default_handler
+[04дек.2026 12:44:55.822] [Render thread/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Time elapsed: 2321 ms
+[04дек.2026 12:44:55.831] [Server thread/DEBUG] [voicechat/]: [voicechat/PluginManager] Using default voicechat socket implementation
+[04дек.2026 12:44:55.848] [VoiceChatServerThread/INFO] [voicechat/]: [voicechat/Server] Voice chat server started at port 57908
+[04дек.2026 12:44:56.127] [Server thread/INFO] [net.minecraft.client.server.IntegratedServer/]: Changing view distance to 12, from 10
+[04дек.2026 12:44:56.129] [Server thread/INFO] [net.minecraft.client.server.IntegratedServer/]: Changing simulation distance to 12, from 0
+[04дек.2026 12:44:56.295] [Render thread/WARN] [io.netty.util.internal.SystemPropertyUtil/]: Unable to parse the boolean system property 'java.net.preferIPv6Addresses':system - using the default value: false
+[04дек.2026 12:44:57.045] [Netty Local Client IO #0/INFO] [net.minecraftforge.network.NetworkHooks/]: Connected to a modded server.
+[04дек.2026 12:44:57.098] [Server thread/INFO] [net.minecraft.server.players.PlayerList/]: Dev3[local:E:97f53850] logged in with entity id 24 at (21.60694387020443, -60.0, 1.0585427510087613)
+[04дек.2026 12:44:57.181] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Dev3 joined the game
+[04дек.2026 12:44:57.272] [Server thread/DEBUG] [voicechat/]: [voicechat/PlayerStateManager] Setting default state of Dev3: {disabled=false, disconnected=true, uuid=1509e314-2d7b-365a-bf72-c0cfae062d80, name=Dev3, group=null}
+[04дек.2026 12:44:57.539] [Render thread/INFO] [voicechat/]: [voicechat/ClientManager] Sending secret request to the server
+[04дек.2026 12:44:57.541] [Server thread/INFO] [voicechat/]: [voicechat/ServerVoiceEvents] Received secret request of Dev3 (18)
+[04дек.2026 12:44:57.541] [Server thread/DEBUG] [voicechat/]: [voicechat/PlayerStateManager] Sending initial states to Dev3
+[04дек.2026 12:44:57.541] [Server thread/DEBUG] [voicechat/]: [voicechat/ServerGroupManager] Synchronizing 0 groups with Dev3
+[04дек.2026 12:44:57.541] [Server thread/DEBUG] [voicechat/]: [voicechat/ServerCategoryManager] Synchronizing 0 volume categories with Dev3
+[04дек.2026 12:44:57.543] [Server thread/INFO] [voicechat/]: [voicechat/ServerVoiceEvents] Sent secret to Dev3
+[04дек.2026 12:44:57.964] [Render thread/INFO] [net.minecraft.advancements.AdvancementList/]: Loaded 40 advancements
+[04дек.2026 12:44:57.967] [Render thread/DEBUG] [voicechat/]: [voicechat/ClientPlayerStateManager] Received 1 state(s)
+[04дек.2026 12:44:57.978] [Render thread/INFO] [voicechat/]: [voicechat/ClientManager] Received secret
+[04дек.2026 12:44:57.979] [Render thread/INFO] [voicechat/]: [voicechat/ClientVoicechat] Connecting to voice chat server: '127.0.0.1:57908'
+[04дек.2026 12:44:57.982] [Render thread/DEBUG] [voicechat/]: [voicechat/ClientPluginManager] Using default voicechat client socket implementation
+[04дек.2026 12:44:57.983] [VoiceChatAuthenticationThread/INFO] [voicechat/]: [voicechat/AuthThread] Trying to authenticate voice chat connection
+[04дек.2026 12:44:57.992] [VoiceChatPacketProcessingThread/INFO] [voicechat/]: [voicechat/ProcessThread] Successfully authenticated player 1509e314-2d7b-365a-bf72-c0cfae062d80
+[04дек.2026 12:44:57.993] [VoiceChatConnectionThread/INFO] [voicechat/]: [voicechat/ClientVoicechatConnection] Server acknowledged authentication
+[04дек.2026 12:44:58.835] [Server thread/INFO] [net.minecraft.client.server.IntegratedServer/]: Saving and pausing game...
+[04дек.2026 12:44:58.848] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[04дек.2026 12:44:58.966] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[04дек.2026 12:44:58.967] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[04дек.2026 12:44:58.992] [VoiceChatAuthenticationThread/INFO] [voicechat/]: [voicechat/AuthThread] Trying to validate voice chat connection
+[04дек.2026 12:44:58.993] [VoiceChatPacketProcessingThread/INFO] [voicechat/]: [voicechat/ProcessThread] Successfully validated connection of player 1509e314-2d7b-365a-bf72-c0cfae062d80
+[04дек.2026 12:44:58.994] [VoiceChatPacketProcessingThread/DEBUG] [voicechat/]: [voicechat/PlayerStateManager] Set state of Dev3 to connected: {disabled=false, disconnected=false, uuid=1509e314-2d7b-365a-bf72-c0cfae062d80, name=Dev3, group=null}
+[04дек.2026 12:44:58.998] [VoiceChatPacketProcessingThread/INFO] [voicechat/]: [voicechat/ProcessThread] Player Dev3 (1509e314-2d7b-365a-bf72-c0cfae062d80) successfully connected to voice chat
+[04дек.2026 12:44:59.000] [VoiceChatConnectionThread/INFO] [voicechat/]: [voicechat/ClientVoicechatConnection] Server acknowledged connection check
+[04дек.2026 12:44:59.001] [VoiceChatConnectionThread/DEBUG] [voicechat/]: [voicechat/ClientPlayerStateManager] Sent own state to server: disabled=false
+[04дек.2026 12:44:59.022] [Render thread/DEBUG] [voicechat/]: [voicechat/ClientPlayerStateManager] Got state for Dev3: {disabled=false, disconnected=false, uuid=1509e314-2d7b-365a-bf72-c0cfae062d80, name=Dev3, group=null}
+[04дек.2026 12:44:59.032] [Server thread/DEBUG] [voicechat/]: [voicechat/PlayerStateManager] Got state of Dev3: {disabled=false, disconnected=false, uuid=1509e314-2d7b-365a-bf72-c0cfae062d80, name=Dev3, group=null}
+[04дек.2026 12:44:59.079] [Render thread/DEBUG] [voicechat/]: [voicechat/ClientPlayerStateManager] Got state for Dev3: {disabled=false, disconnected=false, uuid=1509e314-2d7b-365a-bf72-c0cfae062d80, name=Dev3, group=null}
+[04дек.2026 12:50:07.286] [Server thread/INFO] [net.minecraft.client.server.IntegratedServer/]: Saving and pausing game...
+[04дек.2026 12:50:07.292] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[04дек.2026 12:50:07.296] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[04дек.2026 12:50:07.297] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[04дек.2026 12:50:58.536] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev3: Gave 1 [Central Oil Rig] to Dev3]
+[04дек.2026 12:50:58.548] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Gave 1 [Central Oil Rig] to Dev3
+[04дек.2026 12:51:09.418] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev3: Gave 1 [Rig Fuse Socket] to Dev3]
+[04дек.2026 12:51:09.419] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Gave 1 [Rig Fuse Socket] to Dev3
+[04дек.2026 12:51:21.024] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev3: Gave 1 [Oil Collector] to Dev3]
+[04дек.2026 12:51:21.025] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Gave 1 [Oil Collector] to Dev3
+[04дек.2026 12:51:28.494] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev3: Gave 1 [Oil Rig Speaker] to Dev3]
+[04дек.2026 12:51:28.494] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Gave 1 [Oil Rig Speaker] to Dev3
+[04дек.2026 12:51:46.902] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev3: Gave 1 [Rig Fuse] to Dev3]
+[04дек.2026 12:51:46.902] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Gave 1 [Rig Fuse] to Dev3
+[04дек.2026 12:51:54.079] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev3: Gave 1 [Switchboard] to Dev3]
+[04дек.2026 12:51:54.080] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Gave 1 [Switchboard] to Dev3
+[04дек.2026 12:51:57.774] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev3: Gave 1 [Pipe Valve] to Dev3]
+[04дек.2026 12:51:57.775] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Gave 1 [Pipe Valve] to Dev3
+[04дек.2026 12:52:03.483] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev3: Gave 1 [Rig Engine] to Dev3]
+[04дек.2026 12:52:03.484] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Gave 1 [Rig Engine] to Dev3
+[04дек.2026 12:52:09.335] [Server thread/INFO] [net.minecraft.client.server.IntegratedServer/]: Saving and pausing game...
+[04дек.2026 12:52:09.339] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[04дек.2026 12:52:09.342] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[04дек.2026 12:52:09.343] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[04дек.2026 12:52:11.187] [Server thread/INFO] [net.minecraft.client.server.IntegratedServer/]: Saving and pausing game...
+[04дек.2026 12:52:11.191] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[04дек.2026 12:52:11.194] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[04дек.2026 12:52:11.195] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[04дек.2026 12:52:12.887] [Server thread/INFO] [net.minecraft.client.server.IntegratedServer/]: Saving and pausing game...
+[04дек.2026 12:52:12.892] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[04дек.2026 12:52:12.894] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[04дек.2026 12:52:12.895] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[04дек.2026 12:52:14.536] [Server thread/INFO] [net.minecraft.client.server.IntegratedServer/]: Saving and pausing game...
+[04дек.2026 12:52:14.540] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[04дек.2026 12:52:14.543] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[04дек.2026 12:52:14.543] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[04дек.2026 12:52:16.037] [Server thread/INFO] [net.minecraft.client.server.IntegratedServer/]: Saving and pausing game...
+[04дек.2026 12:52:16.041] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[04дек.2026 12:52:16.043] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[04дек.2026 12:52:16.044] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[04дек.2026 12:52:18.586] [Server thread/INFO] [net.minecraft.client.server.IntegratedServer/]: Saving and pausing game...
+[04дек.2026 12:52:18.590] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[04дек.2026 12:52:18.592] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[04дек.2026 12:52:18.593] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[04дек.2026 12:52:20.586] [Server thread/INFO] [net.minecraft.client.server.IntegratedServer/]: Saving and pausing game...
+[04дек.2026 12:52:20.590] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[04дек.2026 12:52:20.593] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[04дек.2026 12:52:20.594] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[04дек.2026 12:52:32.470] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev3: Added Dev3 to team [red]]
+[04дек.2026 12:52:32.471] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Added Dev3 to team [red]
+[04дек.2026 12:53:44.386] [Server thread/INFO] [net.minecraft.client.server.IntegratedServer/]: Saving and pausing game...
+[04дек.2026 12:53:44.390] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[04дек.2026 12:53:44.393] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[04дек.2026 12:53:44.394] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[04дек.2026 12:57:12.786] [Server thread/INFO] [net.minecraft.client.server.IntegratedServer/]: Saving and pausing game...
+[04дек.2026 12:57:12.790] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[04дек.2026 12:57:12.793] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[04дек.2026 12:57:12.794] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[04дек.2026 12:57:43.537] [Server thread/INFO] [net.minecraft.client.server.IntegratedServer/]: Saving and pausing game...
+[04дек.2026 12:57:43.542] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[04дек.2026 12:57:43.545] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[04дек.2026 12:57:43.546] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[04дек.2026 12:59:25.193] [Render thread/INFO] [net.minecraft.advancements.AdvancementList/]: Loaded 43 advancements
+[04дек.2026 12:59:32.187] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Dev3 has made the advancement [Acquire Hardware]
+[04дек.2026 12:59:32.201] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Dev3 has made the advancement [Acquire Hardware]
+[04дек.2026 12:59:32.204] [Render thread/INFO] [net.minecraft.advancements.AdvancementList/]: Loaded 81 advancements
+[04дек.2026 12:59:34.999] [Render thread/INFO] [net.minecraft.advancements.AdvancementList/]: Loaded 85 advancements
+[04дек.2026 12:59:51.742] [Render thread/INFO] [net.minecraft.advancements.AdvancementList/]: Loaded 86 advancements
+[04дек.2026 13:00:22.703] [Render thread/INFO] [net.minecraft.advancements.AdvancementList/]: Loaded 96 advancements
+[04дек.2026 13:00:33.336] [Server thread/INFO] [net.minecraft.client.server.IntegratedServer/]: Saving and pausing game...
+[04дек.2026 13:00:33.341] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[04дек.2026 13:00:33.344] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[04дек.2026 13:00:33.345] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[04дек.2026 13:00:43.794] [Render thread/INFO] [net.minecraft.advancements.AdvancementList/]: Loaded 99 advancements
+[04дек.2026 13:01:48.449] [Render thread/INFO] [net.minecraft.advancements.AdvancementList/]: Loaded 106 advancements
+[04дек.2026 13:02:34.844] [Render thread/INFO] [net.minecraft.advancements.AdvancementList/]: Loaded 108 advancements
+[04дек.2026 13:02:39.644] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev3: Set own game mode to Survival Mode]
+[04дек.2026 13:02:39.645] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Set own game mode to Survival Mode
+[04дек.2026 13:02:41.552] [Render thread/INFO] [net.minecraft.advancements.AdvancementList/]: Loaded 111 advancements
+[04дек.2026 13:02:43.593] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev3: Set own game mode to Creative Mode]
+[04дек.2026 13:02:43.594] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Set own game mode to Creative Mode
+[04дек.2026 13:02:48.420] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev3: Set own game mode to Survival Mode]
+[04дек.2026 13:02:48.422] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Set own game mode to Survival Mode
+[04дек.2026 13:03:02.882] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev3: Set own game mode to Creative Mode]
+[04дек.2026 13:03:02.883] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Set own game mode to Creative Mode
+[04дек.2026 13:04:00.386] [Server thread/INFO] [net.minecraft.client.server.IntegratedServer/]: Saving and pausing game...
+[04дек.2026 13:04:00.392] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[04дек.2026 13:04:00.396] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[04дек.2026 13:04:00.397] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[04дек.2026 13:04:07.787] [Server thread/INFO] [net.minecraft.client.server.IntegratedServer/]: Saving and pausing game...
+[04дек.2026 13:04:07.793] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[04дек.2026 13:04:07.795] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[04дек.2026 13:04:07.796] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[04дек.2026 13:04:10.786] [Server thread/INFO] [net.minecraft.client.server.IntegratedServer/]: Saving and pausing game...
+[04дек.2026 13:04:10.791] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[04дек.2026 13:04:10.794] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[04дек.2026 13:04:10.794] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[04дек.2026 13:04:27.387] [Server thread/INFO] [net.minecraft.client.server.IntegratedServer/]: Saving and pausing game...
+[04дек.2026 13:04:27.392] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[04дек.2026 13:04:27.395] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[04дек.2026 13:04:27.396] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[04дек.2026 13:06:32.007] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev3: Gave 1 [Oil Rig Speaker] to Dev3]
+[04дек.2026 13:06:32.007] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Gave 1 [Oil Rig Speaker] to Dev3
+[04дек.2026 13:06:33.785] [Server thread/INFO] [net.minecraft.client.server.IntegratedServer/]: Saving and pausing game...
+[04дек.2026 13:06:33.791] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[04дек.2026 13:06:33.794] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[04дек.2026 13:06:33.794] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[04дек.2026 13:07:25.185] [Server thread/INFO] [net.minecraft.client.server.IntegratedServer/]: Saving and pausing game...
+[04дек.2026 13:07:25.190] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[04дек.2026 13:07:25.193] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[04дек.2026 13:07:25.194] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[04дек.2026 13:07:39.136] [Server thread/INFO] [net.minecraft.client.server.IntegratedServer/]: Saving and pausing game...
+[04дек.2026 13:07:39.141] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[04дек.2026 13:07:39.144] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[04дек.2026 13:07:39.145] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
