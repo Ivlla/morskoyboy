@@ -112,7 +112,7 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
     }
 
     private boolean roulette;
-    private RouletteWheel.Color betColor = RouletteWheel.Color.BLACK;
+    private int betIndex = 0;
     private int wheelIndex;
     private static final ResourceLocation ROULETTE_WHEEL = new ResourceLocation(MorskoyBoy.MODID, "textures/gui/roulette_wheel.png");
     private String casinoStatus = "";
@@ -296,11 +296,12 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
             addRenderableWidget(Button.builder(Component.literal("Рулетка"), b -> switchCasino(true))
                     .bounds(this.leftPos + 131, this.topPos + 25, 82, 20).build()).active = !isSpinning && !roulette;
             if (roulette) {
-                for (RouletteWheel.Color color : RouletteWheel.Color.values()) {
-                    addRenderableWidget(Button.builder(Component.literal(colorName(color)), b -> {
-                        betColor = color;
+                for (int i = 0; i < RouletteWheel.BET_COUNT; i++) {
+                    final int index = i;
+                    addRenderableWidget(Button.builder(Component.literal("×" + RouletteWheel.betNumber(index)), b -> {
+                        betIndex = index;
                         init();
-                    }).bounds(leftPos + 100 + 50 * color.ordinal(), topPos + 88, 49, 18).build()).active = !isSpinning && color != betColor;
+                    }).bounds(leftPos + 100 + 30 * index, topPos + 88, 29, 18).build()).active = !isSpinning && index != betIndex;
                 }
             }
             String previousBet = betInput == null ? "500" : betInput.getValue();
@@ -358,7 +359,7 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
         }
 
         MorskoyBoy.CHANNEL.sendToServer(new ServerboundTerminalActionPacket(roulette
-                ? ServerboundTerminalActionPacket.FIRST_ROULETTE_COLOR + betColor.ordinal() : ServerboundTerminalActionPacket.PLAY_SLOTS, bet, this.menu.getPos()));
+                ? ServerboundTerminalActionPacket.FIRST_ROULETTE_NUMBER + betIndex : ServerboundTerminalActionPacket.PLAY_SLOTS, bet, this.menu.getPos()));
     }
 
     @Override
@@ -913,16 +914,8 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
         graphics.pose().popPose();
         graphics.fill(cx - 1, cy - 31, cx + 2, cy - 26, 0xFFFFCC66);
         graphics.drawCenteredString(font, String.valueOf(RouletteWheel.number(wheelIndex)), cx, cy - 4, 0xFFFFFF);
-        graphics.drawString(font, "Сектор: " + colorName(RouletteWheel.color(wheelIndex)), leftPos + 102, topPos + 55, 0xFFFFFF);
-        graphics.drawString(font, "Ставка: " + colorName(betColor) + " ×" + betColor.multiplier, leftPos + 102, topPos + 72, 0xFFCC66);
-    }
-
-    private static String colorName(RouletteWheel.Color color) {
-        return switch (color) {
-            case BLACK -> "Чёрный";
-            case WHITE -> "Белый";
-            case GREEN -> "Зелёный";
-        };
+        graphics.drawString(font, "Сектор: " + RouletteWheel.number(wheelIndex), leftPos + 102, topPos + 55, 0xFFFFFF);
+        graphics.drawString(font, "Ставка: " + RouletteWheel.betNumber(betIndex) + " (шанс −10%)", leftPos + 102, topPos + 72, 0xFFCC66);
     }
 
     private net.minecraft.world.item.Item getSlotItem(int id) {

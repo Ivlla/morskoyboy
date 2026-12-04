@@ -5,8 +5,8 @@ import java.util.function.IntUnaryOperator;
 record CasinoRound(int first, int second, int third, int multiplier) {
     static CasinoRound slots(IntUnaryOperator nextInt) {
         int roll = nextInt.applyAsInt(200);
-        // Winning buckets: 0.5%, 1%, 2.5%, 6%, then an 8% stake refund.
-        int[] thresholds = {1, 3, 8, 20, 36};
+        // Winning buckets: 1%, 2%, 5%, 12%, then an 8% stake refund.
+        int[] thresholds = {2, 6, 16, 40, 56};
         for (int symbol = 0; symbol < thresholds.length; symbol++) {
             if (roll < thresholds[symbol]) return new CasinoRound(symbol, symbol, symbol, 5 - symbol);
         }
@@ -16,9 +16,15 @@ record CasinoRound(int first, int second, int third, int multiplier) {
         return new CasinoRound(first, second, third, 0);
     }
 
-    static CasinoRound roulette(IntUnaryOperator nextInt, RouletteWheel.Color betColor) {
+    static CasinoRound roulette(IntUnaryOperator nextInt, int betNumber) {
         int pocket = nextInt.applyAsInt(RouletteWheel.POCKETS);
-        int multiplier = RouletteWheel.color(pocket) == betColor ? betColor.multiplier : 0;
-        return new CasinoRound(RouletteWheel.number(pocket), pocket, 0, multiplier);
+        if (RouletteWheel.number(pocket) == betNumber && nextInt.applyAsInt(10) == 0) {
+            // Redistribute the removed tenth uniformly among the other pockets.
+            do {
+                pocket = nextInt.applyAsInt(RouletteWheel.POCKETS);
+            } while (RouletteWheel.number(pocket) == betNumber);
+        }
+        int number = RouletteWheel.number(pocket);
+        return new CasinoRound(number, pocket, 0, number == betNumber ? number : 0);
     }
 }

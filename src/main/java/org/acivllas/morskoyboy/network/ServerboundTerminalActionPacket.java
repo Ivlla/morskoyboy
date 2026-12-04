@@ -18,10 +18,10 @@ import java.util.function.Supplier;
 public class ServerboundTerminalActionPacket {
     public static final int MAX_BET = 1000;
     public static final int PLAY_SLOTS = 2;
-    public static final int FIRST_ROULETTE_COLOR = 8;
+    public static final int FIRST_ROULETTE_NUMBER = 11;
 
     private boolean isCasinoAction() {
-        return actionType == PLAY_SLOTS || (actionType >= FIRST_ROULETTE_COLOR && actionType < FIRST_ROULETTE_COLOR + 3);
+        return actionType == PLAY_SLOTS || (actionType >= FIRST_ROULETTE_NUMBER && actionType < FIRST_ROULETTE_NUMBER + RouletteWheel.BET_COUNT);
     }
 
     private static void sendCasinoResult(ServerPlayer player, int first, int second, int third, int payout) {
@@ -190,8 +190,8 @@ public class ServerboundTerminalActionPacket {
                     deliveryManager.addDelivery(teamName, sbwEntityRegistryName, 1200, 0);
                 }
             }
-            // Older clients submit dozen bets using actions 5–7.
-            else if (msg.actionType >= 5 && msg.actionType <= 7) {
+            // Older clients submit dozen or color bets using actions 5–10.
+            else if (msg.actionType >= 5 && msg.actionType <= 10) {
                 sendCasinoResult(player, 0, 0, 0, -1);
             }
             // Казино
@@ -205,7 +205,7 @@ public class ServerboundTerminalActionPacket {
 
                 CasinoRound round = msg.actionType == PLAY_SLOTS
                         ? CasinoRound.slots(player.getRandom()::nextInt)
-                        : CasinoRound.roulette(player.getRandom()::nextInt, RouletteWheel.Color.values()[msg.actionType - FIRST_ROULETTE_COLOR]);
+                        : CasinoRound.roulette(player.getRandom()::nextInt, RouletteWheel.betNumber(msg.actionType - FIRST_ROULETTE_NUMBER));
                 int payout = round.multiplier() * bet;
                 balanceData.setBalance(teamName, (int) Math.min(Integer.MAX_VALUE, (long) balance - bet + payout));
                 balanceData.syncToTeam(player.serverLevel(), teamName);
