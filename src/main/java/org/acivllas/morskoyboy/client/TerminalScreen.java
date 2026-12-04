@@ -86,9 +86,9 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
     private EditBox bankInput;
     private int bankPage = 0;
 
-    private static int[] rolledSlots = new int[]{4, 4, 4};
-    private static int serverWinAmount = 0;
-    private static boolean hasResultReceived = false;
+    private final int[] rolledSlots = new int[]{4, 4, 4};
+    private int serverWinAmount = 0;
+    private boolean hasResultReceived = false;
 
     private int shopPage = 0;
     private String selectedCategory = "";
@@ -111,6 +111,12 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
         }
     }
 
+    private boolean roulette;
+    private int dozen;
+    private int wheelIndex;
+    private static final int[] WHEEL = {0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,
+            5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26};
+    private String casinoStatus = "";
     private boolean isSpinning = false;
     private long spinStartTime = 0;
     private static final long SPIN_DURATION = 2000;
@@ -249,11 +255,13 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
     }
 
     public static void handleCasinoResult(int s1, int s2, int s3, int winAmount) {
-        rolledSlots[0] = s1;
-        rolledSlots[1] = s2;
-        rolledSlots[2] = s3;
-        serverWinAmount = winAmount;
-        hasResultReceived = true;
+        if (net.minecraft.client.Minecraft.getInstance().screen instanceof TerminalScreen screen && screen.isSpinning) {
+            screen.rolledSlots[0] = s1;
+            screen.rolledSlots[1] = s2;
+            screen.rolledSlots[2] = s3;
+            screen.serverWinAmount = winAmount;
+            screen.hasResultReceived = true;
+        }
     }
 
     @Override
@@ -284,13 +292,28 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
             }
         }
         else if (activeTab == 2) {
+            addRenderableWidget(Button.builder(Component.literal("Слоты"), b -> switchCasino(false))
+                    .bounds(this.leftPos + 43, this.topPos + 25, 82, 20).build()).active = !isSpinning && roulette;
+            addRenderableWidget(Button.builder(Component.literal("Рулетка"), b -> switchCasino(true))
+                    .bounds(this.leftPos + 131, this.topPos + 25, 82, 20).build()).active = !isSpinning && !roulette;
+            if (roulette) {
+                for (int i = 0; i < 3; i++) {
+                    int choice = i;
+                    addRenderableWidget(Button.builder(Component.literal((12 * i + 1) + "–" + (12 * i + 12)), b -> {
+                        dozen = choice;
+                        init();
+                    }).bounds(this.leftPos + 43 + 58 * i, this.topPos + 88, 54, 18).build()).active = !isSpinning && i != dozen;
+                }
+            }
+            String previousBet = betInput == null ? "500" : betInput.getValue();
             this.betInput = new EditBox(this.font, this.leftPos + 43, this.topPos + 115, 170, 20, Component.literal("Ставка"));
-            this.betInput.setValue("500");
+            this.betInput.setValue(previousBet);
             this.betInput.setFilter(s -> s.matches("\\d*"));
+            this.betInput.setEditable(!isSpinning);
             this.addRenderableWidget(this.betInput);
 
             addRenderableWidget(Button.builder(Component.literal("Играть (до $" + ServerboundTerminalActionPacket.MAX_BET + ")"), b -> startSpinning())
-                    .bounds(this.leftPos + 43, this.topPos + 140, 170, 20).build());
+                    .bounds(this.leftPos + 43, this.topPos + 140, 170, 20).build()).active = !isSpinning;
         }
 
         GLFW.glfwSetInputMode(this.minecraft.getWindow().getWindow(), GLFW.GLFW_CURSOR, GLFW.GLFW_CURSOR_HIDDEN);
@@ -304,24 +327,31 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
         this.init();
     }
 
+    private void switchCasino(boolean roulette) {
+        if (isSpinning) return;
+        this.roulette = roulette;
+        casinoStatus = "";
+        init();
+    }
+
     private void startSpinning() {
         if (isSpinning) return;
-
-        int bet = 500;
-        if (this.betInput != null) {
-            try {
-                bet = Integer.parseInt(this.betInput.getValue());
-            } catch (NumberFormatException e) {
-                bet = 500;
-            }
+        int bet;
+        try {
+            bet = Integer.parseInt(betInput.getValue());
+        } catch (NumberFormatException e) {
+            casinoStatus = "Введите сумму ставки";
+            return;
         }
-
         if (bet <= 0 || bet > ServerboundTerminalActionPacket.MAX_BET || bet > cachedBalance) {
+            casinoStatus = bet > cachedBalance ? "Недостаточно средств" : "Проверьте сумму ставки";
             return;
         }
 
+        casinoStatus = "";
         hasResultReceived = false;
         this.isSpinning = true;
+        init();
         this.spinStartTime = System.currentTimeMillis();
 
         if (this.minecraft != null) {
@@ -329,7 +359,8 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
             this.minecraft.getSoundManager().play(this.spinSoundInstance);
         }
 
-        MorskoyBoy.CHANNEL.sendToServer(new ServerboundTerminalActionPacket(2, bet, this.menu.getPos()));
+        MorskoyBoy.CHANNEL.sendToServer(new ServerboundTerminalActionPacket(roulette
+                ? ServerboundTerminalActionPacket.FIRST_ROULETTE_DOZEN + dozen : ServerboundTerminalActionPacket.PLAY_SLOTS, bet, this.menu.getPos()));
     }
 
     @Override
@@ -447,7 +478,7 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
         if (activeTab >= 0 && button == 0) {
             if (mouseX >= this.leftPos + this.imageWidth - 16 && mouseX <= this.leftPos + this.imageWidth - 6 &&
                     mouseY >= this.topPos + 6 && mouseY <= this.topPos + 16) {
-                setTab(-1);
+                if (!isSpinning) setTab(-1);
                 return true;
             }
         }
@@ -685,16 +716,31 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
         if (activeTab == 2 && isSpinning) {
             long elapsedSpin = System.currentTimeMillis() - spinStartTime;
             if (elapsedSpin < SPIN_DURATION || !hasResultReceived) {
-                if (elapsedSpin % 80 < 40) {
+                if (roulette) {
+                    wheelIndex = (int) ((elapsedSpin / 65) % WHEEL.length);
+                } else if (elapsedSpin % 80 < 40) {
                     currentReels[0] = random.nextInt(5);
                     currentReels[1] = random.nextInt(5);
                     currentReels[2] = random.nextInt(5);
                 }
             } else {
                 isSpinning = false;
-                currentReels[0] = rolledSlots[0];
-                currentReels[1] = rolledSlots[1];
-                currentReels[2] = rolledSlots[2];
+                if (serverWinAmount < 0) {
+                    casinoStatus = "Ставка отклонена";
+                } else {
+                    if (roulette) {
+                        for (int i = 0; i < WHEEL.length; i++) {
+                            if (WHEEL[i] == rolledSlots[0]) {
+                                wheelIndex = i;
+                                break;
+                            }
+                        }
+                    } else {
+                        System.arraycopy(rolledSlots, 0, currentReels, 0, 3);
+                    }
+                    casinoStatus = serverWinAmount == 0 ? "Ставка проиграна" : "Выплата: $" + serverWinAmount;
+                }
+                init();
 
                 if (this.spinSoundInstance != null) {
                     this.spinSoundInstance.stopLoop();
@@ -704,7 +750,7 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
                     this.spinSoundInstance = null;
                 }
 
-                if (this.minecraft != null) {
+                if (this.minecraft != null && serverWinAmount >= 0) {
                     if (serverWinAmount > 0) {
                         this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(MorskoyBoy.CASINO_WIN.get(), 1.0F));
                     } else {
@@ -838,6 +884,11 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
         }
 
         if (activeTab == 2) {
+            graphics.fill(leftPos + 5, topPos + 23, leftPos + 251, topPos + 49, 0xFF000000);
+            graphics.drawCenteredString(font, casinoStatus, leftPos + 128, topPos + 165, 0xFFFFFF);
+            if (roulette) renderRoulette(graphics);
+        }
+        if (activeTab == 2 && !roulette) {
             ItemStack slot1 = new ItemStack(getSlotItem(currentReels[0]));
             ItemStack slot2 = new ItemStack(getSlotItem(currentReels[1]));
             ItemStack slot3 = new ItemStack(getSlotItem(currentReels[2]));
@@ -855,6 +906,19 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
         if (activeTab == 4) {
             renderKitsPage(graphics, mouseX, mouseY);
         }
+    }
+
+    private void renderRoulette(GuiGraphics graphics) {
+        graphics.fill(leftPos + 5, topPos + 48, leftPos + 251, topPos + 162, 0xFF000000);
+        for (int offset = -2; offset <= 2; offset++) {
+            int index = Math.floorMod(wheelIndex + offset, WHEEL.length);
+            int x = leftPos + 128 + offset * 34;
+            int color = index == 0 ? 0xFF16613C : index % 2 == 1 ? 0xFF822727 : 0xFF292929;
+            if (offset == 0) graphics.fill(x - 17, topPos + 49, x + 17, topPos + 73, 0xFFFFCC66);
+            graphics.fill(x - 15, topPos + 51, x + 15, topPos + 71, color);
+            graphics.drawCenteredString(font, String.valueOf(WHEEL[index]), x, topPos + 57, 0xFFFFFF);
+        }
+        graphics.drawCenteredString(font, "Дюжина ×3  |  0 — проигрыш", leftPos + 128, topPos + 76, 0xDDDDDD);
     }
 
     private net.minecraft.world.item.Item getSlotItem(int id) {
