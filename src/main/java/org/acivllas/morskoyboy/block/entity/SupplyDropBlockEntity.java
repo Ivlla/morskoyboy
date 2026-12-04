@@ -25,6 +25,8 @@ public class SupplyDropBlockEntity extends BlockEntity {
     private static final Map<ServerLevel, Map<BlockPos, Long>> ACTIVE_DROPS = new ConcurrentHashMap<>();
     private static final Map<ServerLevel, Map<BlockPos, Long>> SMOKE = new ConcurrentHashMap<>();
 
+    private static final Map<ServerLevel, Long> LAST_DROP = new WeakHashMap<>();
+
     public SupplyDropBlockEntity(BlockPos pos, BlockState state) {
         super(MorskoyBoy.SUPPLY_DROP_ENTITY.get(), pos, state);
     }
@@ -45,23 +47,23 @@ public class SupplyDropBlockEntity extends BlockEntity {
 
     private static void trySpawnDrop(ServerLevel serverLevel, long now) {
         long interval = (long) WorldEventConfig.settings.supplyDropIntervalMinutes * 60L * 20L;
-        if (interval > 0 && now > 0 && now % interval == 0) {
+        if (interval > 0 && now >= LAST_DROP.getOrDefault(serverLevel, 0L) + interval) {
             List<BlockPos> positions = new ArrayList<>(POINTS.getOrDefault(serverLevel, Collections.emptySet()));
-            positions.removeIf(point -> !serverLevel.hasChunkAt(point) || serverLevel.isOutsideBuildHeight(point.above())
+            positions.removeIf(point -> !serverLevel.hasChunkAt(point) || serverLevel.isOutsideBuildHeight(point.above(2))
                     || !serverLevel.getBlockState(point).is(MorskoyBoy.SUPPLY_DROP.get())
-                    || !serverLevel.getBlockState(point.above()).isAir());
+                    || !serverLevel.getBlockState(point.above(2)).canBeReplaced());
             positions.sort(Comparator.comparingLong(BlockPos::asLong));
             if (!positions.isEmpty()) {
                 int selected = new Random(serverLevel.getSeed() ^ (now / interval)).nextInt(positions.size());
-                spawnDrop(serverLevel, positions.get(selected), now);
+                if (spawnDrop(serverLevel, positions.get(selected), now)) LAST_DROP.put(serverLevel, now);
             }
         }
     }
 
-    private static void spawnDrop(ServerLevel level, BlockPos point, long now) {
-        BlockPos chestPos = point.above();
-        if (!level.getBlockState(chestPos).isAir()) return;
-        if (!level.setBlockAndUpdate(chestPos, Blocks.CHEST.defaultBlockState())) return;
+    private static boolean spawnDrop(ServerLevel level, BlockPos point, long now) {
+        BlockPos chestPos = point.above(2);
+        if (!level.getBlockState(chestPos).canBeReplaced()) return false;
+        if (!level.setBlockAndUpdate(chestPos, Blocks.CHEST.defaultBlockState())) return false;
         if (level.getBlockEntity(chestPos) instanceof ChestBlockEntity chest) {
             for (int i = 0; i < WorldEventConfig.settings.supplyLoot.size() && i < chest.getContainerSize(); i++) {
                 WorldEventConfig.LootEntry entry = WorldEventConfig.settings.supplyLoot.get(i);
@@ -82,6 +84,7 @@ public class SupplyDropBlockEntity extends BlockEntity {
         SMOKE.computeIfAbsent(level, ignored -> new ConcurrentHashMap<>()).put(chestPos, smokeEnd);
         ACTIVE_DROPS.computeIfAbsent(level, ignored -> new ConcurrentHashMap<>()).put(chestPos, removeAt);
         level.players().forEach(player -> player.sendSystemMessage(net.minecraft.network.chat.Component.literal("§c§l[СНАБЖЕНИЕ] §fНа карте появился груз! Ищите красный дым.")));
+        return true;
     }
 
     public static void tickWorld(ServerLevel level) {

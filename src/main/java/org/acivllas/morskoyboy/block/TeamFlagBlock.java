@@ -2,6 +2,9 @@ package org.acivllas.morskoyboy.block;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -93,17 +96,13 @@ public class TeamFlagBlock extends BaseEntityBlock {
                     int remainingBlue = flagsData.getBlueFlagsCount();
 
                     if (remainingRed == 0 || remainingBlue == 0) {
-                        String winnerTeam = remainingRed == 0 ? "blue" : "red";
                         String winnerColorSymbol = remainingRed == 0 ? "§9" : "§c";
-                        String loserColorSymbol = remainingRed == 0 ? "§c" : "§9";
-
-                        level.players().forEach(player -> {
-                            player.sendSystemMessage(Component.literal(
-                                    "§6========================================\n" +
-                                            "           " + winnerColorSymbol + "КОМАНДА " + winnerTeam.toUpperCase() + " ПОБЕДИЛА!\n" +
-                                            "     " + loserColorSymbol + "Все точки противника были уничтожены!\n" +
-                                            "§6========================================"
-                            ));
+                        Component title = Component.literal(winnerColorSymbol + (remainingRed == 0 ? "СИНЯЯ" : "КРАСНАЯ") + " КОМАНДА ПОБЕДИЛА!");
+                        Component subtitle = Component.literal("Все точки противника уничтожены");
+                        ((ServerLevel) level).players().forEach(player -> {
+                            player.connection.send(new ClientboundSetTitlesAnimationPacket(10, 100, 20));
+                            player.connection.send(new ClientboundSetSubtitleTextPacket(subtitle));
+                            player.connection.send(new ClientboundSetTitleTextPacket(title));
                         });
 
                         GameStateData.get(level).setGameStarted(false);

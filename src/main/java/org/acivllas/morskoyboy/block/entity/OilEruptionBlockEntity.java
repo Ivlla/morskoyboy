@@ -14,7 +14,7 @@ import org.acivllas.morskoyboy.config.WorldEventConfig;
 public class OilEruptionBlockEntity extends BlockEntity {
     public static final int REFILL_TICKS = 6000;
     private int cooldownTicks = 0;
-    private long nextEruptionTick = -1L;
+    private static final java.util.Map<net.minecraft.server.MinecraftServer, Long> LAST_NOTICE = new java.util.WeakHashMap<>();
 
     public OilEruptionBlockEntity(BlockPos pos, BlockState state) {
         super(MorskoyBoy.OIL_ERUPTION_ENTITY.get(), pos, state);
@@ -40,18 +40,14 @@ public class OilEruptionBlockEntity extends BlockEntity {
         }
 
         long interval = (long) WorldEventConfig.settings.eruptionIntervalMinutes * 60L * 20L;
-        if (entity.nextEruptionTick < 0L) {
-            entity.nextEruptionTick = level.getGameTime() + interval;
-            entity.setChanged();
-            return;
-        }
-
-        if (level.getGameTime() >= entity.nextEruptionTick) {
-            entity.nextEruptionTick = level.getGameTime() + interval;
-            entity.setChanged();
-
-            serverLevel.getServer().getPlayerList().getPlayers().forEach(player ->
-                    player.sendSystemMessage(Component.literal("§c§l[ИЗВЕРЖЕНИЕ] §6Нефтяная скважина извергается! Берегитесь лавы!")));
+        long now = level.getGameTime();
+        if (interval > 0 && now > 0 && now % interval == 0) {
+            var server = serverLevel.getServer();
+            if (LAST_NOTICE.getOrDefault(server, -1L) != now) {
+                LAST_NOTICE.put(server, now);
+                server.getPlayerList().getPlayers().forEach(player ->
+                        player.sendSystemMessage(Component.literal("§c§l[ИЗВЕРЖЕНИЕ] §6Нефтяная скважина извергается! Берегитесь лавы!")));
+            }
 
             BlockPos lavaPos = pos.above();
             if (level.getBlockState(lavaPos).isAir() || level.getBlockState(lavaPos).canBeReplaced()) {
@@ -63,7 +59,6 @@ public class OilEruptionBlockEntity extends BlockEntity {
     @Override
     protected void saveAdditional(CompoundTag tag) {
         tag.putInt("cooldownTicks", this.cooldownTicks);
-        tag.putLong("nextEruptionTick", this.nextEruptionTick);
         super.saveAdditional(tag);
     }
 
@@ -71,6 +66,5 @@ public class OilEruptionBlockEntity extends BlockEntity {
     public void load(CompoundTag tag) {
         super.load(tag);
         this.cooldownTicks = tag.getInt("cooldownTicks");
-        this.nextEruptionTick = tag.contains("nextEruptionTick") ? tag.getLong("nextEruptionTick") : -1L;
     }
 }
