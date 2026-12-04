@@ -298,7 +298,7 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
             if (roulette) {
                 for (int i = 0; i < RouletteWheel.BET_COUNT; i++) {
                     final int index = i;
-                    addRenderableWidget(Button.builder(Component.literal("×" + RouletteWheel.betNumber(index)), b -> {
+                    addRenderableWidget(Button.builder(Component.literal(String.valueOf(RouletteWheel.betNumber(index))), b -> {
                         betIndex = index;
                         init();
                     }).bounds(leftPos + 100 + 30 * index, topPos + 88, 29, 18).build()).active = !isSpinning && index != betIndex;
@@ -915,7 +915,7 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
         graphics.fill(cx - 1, cy - 31, cx + 2, cy - 26, 0xFFFFCC66);
         graphics.drawCenteredString(font, String.valueOf(RouletteWheel.number(wheelIndex)), cx, cy - 4, 0xFFFFFF);
         graphics.drawString(font, "Сектор: " + RouletteWheel.number(wheelIndex), leftPos + 102, topPos + 55, 0xFFFFFF);
-        graphics.drawString(font, "Ставка: " + RouletteWheel.betNumber(betIndex) + " (шанс −10%)", leftPos + 102, topPos + 72, 0xFFCC66);
+        graphics.drawString(font, "Ставка: " + RouletteWheel.betNumber(betIndex) + "  ×" + (RouletteWheel.betNumber(betIndex) == 1 ? "1.5" : String.valueOf(RouletteWheel.betNumber(betIndex))), leftPos + 102, topPos + 72, 0xFFCC66);
     }
 
     private net.minecraft.world.item.Item getSlotItem(int id) {

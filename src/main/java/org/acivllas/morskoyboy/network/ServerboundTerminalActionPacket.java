@@ -206,7 +206,7 @@ public class ServerboundTerminalActionPacket {
                 CasinoRound round = msg.actionType == PLAY_SLOTS
                         ? CasinoRound.slots(player.getRandom()::nextInt)
                         : CasinoRound.roulette(player.getRandom()::nextInt, RouletteWheel.betNumber(msg.actionType - FIRST_ROULETTE_NUMBER));
-                int payout = round.multiplier() * bet;
+                int payout = (int) (round.multiplier() * bet);
                 balanceData.setBalance(teamName, (int) Math.min(Integer.MAX_VALUE, (long) balance - bet + payout));
                 balanceData.syncToTeam(player.serverLevel(), teamName);
                 sendCasinoResult(player, round.first(), round.second(), round.third(), payout);

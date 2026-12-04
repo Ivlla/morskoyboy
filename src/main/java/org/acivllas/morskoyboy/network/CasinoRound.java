@@ -2,7 +2,7 @@ package org.acivllas.morskoyboy.network;
 
 import java.util.function.IntUnaryOperator;
 
-record CasinoRound(int first, int second, int third, int multiplier) {
+record CasinoRound(int first, int second, int third, double multiplier) {
     static CasinoRound slots(IntUnaryOperator nextInt) {
         int roll = nextInt.applyAsInt(200);
         // Winning buckets: 1%, 2%, 5%, 12%, then an 8% stake refund.
@@ -25,6 +25,6 @@ record CasinoRound(int first, int second, int third, int multiplier) {
             } while (RouletteWheel.number(pocket) == betNumber);
         }
         int number = RouletteWheel.number(pocket);
-        return new CasinoRound(number, pocket, 0, number == betNumber ? number : 0);
+        return new CasinoRound(number, pocket, 0, number == betNumber ? RouletteWheel.multiplier(number) : 0);
     }
 }

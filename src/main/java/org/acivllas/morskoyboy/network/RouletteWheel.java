@@ -12,6 +12,10 @@ public final class RouletteWheel {
         return BETS[index];
     }
 
+    public static double multiplier(int number) {
+        return number == 1 ? 1.5 : number;
+    }
+
     public static int number(int pocket) {
         return NUMBERS[pocket];
     }
