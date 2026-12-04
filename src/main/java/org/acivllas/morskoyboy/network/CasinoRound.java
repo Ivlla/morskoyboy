@@ -16,9 +16,9 @@ record CasinoRound(int first, int second, int third, int multiplier) {
         return new CasinoRound(first, second, third, 0);
     }
 
-    static CasinoRound roulette(IntUnaryOperator nextInt, int dozen) {
-        int number = nextInt.applyAsInt(37);
-        boolean won = number > 0 && (number - 1) / 12 == dozen;
-        return new CasinoRound(number, 0, 0, won ? 3 : 0);
+    static CasinoRound roulette(IntUnaryOperator nextInt, RouletteWheel.Color betColor) {
+        int pocket = nextInt.applyAsInt(RouletteWheel.POCKETS);
+        int multiplier = RouletteWheel.color(pocket) == betColor ? betColor.multiplier : 0;
+        return new CasinoRound(RouletteWheel.number(pocket), pocket, 0, multiplier);
     }
 }

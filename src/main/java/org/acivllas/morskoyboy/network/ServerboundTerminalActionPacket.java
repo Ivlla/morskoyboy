@@ -18,10 +18,10 @@ import java.util.function.Supplier;
 public class ServerboundTerminalActionPacket {
     public static final int MAX_BET = 1000;
     public static final int PLAY_SLOTS = 2;
-    public static final int FIRST_ROULETTE_DOZEN = 5;
+    public static final int FIRST_ROULETTE_COLOR = 8;
 
     private boolean isCasinoAction() {
-        return actionType == PLAY_SLOTS || (actionType >= FIRST_ROULETTE_DOZEN && actionType < FIRST_ROULETTE_DOZEN + 3);
+        return actionType == PLAY_SLOTS || (actionType >= FIRST_ROULETTE_COLOR && actionType < FIRST_ROULETTE_COLOR + 3);
     }
 
     private static void sendCasinoResult(ServerPlayer player, int first, int second, int third, int payout) {
@@ -190,6 +190,10 @@ public class ServerboundTerminalActionPacket {
                     deliveryManager.addDelivery(teamName, sbwEntityRegistryName, 1200, 0);
                 }
             }
+            // Older clients submit dozen bets using actions 5–7.
+            else if (msg.actionType >= 5 && msg.actionType <= 7) {
+                sendCasinoResult(player, 0, 0, 0, -1);
+            }
             // Казино
             else if (msg.isCasinoAction()) {
                 int bet = msg.value;
@@ -201,7 +205,7 @@ public class ServerboundTerminalActionPacket {
 
                 CasinoRound round = msg.actionType == PLAY_SLOTS
                         ? CasinoRound.slots(player.getRandom()::nextInt)
-                        : CasinoRound.roulette(player.getRandom()::nextInt, msg.actionType - FIRST_ROULETTE_DOZEN);
+                        : CasinoRound.roulette(player.getRandom()::nextInt, RouletteWheel.Color.values()[msg.actionType - FIRST_ROULETTE_COLOR]);
                 int payout = round.multiplier() * bet;
                 balanceData.setBalance(teamName, (int) Math.min(Integer.MAX_VALUE, (long) balance - bet + payout));
                 balanceData.syncToTeam(player.serverLevel(), teamName);

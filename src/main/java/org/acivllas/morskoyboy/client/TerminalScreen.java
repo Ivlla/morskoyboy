@@ -112,10 +112,9 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
     }
 
     private boolean roulette;
-    private int dozen;
+    private RouletteWheel.Color betColor = RouletteWheel.Color.BLACK;
     private int wheelIndex;
-    private static final int[] WHEEL = {0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,
-            5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26};
+    private static final ResourceLocation ROULETTE_WHEEL = new ResourceLocation(MorskoyBoy.MODID, "textures/gui/roulette_wheel.png");
     private String casinoStatus = "";
     private boolean isSpinning = false;
     private long spinStartTime = 0;
@@ -297,12 +296,11 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
             addRenderableWidget(Button.builder(Component.literal("Рулетка"), b -> switchCasino(true))
                     .bounds(this.leftPos + 131, this.topPos + 25, 82, 20).build()).active = !isSpinning && !roulette;
             if (roulette) {
-                for (int i = 0; i < 3; i++) {
-                    int choice = i;
-                    addRenderableWidget(Button.builder(Component.literal((12 * i + 1) + "–" + (12 * i + 12)), b -> {
-                        dozen = choice;
+                for (RouletteWheel.Color color : RouletteWheel.Color.values()) {
+                    addRenderableWidget(Button.builder(Component.literal(colorName(color)), b -> {
+                        betColor = color;
                         init();
-                    }).bounds(this.leftPos + 43 + 58 * i, this.topPos + 88, 54, 18).build()).active = !isSpinning && i != dozen;
+                    }).bounds(leftPos + 100 + 50 * color.ordinal(), topPos + 88, 49, 18).build()).active = !isSpinning && color != betColor;
                 }
             }
             String previousBet = betInput == null ? "500" : betInput.getValue();
@@ -360,7 +358,7 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
         }
 
         MorskoyBoy.CHANNEL.sendToServer(new ServerboundTerminalActionPacket(roulette
-                ? ServerboundTerminalActionPacket.FIRST_ROULETTE_DOZEN + dozen : ServerboundTerminalActionPacket.PLAY_SLOTS, bet, this.menu.getPos()));
+                ? ServerboundTerminalActionPacket.FIRST_ROULETTE_COLOR + betColor.ordinal() : ServerboundTerminalActionPacket.PLAY_SLOTS, bet, this.menu.getPos()));
     }
 
     @Override
@@ -717,7 +715,7 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
             long elapsedSpin = System.currentTimeMillis() - spinStartTime;
             if (elapsedSpin < SPIN_DURATION || !hasResultReceived) {
                 if (roulette) {
-                    wheelIndex = (int) ((elapsedSpin / 65) % WHEEL.length);
+                    wheelIndex = (int) ((elapsedSpin / 65) % RouletteWheel.POCKETS);
                 } else if (elapsedSpin % 80 < 40) {
                     currentReels[0] = random.nextInt(5);
                     currentReels[1] = random.nextInt(5);
@@ -729,12 +727,7 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
                     casinoStatus = "Ставка отклонена";
                 } else {
                     if (roulette) {
-                        for (int i = 0; i < WHEEL.length; i++) {
-                            if (WHEEL[i] == rolledSlots[0]) {
-                                wheelIndex = i;
-                                break;
-                            }
-                        }
+                        wheelIndex = rolledSlots[1];
                     } else {
                         System.arraycopy(rolledSlots, 0, currentReels, 0, 3);
                     }
@@ -910,15 +903,26 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
 
     private void renderRoulette(GuiGraphics graphics) {
         graphics.fill(leftPos + 5, topPos + 48, leftPos + 251, topPos + 162, 0xFF000000);
-        for (int offset = -2; offset <= 2; offset++) {
-            int index = Math.floorMod(wheelIndex + offset, WHEEL.length);
-            int x = leftPos + 128 + offset * 34;
-            int color = index == 0 ? 0xFF16613C : index % 2 == 1 ? 0xFF822727 : 0xFF292929;
-            if (offset == 0) graphics.fill(x - 17, topPos + 49, x + 17, topPos + 73, 0xFFFFCC66);
-            graphics.fill(x - 15, topPos + 51, x + 15, topPos + 71, color);
-            graphics.drawCenteredString(font, String.valueOf(WHEEL[index]), x, topPos + 57, 0xFFFFFF);
-        }
-        graphics.drawCenteredString(font, "Дюжина ×3  |  0 — проигрыш", leftPos + 128, topPos + 76, 0xDDDDDD);
+        int cx = leftPos + 60;
+        int cy = topPos + 80;
+        graphics.pose().pushPose();
+        graphics.pose().translate(cx, cy, 0);
+        graphics.pose().mulPose(com.mojang.math.Axis.ZP.rotationDegrees(-360.0F * wheelIndex / RouletteWheel.POCKETS));
+        RenderSystem.enableBlend();
+        graphics.blit(ROULETTE_WHEEL, -30, -30, 0, 0, 60, 60, 60, 60);
+        graphics.pose().popPose();
+        graphics.fill(cx - 1, cy - 31, cx + 2, cy - 26, 0xFFFFCC66);
+        graphics.drawCenteredString(font, String.valueOf(RouletteWheel.number(wheelIndex)), cx, cy - 4, 0xFFFFFF);
+        graphics.drawString(font, "Сектор: " + colorName(RouletteWheel.color(wheelIndex)), leftPos + 102, topPos + 55, 0xFFFFFF);
+        graphics.drawString(font, "Ставка: " + colorName(betColor) + " ×" + betColor.multiplier, leftPos + 102, topPos + 72, 0xFFCC66);
+    }
+
+    private static String colorName(RouletteWheel.Color color) {
+        return switch (color) {
+            case BLACK -> "Чёрный";
+            case WHITE -> "Белый";
+            case GREEN -> "Зелёный";
+        };
     }
 
     private net.minecraft.world.item.Item getSlotItem(int id) {
