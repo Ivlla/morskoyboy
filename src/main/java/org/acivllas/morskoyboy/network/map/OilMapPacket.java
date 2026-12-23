@@ -16,10 +16,10 @@ import java.util.function.Supplier;
 public record OilMapPacket(ResourceLocation dimension, List<Marker> markers, List<Speaker> speakers) {
     public record Speaker(BlockPos pos, int rigId) {}
     public record Marker(BlockPos pos, boolean central, boolean active, String owner,
-                         String challenger, int seconds, boolean contested, int stock, int radius, int fuseSecondsLeft, int rigId) {
+                         String challenger, int seconds, boolean contested, int stock, int radius, boolean runningSound, int rigId) {
         public Marker(OilFields.Field f, long now, String viewerTeam) {
             this(f.pos, f.central, f.active(now), f.owner, f.challenger, f.progress, f.contested,
-                    !f.owner.isEmpty() && f.owner.equals(viewerTeam) ? f.stock : -1, f.radius, f.fuseSecondsLeft(now), f.rigId());
+                    !f.owner.isEmpty() && f.owner.equals(viewerTeam) ? f.stock : -1, f.radius, f.runningSound(now), f.rigId());
         }
     }
 
@@ -35,7 +35,7 @@ public record OilMapPacket(ResourceLocation dimension, List<Marker> markers, Lis
             b.writeBoolean(m.contested);
             b.writeVarInt(m.stock);
             b.writeVarInt(m.radius);
-            b.writeVarInt(m.fuseSecondsLeft);
+            b.writeBoolean(m.runningSound);
             b.writeVarInt(m.rigId);
         });
         buf.writeCollection(packet.speakers, (b, s) -> {
@@ -47,7 +47,7 @@ public record OilMapPacket(ResourceLocation dimension, List<Marker> markers, Lis
     public static OilMapPacket decode(FriendlyByteBuf buf) {
         return new OilMapPacket(buf.readResourceLocation(), buf.readList(b -> new Marker(
                 b.readBlockPos(), b.readBoolean(), b.readBoolean(), b.readUtf(),
-                b.readUtf(), b.readVarInt(), b.readBoolean(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt())),
+                b.readUtf(), b.readVarInt(), b.readBoolean(), b.readVarInt(), b.readVarInt(), b.readBoolean(), b.readVarInt())),
                 buf.readList(b -> new Speaker(b.readBlockPos(), b.readVarInt())));
     }
 

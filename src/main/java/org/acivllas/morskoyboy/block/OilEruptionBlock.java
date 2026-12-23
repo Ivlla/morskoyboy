@@ -1,5 +1,7 @@
 package org.acivllas.morskoyboy.block;
 
+import net.minecraft.server.level.ServerPlayer;
+import org.acivllas.morskoyboy.menu.RigMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -26,6 +28,11 @@ public class OilEruptionBlock extends OilPointBlock {
             var fields = OilFields.get(server);
             long now = level.getGameTime();
             var field = fields.register(pos, state.is(MorskoyBoy.CENTRAL_RIG.get()), now);
+            if (field.central) {
+                RigMenu.open((ServerPlayer)player,
+                        pos, field, RigMenu.MONITOR);
+                return InteractionResult.CONSUME;
+            }
             String status = field.active(now) ? "Бочек нефти: " + field.stock : "Требуется предохранитель";
             player.displayClientMessage(Component.literal(status + " | Владелец: "
                     + (field.owner.isEmpty() ? "нет" : field.owner)), true);

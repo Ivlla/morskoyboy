@@ -1,0 +1,6 @@
+{
+  "parent": "morskoyboy:block/oil_collector",
+  "textures": {
+    "front": "morskoyboy:block/rig_panel"
+  }
+}

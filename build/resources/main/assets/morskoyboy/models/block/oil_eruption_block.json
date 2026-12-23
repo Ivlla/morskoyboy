@@ -1,6 +1,12 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/cube",
   "textures": {
-    "all": "morskoyboy:block/oil_eruption_block"
+    "particle": "morskoyboy:block/terminal_case",
+    "up": "morskoyboy:block/terminal_case",
+    "down": "morskoyboy:block/terminal_case",
+    "north": "morskoyboy:block/terminal_green",
+    "south": "morskoyboy:block/terminal_back",
+    "west": "morskoyboy:block/terminal_side",
+    "east": "morskoyboy:block/terminal_side"
   }
 }

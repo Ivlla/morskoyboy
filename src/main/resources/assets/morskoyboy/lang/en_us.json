@@ -1,4 +1,7 @@
 {
+  "block.morskoyboy.rig_valve": "Pipe Valve",
+  "block.morskoyboy.rig_engine": "Rig Engine",
+  "block.morskoyboy.rig_panel": "Switchboard",
   "block.morskoyboy.fuse_socket": "Rig Fuse Socket",
   "block.morskoyboy.oil_collector": "Oil Collector",
   "block.morskoyboy.enemy_detector": "Enemy Detector",
